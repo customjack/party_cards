@@ -1,9 +1,4 @@
-import type {
-  GameRuntime,
-  LobbySnapshot,
-  Player,
-  ScoreHistoryPoint,
-} from "./types";
+import type { GameRuntime, LobbySnapshot, Player, ScoreHistoryPoint } from "./types";
 
 export function scorePoint(
   game: GameRuntime,

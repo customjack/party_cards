@@ -1,11 +1,11 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PackRepository, normalizePack } from "./storage";
-import { databaseDelete, databaseRead } from "./database";
-import { defaultGameTemplate, starterPack } from "../domain/defaults";
-import { CardGameEngine } from "../domain/gameEngine";
-import type { CardPack } from "../domain/types";
-import { validImageData } from "./images";
+import { PackRepository, normalizePack } from "../../src/services/storage";
+import { databaseDelete, databaseRead } from "../../src/services/database";
+import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
+import { CardGameEngine } from "../../src/domain/gameEngine";
+import type { CardPack } from "../../src/domain/types";
+import { validImageData } from "../../src/services/images";
 
 const png =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";

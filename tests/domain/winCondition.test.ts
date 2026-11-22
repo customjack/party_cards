@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate, starterPack } from "./defaults";
-import { CardGameEngine } from "./gameEngine";
-import type { GameSettings, Player } from "./types";
-import { isGameComplete, nextStageIndex } from "./winCondition";
+import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
+import { CardGameEngine } from "../../src/domain/gameEngine";
+import type { GameSettings, Player } from "../../src/domain/types";
+import { isGameComplete, nextStageIndex } from "../../src/domain/winCondition";
 
 const players: Player[] = ["one", "two", "three"].map((id) => ({
   id,
@@ -16,11 +16,9 @@ const players: Player[] = ["one", "two", "three"].map((id) => ({
 
 const setup = () => {
   const settings = structuredClone(defaultGameTemplate);
-  const game = CardGameEngine.createStage(
-    settings.rounds[0],
-    players,
-    [starterPack],
-  );
+  const game = CardGameEngine.createStage(settings.rounds[0], players, [
+    starterPack,
+  ]);
   return { settings, game };
 };
 

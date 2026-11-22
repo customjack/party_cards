@@ -25,11 +25,11 @@ export function AdminControls({
   const connected = snapshot.players.filter(
     (player) => player.connected && !player.isHost,
   );
-  const empty = snapshot.players.filter(
-    (player) => !player.connected && !player.isHost && !player.spectator,
+  const seats = snapshot.players.filter(
+    (player) => !player.isHost && !player.spectator && player.id !== sourceId,
   );
   const source = connected.find((player) => player.id === sourceId);
-  const target = empty.find((player) => player.id === targetId);
+  const target = seats.find((player) => player.id === targetId);
   const advanceLabel = {
     answering: "Reveal answers now",
     reveal: "Start judging now",
@@ -175,11 +175,12 @@ export function AdminControls({
             ))}
           </section>
           <section>
-            <h3>Assign a disconnected seat</h3>
+            <h3>Reassign a seat</h3>
             <p>
               The connected player takes over the seat's name, hand, score, and
               judge role. Their previous active seat stays disconnected. The
-              previous owner cannot automatically reclaim the assigned seat.
+              previous connection is removed, even if it still appears online.
+              Its owner cannot automatically reclaim the assigned seat.
             </p>
             <div className="settings-grid">
               <label className="mini-field">
@@ -200,7 +201,7 @@ export function AdminControls({
                 </select>
               </label>
               <label className="mini-field">
-                <span>Disconnected seat</span>
+                <span>Seat to take over</span>
                 <select
                   value={target ? targetId : ""}
                   onChange={(event) => {
@@ -209,9 +210,10 @@ export function AdminControls({
                   }}
                 >
                   <option value="">Choose a seat</option>
-                  {empty.map((player) => (
+                  {seats.map((player) => (
                     <option key={player.id} value={player.id}>
-                      {player.name}
+                      {player.name} ·{" "}
+                      {player.connected ? "Connected" : "Disconnected"}
                     </option>
                   ))}
                 </select>
@@ -225,7 +227,7 @@ export function AdminControls({
                   !source ||
                   !target ||
                   !confirm(
-                    `Assign ${source.name} to ${target.name}'s seat? They will use that seat's hand and score.`,
+                    `Assign ${source.name} to ${target.name}'s seat? They will use that seat's hand and score. Its current connection will be removed.`,
                   )
                 )
                   return;

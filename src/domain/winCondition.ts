@@ -18,7 +18,5 @@ export const isGameComplete = (
   );
 };
 
-export const nextStageIndex = (
-  settings: GameSettings,
-  currentIndex: number,
-) => (currentIndex + 1) % settings.rounds.length;
+export const nextStageIndex = (settings: GameSettings, currentIndex: number) =>
+  (currentIndex + 1) % settings.rounds.length;

@@ -1,0 +1,71 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #17162a;
+  background: #f7f3ea;
+  font-synthesis: none;
+  --ink: #17162a;
+  --purple: #6c4cf5;
+  --coral: #ff6b58;
+  --yellow: #ffc83d;
+  --paper: #fffdf8;
+  --line: #d9d3c8;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 15%, #fffdf8 0 2px, transparent 2px) 0 0/25px
+      25px,
+    #f7f3ea;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.48;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1,
+h2,
+.brand {
+  font-family: "Space Grotesk", sans-serif;
+}
+.home-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+nav,
+.topbar {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 0 clamp(24px, 5vw, 80px);
+  border-bottom: 2px solid var(--ink);
+  background: #f7f3ea;
+}

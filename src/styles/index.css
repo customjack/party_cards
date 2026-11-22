@@ -1,0 +1,21 @@
+/* Import order preserves the existing cascade. */
+@import "./foundation.css";
+@import "./home.css";
+@import "./layout-and-forms.css";
+@import "./join-and-lobby.css";
+@import "./responsive-layout.css";
+@import "./game-and-results.css";
+@import "./editor-and-overlays.css";
+@import "./timers-and-reactions.css";
+@import "./playing-cards.css";
+@import "./card-editor.css";
+@import "./game-animation.css";
+@import "./host-controls.css";
+@import "./pack-selectors.css";
+@import "./scoreboard.css";
+@import "./images-and-card-controls.css";
+@import "./hand-sizing.css";
+@import "./card-preview.css";
+@import "./judging-sizing.css";
+
+@import "./personal-and-cinematic.css";

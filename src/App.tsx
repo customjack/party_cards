@@ -5,7 +5,6 @@ import { JoinCard, Lobby } from "./components/Lobby";
 import type { Avatar } from "./domain/types";
 import { ClientSession, HostSession } from "./network/session";
 import { PackRepository, SettingsRepository } from "./services/storage";
-import "./styles.css";
 type Screen = "home" | "join" | "editor" | "lobby";
 export default function App() {
   const packs = useMemo(() => new PackRepository(), []),
@@ -71,13 +70,18 @@ export default function App() {
     avatar: Avatar,
     avatarColor: string,
     spectator: boolean,
+    devClient: boolean,
   ) => {
-    const next = new ClientSession(code, {
-      name,
-      avatar,
-      avatarColor,
-      spectator,
-    });
+    const next = new ClientSession(
+      code,
+      {
+        name,
+        avatar,
+        avatarColor,
+        spectator,
+      },
+      { devClient },
+    );
     setSession(next);
     setIsHost(false);
     setScreen("lobby");

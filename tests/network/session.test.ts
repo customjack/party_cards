@@ -1,10 +1,10 @@
 import { pack, unpack } from "peerjs-js-binarypack";
-import { isTimerPaused, timerSeconds } from "../domain/timer";
-import type { LobbySnapshot } from "../domain/types";
+import { isTimerPaused, timerSeconds } from "../../src/domain/timer";
+import type { LobbySnapshot } from "../../src/domain/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defaultGameTemplate, starterPack } from "../domain/defaults";
-import { SettingsRepository } from "../services/storage";
-import { HostSession } from "./session";
+import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
+import { SettingsRepository } from "../../src/services/storage";
+import { HostSession } from "../../src/network/session";
 
 const { peerEvents } = vi.hoisted(() => ({
   peerEvents: new Map<string, (...args: any[]) => void>(),
@@ -18,7 +18,7 @@ vi.mock("peerjs", () => ({
     destroy() {}
   },
 }));
-vi.mock("./peerConfig", () => ({ getPeerOptions: () => ({}) }));
+vi.mock("../../src/network/peerConfig", () => ({ getPeerOptions: () => ({}) }));
 
 let session: HostSession | undefined;
 
@@ -651,4 +651,129 @@ it("serves visible images on demand without placing their bytes or hidden decks 
     type: "IMAGE",
     payload: { imageId: "image-pack:answer", data: null },
   });
+});
+
+describe("seat recovery under interrupted connections", () => {
+  it("replaces a still-open connection without changing any game state or leaking its token", () => {
+    const host = startGame(false);
+    host.stopGame();
+    const original = connectPlayer("private-recovery-token");
+    host.start();
+    host.pauseTimer();
+    host.setPlayerScore(original.assigned(), 12);
+    const before = structuredClone(host.snapshot.game);
+    const players = host.snapshot.players.length;
+    const resumed = connectPlayer("private-recovery-token");
+    expect(resumed.assigned()).toBe(original.assigned());
+    expect(resumed.assigned()).not.toContain("private-recovery-token");
+    expect(host.snapshot.players).toHaveLength(players);
+    expect(host.snapshot.game).toEqual(before);
+    expect(original.connection.open).toBe(false);
+    original.command({ type: "LEAVE" });
+    original.connection.close();
+    expect(
+      host.snapshot.players.find((p) => p.id === resumed.assigned())?.connected,
+    ).toBe(true);
+    expect(host.snapshot.game).toEqual(before);
+  });
+
+  it("detects silence, retains the hand, and resumes even with the legacy takeover setting disabled", () => {
+    const host = startGame(false);
+    host.stopGame();
+    const settings = structuredClone(host.snapshot.settings);
+    settings.takeoverDisconnectedPlayers = false;
+    host.updateSettings(settings, [starterPack.id]);
+    const original = connectPlayer("sleeping-phone");
+    host.start();
+    host.pauseTimer();
+    const game = structuredClone(host.snapshot.game);
+    vi.advanceTimersByTime(21_000);
+    expect(
+      host.snapshot.players.find((p) => p.id === original.assigned())
+        ?.connected,
+    ).toBe(false);
+    const resumed = connectPlayer("sleeping-phone");
+    expect(resumed.assigned()).toBe(original.assigned());
+    expect(host.snapshot.game).toEqual(game);
+  });
+
+  it("keeps a responsive phone connected and rejects seat IDs without the recovery token", () => {
+    const host = startGame(false);
+    host.stopGame();
+    const original = connectPlayer("owner-secret");
+    for (let i = 0; i < 24; i++) {
+      vi.advanceTimersByTime(5000);
+      original.command({ type: "PING" });
+    }
+    expect(original.connection.open).toBe(true);
+    expect(original.connection.send).toHaveBeenCalledWith({ type: "PONG" });
+    const intruder = connectPlayer("different-token", original.assigned());
+    expect(intruder.assigned()).not.toBe(original.assigned());
+    expect(original.connection.open).toBe(true);
+  });
+
+  it("survives repeated reconnects with exactly one controlling connection", () => {
+    const host = startGame(false);
+    host.stopGame();
+    let current = connectPlayer("repeat-phone");
+    const seat = current.assigned();
+    for (let i = 0; i < 20; i++) {
+      const previous = current;
+      current = connectPlayer("repeat-phone");
+      previous.command({ type: "LEAVE" });
+      previous.connection.close();
+      expect(current.assigned()).toBe(seat);
+      expect(host.snapshot.players).toHaveLength(2);
+      expect(host.snapshot.players.find((p) => p.id === seat)?.connected).toBe(
+        true,
+      );
+    }
+  });
+
+  it("lets the host replace a connected seat, preserves game state, and revokes the old owner's access", () => {
+    const host = startGame(false);
+    host.stopGame();
+    const original = connectPlayer("target-phone");
+    const replacement = connectPlayer("new-phone");
+    host.start();
+    host.pauseTimer();
+    host.setPlayerScore(original.assigned(), 17);
+    const game = structuredClone(host.snapshot.game);
+    expect(
+      host.reassignPlayer(replacement.assigned(), original.assigned()),
+    ).toBe(true);
+    expect(original.connection.open).toBe(false);
+    expect(host.snapshot.game).toEqual(game);
+    expect(connectPlayer("new-phone").assigned()).toBe(original.assigned());
+    expect(
+      connectPlayer("target-phone", original.assigned()).assigned(),
+    ).not.toBe(original.assigned());
+    expect(
+      host.snapshot.players.find((p) => p.id === original.assigned())?.name,
+    ).toBe("target-phone");
+  });
+});
+
+it("preserves submissions, discards, reactions, and score history across a reconnect", () => {
+  const host = startGame(false);
+  host.stopGame();
+  const player = connectPlayer("stateful-phone");
+  host.start();
+  const id = player.assigned();
+  host.discardCards(id, [player.snapshot().game.hands[id][0].id]);
+  host.submitCards(
+    id,
+    player
+      .snapshot()
+      .game.hands[id].slice(0, host.snapshot.game!.blackCard.pick)
+      .map((c: { id: string }) => c.id),
+  );
+  host.advancePhase();
+  host.react("host", id, "brilliant");
+  host.setPlayerScore(id, 8);
+  const before = structuredClone(host.snapshot.game);
+  expect(before!.submissions[id].length).toBeGreaterThan(0);
+  expect(before!.reactions.host.length).toBeGreaterThan(0);
+  connectPlayer("stateful-phone");
+  expect(host.snapshot.game).toEqual(before);
 });

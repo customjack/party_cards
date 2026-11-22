@@ -189,6 +189,7 @@ export type ProfilePayload = {
   spectator: boolean;
 };
 export type ClientCommand =
+  | { type: "PING" }
   | {
       type: "JOIN";
       payload: {
@@ -213,6 +214,7 @@ export type ClientCommand =
   | { type: "REQUEST_IMAGE"; payload: { imageId: string } }
   | { type: "REQUEST_SNAPSHOT" };
 export type HostEvent =
+  | { type: "PONG" }
   | { type: "IMAGE"; payload: { imageId: string; data: string | null } }
   | { type: "SNAPSHOT"; payload: LobbySnapshot }
   | { type: "ASSIGNED_PLAYER"; payload: { playerId: string } }

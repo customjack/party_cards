@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate } from "./defaults";
-import { canReactDuringPhase } from "./reactionRules";
-import type { LobbySnapshot } from "./types";
+import { defaultGameTemplate } from "../../src/domain/defaults";
+import { canReactDuringPhase } from "../../src/domain/reactionRules";
+import type { LobbySnapshot } from "../../src/domain/types";
 
 const phases: LobbySnapshot["phase"][] = [
   "lobby",

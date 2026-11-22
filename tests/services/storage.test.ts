@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate } from "../domain/defaults";
-import { SettingsValidator } from "../domain/validation";
-import { normalizeSettings } from "./storage";
+import { defaultGameTemplate } from "../../src/domain/defaults";
+import { SettingsValidator } from "../../src/domain/validation";
+import { normalizeSettings } from "../../src/services/storage";
 
 describe("discard settings compatibility", () => {
   it("adds defaults to older saved and imported stages", () => {

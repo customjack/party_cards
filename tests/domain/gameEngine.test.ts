@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate, starterPack } from "./defaults";
-import { CardGameEngine } from "./gameEngine";
-import type { CardPack, Player } from "./types";
-import { cardsToPick } from "./cardRules";
+import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
+import { CardGameEngine } from "../../src/domain/gameEngine";
+import type { CardPack, Player } from "../../src/domain/types";
+import { cardsToPick } from "../../src/domain/cardRules";
 
 const players = (count: number): Player[] =>
   Array.from({ length: count }, (_, index) => ({

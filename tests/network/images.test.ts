@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cachedImage } from "../services/images";
-import { ClientSession } from "./session";
+import { cachedImage } from "../../src/services/images";
+import { ClientSession } from "../../src/network/session";
 
 const state = vi.hoisted(() => ({
   peers: [] as Map<string, (...args: any[]) => void>[],
@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
     send: ReturnType<typeof vi.fn>;
   }[],
 }));
-vi.mock("./peerConfig", () => ({ getPeerOptions: () => ({}) }));
+vi.mock("../../src/network/peerConfig", () => ({ getPeerOptions: () => ({}) }));
 vi.mock("peerjs", () => ({
   default: class {
     events = new Map<string, (...args: any[]) => void>();
