@@ -3,7 +3,7 @@ import type { GameSettings, RoundSettings } from "./settings";
 const clone = <T>(value: T): T => structuredClone(value);
 export const defaultGameTemplate = clone(
   defaultSettingsResource,
-) as GameSettings;
+) as GameSettings & { engineId: string };
 export const createRound = (name = "Card rounds"): RoundSettings => ({
   ...clone(defaultGameTemplate.rounds[0]),
   id: crypto.randomUUID(),

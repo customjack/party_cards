@@ -30,6 +30,10 @@ export class EngineRegistry<S extends EngineState, R> {
     return this;
   }
 
+  has(id: string) {
+    return this.definitions.has(id);
+  }
+
   get(id: string) {
     return this.definitions.get(id).definition;
   }

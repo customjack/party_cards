@@ -1,3 +1,4 @@
+import { presentationFor } from "../engines/cardPresentations";
 import { roleChangeError } from "../../engines/cards/party/rules/seating";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -30,15 +31,10 @@ export function AdminControls({
   );
   const source = connected.find((player) => player.id === sourceId);
   const target = seats.find((player) => player.id === targetId);
-  const advanceLabel = {
-    answering: "Reveal answers now",
-    reveal: "Start judging now",
-    judging: "Pick a random winner",
-    results: "Continue past results",
-    scoreboard: "Start next hand or stage",
-    lobby: "Continue",
-    finished: "Continue",
-  }[snapshot.phase];
+  const advanceLabel =
+    snapshot.phase === "lobby"
+      ? "Continue"
+      : presentationFor(snapshot.settings).phases[snapshot.phase].advanceLabel;
   return (
     <>
       <button

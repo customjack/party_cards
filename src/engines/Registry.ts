@@ -9,6 +9,10 @@ export class Registry<Id extends string, Entry extends { readonly id: Id }> {
     return this;
   }
 
+  has(id: Id) {
+    return this.entries.has(id);
+  }
+
   get(id: Id): Entry {
     const entry = this.entries.get(id);
     if (!entry) throw new Error(`Unknown registration: ${id}`);

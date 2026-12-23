@@ -1,4 +1,4 @@
-import { partyConfig } from "../../engines/cards/party/config/partyConfig";
+import { engineFor } from "../../engines/cards/party/definition";
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { CardPack, GameSettings } from "../../engines/cards/party/types";
@@ -7,7 +7,7 @@ import {
   readJson,
   SettingsRepository,
 } from "../../services/storage";
-import { SettingsForm } from "../settings/SettingsForm";
+import { presentationFor } from "../engines/cardPresentations";
 import { EditorActions } from "./EditorActions";
 
 export function RulesEditor({
@@ -23,7 +23,9 @@ export function RulesEditor({
     [draft, setDraft] = useState<GameSettings>(() => structuredClone(items[0])),
     [dirty, setDirty] = useState(false),
     file = useRef<HTMLInputElement>(null),
-    locked = draft.id === partyConfig.defaults.id;
+    config = engineFor(draft).config,
+    { SettingsForm } = presentationFor(draft),
+    locked = draft.id === config.defaults.id;
   const select = (settings: GameSettings) => {
     if (dirty && !confirm("Discard your unsaved changes?")) return;
     setDraft(structuredClone(settings));
@@ -63,7 +65,7 @@ export function RulesEditor({
               <h2>Saved settings</h2>
               <button
                 className="icon-button small"
-                onClick={() => select(partyConfig.create())}
+                onClick={() => select(config.create())}
               >
                 <Plus />
               </button>
@@ -77,12 +79,10 @@ export function RulesEditor({
                   <b>{settings.name}</b>
                   <span>
                     {settings.rounds.length} stages
-                    {settings.id === partyConfig.defaults.id
-                      ? " · built in"
-                      : ""}
+                    {settings.id === config.defaults.id ? " · built in" : ""}
                   </span>
                 </button>
-                {settings.id !== partyConfig.defaults.id && (
+                {settings.id !== config.defaults.id && (
                   <button
                     className="library-delete"
                     aria-label={`Delete ${settings.name}`}
@@ -90,7 +90,7 @@ export function RulesEditor({
                       if (!confirm(`Delete “${settings.name}”?`)) return;
                       repository.remove(settings.id);
                       if (draft.id === settings.id) {
-                        setDraft(structuredClone(partyConfig.defaults));
+                        setDraft(structuredClone(config.defaults));
                         setDirty(false);
                       }
                       onSaved();

@@ -53,7 +53,7 @@ export class GameServer<S extends EngineState, R> {
     this.onError = options.onError;
     const lobby = {
       roomCode: code,
-      settings: structuredClone(settings),
+      settings: { ...structuredClone(settings), engineId: this.engineId },
       phase: "lobby" as const,
       serverTime: Date.now(),
       players: [
@@ -218,7 +218,7 @@ export class GameServer<S extends EngineState, R> {
         this.onError?.("Cannot switch engines in an open room.");
         return;
       }
-      this.room.updateSettings(settings, ids);
+      this.room.updateSettings({ ...settings, engineId: this.engineId }, ids);
     },
     setPlayerSpectator: (id: string, spectator: boolean) =>
       this.room.setPlayerSpectator(id, spectator),

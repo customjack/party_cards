@@ -41,6 +41,7 @@ export const normalizeSettings = (
   return {
     ...structuredClone(defaultGameTemplate),
     ...current,
+    engineId: defaultGameTemplate.engineId,
     schemaVersion: 1,
     id: text(value.id, 100) || crypto.randomUUID(),
     name: text(value.name, 60) || "Custom game",

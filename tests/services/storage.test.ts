@@ -117,3 +117,8 @@ it("defaults older stages to keeping hands and preserves an explicit fresh-hand 
     false,
   );
 });
+
+it("keeps legacy and imported party presets bound to their settings schema", () => {
+  expect(normalizeSettings({}).engineId).toBe("party");
+  expect(normalizeSettings({ engineId: "unknown" }).engineId).toBe("party");
+});

@@ -1,4 +1,4 @@
-import { partyConfig } from "./engines/cards/party/config/partyConfig";
+import { partyGame } from "./engines/cards/party/definition";
 import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +14,7 @@ import { PackRepository, SettingsRepository } from "./services/storage";
 type Screen = "home" | "join" | "editor" | "lobby";
 export default function App() {
   const packs = useMemo(() => new PackRepository(), []),
-    settings = useMemo(() => new SettingsRepository(partyConfig), []),
+    settings = useMemo(() => new SettingsRepository(partyGame.config), []),
     [screen, setScreen] = useState<Screen>("home"),
     [session, setSession] = useState<GameSession>(),
     [packsReady, setPacksReady] = useState(false),

@@ -1,9 +1,7 @@
 import { TopBar } from "../layout/TopBar";
 import { CinematicViewport } from "./viewport/CinematicViewport";
 import { usePersonalSettings } from "../personal/PersonalSettings";
-import { AnsweringView } from "./views/AnsweringView";
-import { JudgingView } from "./views/JudgingView";
-import { GameResultsView } from "./views/GameResultsView";
+import { presentationFor } from "../engines/cardPresentations";
 import { Header } from "./Header";
 import { useGameScreen } from "./hooks/useGameScreen";
 import type { GameViewProps } from "./GameScreenProps";
@@ -13,19 +11,15 @@ export function GameView(props: GameViewProps) {
   const { preferences } = usePersonalSettings();
   const screen = useGameScreen(snapshot, session);
   const phase = snapshot.phase;
-  const screenProps = { ...props, screen };
+  if (phase === "lobby") return null;
+  const { View, className, header } = presentationFor(snapshot.settings).phases[
+    phase
+  ];
   return (
     <main
-      className={
-        (preferences.cinematic ? "cinematic-mode " : "") +
-        (phase === "finished"
-          ? "center-page finish-page"
-          : phase === "scoreboard"
-            ? "game-page scoreboard-page"
-            : "game-page cards-game-page")
-      }
+      className={(preferences.cinematic ? "cinematic-mode " : "") + className}
     >
-      {phase === "finished" ? (
+      {header === "topbar" ? (
         <TopBar />
       ) : (
         <Header
@@ -38,13 +32,7 @@ export function GameView(props: GameViewProps) {
         />
       )}
       <CinematicViewport enabled={preferences.cinematic}>
-        {phase === "answering" ? (
-          <AnsweringView {...screenProps} />
-        ) : phase === "finished" || phase === "scoreboard" ? (
-          <GameResultsView {...screenProps} />
-        ) : (
-          <JudgingView {...screenProps} />
-        )}
+        <View {...props} screen={screen} />
       </CinematicViewport>
     </main>
   );

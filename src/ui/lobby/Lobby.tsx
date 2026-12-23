@@ -1,4 +1,4 @@
-import { partyConfig } from "../../engines/cards/party/config/partyConfig";
+import { cardEngines, engineFor } from "../../engines/cards/party/definition";
 import { TopBar } from "../layout/TopBar";
 import { createWinRule } from "../../engines/cards/party/winCondition";
 import { CinematicViewport } from "../game/viewport/CinematicViewport";
@@ -19,7 +19,10 @@ import { type GameSession, type ConnectionState } from "../../network/session";
 import type { SettingsRepository } from "../../services/storage";
 import { Avatar as PlayerAvatar } from "../profile/Avatar";
 import { GameView } from "../game/GameView";
-import { SettingsForm } from "../settings/SettingsForm";
+import {
+  cardPresentations,
+  presentationFor,
+} from "../engines/cardPresentations";
 import { LobbyProfileEditor } from "./LobbyProfileEditor";
 
 export function Lobby({
@@ -55,14 +58,21 @@ export function Lobby({
     };
   }, [session]);
 
-  if (error)
+  const engineId = snapshot?.settings.engineId;
+  const unsupported =
+    engineId !== undefined &&
+    (!cardEngines.has(engineId) || !cardPresentations.has(engineId));
+  if (error || unsupported)
     return (
       <main className="center-page">
         <TopBar />
         <div className="center-content">
           <section className="join-card panel">
             <h1>Connection problem</h1>
-            <p>{error}</p>
+            <p>
+              {error ||
+                "This version of the app does not support the room’s game mode."}
+            </p>
             <button className="button primary" onClick={onLeave}>
               Back home
             </button>
@@ -105,13 +115,17 @@ export function Lobby({
   const selectedPacks = packs.filter((pack) =>
     snapshot.selectedPackIds.includes(pack.id),
   );
-  const issues = partyConfig.validate(
+  const { SettingsForm, minimumLobbyPlayers } = presentationFor(
+    snapshot.settings,
+  );
+  const issues = engineFor(snapshot.settings).config.validate(
     snapshot.settings,
     players.length,
     selectedPacks,
   );
   const canStart =
-    players.length >= 3 && !issues.some((issue) => issue.level === "error");
+    players.length >= minimumLobbyPlayers &&
+    !issues.some((issue) => issue.level === "error");
   const updateSettings = (
     settings: GameSettings,
     selected = snapshot.selectedPackIds,
@@ -336,7 +350,10 @@ export function Lobby({
                 disabled={!canStart}
                 onClick={() => admin.start()}
               >
-                {players.length < 3 ? "Waiting for players…" : "Start game"} →
+                {players.length < minimumLobbyPlayers
+                  ? "Waiting for players…"
+                  : "Start game"}{" "}
+                →
               </button>
             ) : (
               <div className="ready-card">
