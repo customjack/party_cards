@@ -17,21 +17,6 @@
   background: var(--purple);
   color: white;
 }
-.pack-library-row {
-  display: grid;
-  grid-template-columns: 1fr 30px;
-  align-items: center;
-  gap: 3px;
-}
-.library-delete {
-  border: 0;
-  background: transparent;
-  color: var(--coral);
-  padding: 5px;
-}
-.library-delete svg {
-  width: 16px;
-}
 .safety-row {
   display: grid;
   grid-template-columns: 1fr 32px;

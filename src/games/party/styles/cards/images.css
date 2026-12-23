@@ -15,8 +15,7 @@
   margin-bottom: 16px;
 }
 .white-card:has(.card-image),
-.black-card:has(.card-image),
-.prompt-editor-card > div:has(.card-image) {
+.black-card:has(.card-image) {
   position: relative;
   padding-bottom: 60px;
 }
@@ -84,6 +83,6 @@
 .image-upload input {
   max-width: 100%;
 }
-.prompt-editor-card .card-image img {
+.pack-dialog .card-image img {
   max-height: 140px;
 }

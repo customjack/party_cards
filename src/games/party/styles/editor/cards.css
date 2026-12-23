@@ -1,24 +1,3 @@
-.card-editor-list {
-  margin-top: 30px;
-  padding-top: 24px;
-  border-top: 2px solid var(--line);
-}
-
-.card-editor-list.black .prompt-row {
-  color: white;
-  background: #252321;
-}
-.card-editor-list.black .prompt-row small,
-.card-editor-list.black .prompt-edit {
-  color: #ddd;
-}
-.pack-form {
-  min-width: 0;
-}
-.library {
-  position: sticky;
-  top: 18px;
-}
 .mini-avatar-picker {
   flex-wrap: wrap;
   max-height: 116px;
@@ -36,17 +15,6 @@
 }
 .compact-color-field input[type="color"] {
   min-height: 34px;
-}
-.black-card-editor > summary {
-  background: #252321;
-  color: white;
-  border-radius: 7px;
-}
-.black-card-editor[open] > summary {
-  border-radius: 7px 7px 0 0;
-}
-.pick-field {
-  max-width: 180px;
 }
 .inferred-pick {
   display: inline-block;

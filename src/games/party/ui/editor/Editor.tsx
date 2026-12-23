@@ -17,9 +17,17 @@ export function Editor({
 }) {
   const [mode, setMode] = useState<"packs" | "rules">("packs"),
     [, forceUpdate] = useState(0);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const leave = (action: () => void) => {
+    if (busy || (dirty && !confirm("Discard unsaved pack changes?"))) return;
+    setDirty(false);
+    action();
+  };
+  const back = () => leave(onBack);
   return (
     <main className="page shell editor-page">
-      <TopBar onBack={onBack} onHome={onBack}>
+      <TopBar onBack={back} onHome={back}>
         <span className="status-pill">EDITOR</span>
       </TopBar>
       <nav className="editor-tabs">
@@ -31,13 +39,14 @@ export function Editor({
         </button>
         <button
           className={mode === "rules" ? "active" : ""}
-          onClick={() => setMode("rules")}
+          onClick={() => leave(() => setMode("rules"))}
         >
           Game rules
         </button>
       </nav>
       {mode === "packs" ? (
         <PackEditor
+          {...{ dirty, setDirty, busy, setBusy }}
           repository={packsRepo}
           onSaved={() => forceUpdate((value) => value + 1)}
         />

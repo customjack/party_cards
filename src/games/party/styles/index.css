@@ -1,6 +1,6 @@
 /* Later card and viewport rules override the initial layout. */
 @import "./editor/layout.css";
-@import "./editor/prompts.css";
+@import "./editor/packs.css";
 @import "./settings/form.css";
 @import "./lobby/room.css";
 @import "./base/responsive.css";
