@@ -12,6 +12,7 @@ import {
 import { PartyCardRules } from "../../src/engines/cards/party/PartyCardRules";
 import type { CardPack } from "../../src/engines/cards/party/types";
 import { validImageData } from "../../src/services/images";
+const rules = new PartyCardRules();
 
 const png =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=";
@@ -114,14 +115,10 @@ describe("image packs", () => {
         isHost: true,
       },
     ];
-    const game = PartyCardRules.createStage(
-      defaultGameTemplate.rounds[0],
-      players,
-      [pack],
-    );
-    expect(PartyCardRules.submit(game, "host", [game.hands.host[0].id])).toBe(
-      true,
-    );
+    const game = rules.createStage(defaultGameTemplate.rounds[0], players, [
+      pack,
+    ]);
+    expect(rules.submit(game, "host", [game.hands.host[0].id])).toBe(true);
     expect(game.blackCard.imageId).toBe("images:picture");
     expect(JSON.stringify(game)).not.toContain("data:image/");
     const textPack = normalizePack({

@@ -1,4 +1,3 @@
-import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
 import { canReactDuringPhase } from "../../../../engines/cards/party/rules/reactionRules";
 import { type Player } from "../../../../shared/players";
 import {
@@ -29,14 +28,14 @@ export class ReactToCards extends GameplayCommand<Reaction> {
     game: GameRuntime,
     { targetPlayerId, reaction }: Reaction,
   ) {
-    const round = room.flow.currentRound();
+    const round = room.engine.currentRound();
     if (
       !canReactDuringPhase(room.state.phase, round) ||
       (player.spectator && !room.state.settings.allowSpectatorReactions) ||
       !Object.hasOwn(game.submissions, targetPlayerId)
     )
       return false;
-    return PartyCardRules.react(
+    return room.engine.rules.react(
       game,
       player.id,
       targetPlayerId,

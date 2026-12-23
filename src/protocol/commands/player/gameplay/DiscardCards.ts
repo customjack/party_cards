@@ -1,4 +1,3 @@
-import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
 import type { Player } from "../../../../shared/players";
 import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
@@ -23,7 +22,12 @@ export class DiscardCards extends GameplayCommand<Discard> {
     return (
       room.state.phase === "answering" &&
       !player.spectator &&
-      PartyCardRules.discard(game, room.flow.currentRound(), player.id, cardIds)
+      room.engine.rules.discard(
+        game,
+        room.engine.currentRound(),
+        player.id,
+        cardIds,
+      )
     );
   }
 }

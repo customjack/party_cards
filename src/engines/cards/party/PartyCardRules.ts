@@ -1,3 +1,4 @@
+import { remainingDiscards } from "./rules/discards";
 import { Deck } from "../Deck";
 import { Hand } from "../Hand";
 import type { Player } from "../../../shared/players";
@@ -12,7 +13,7 @@ import type {
 } from "./types";
 
 export class PartyCardRules {
-  static createStage(
+  createStage(
     round: RoundSettings,
     players: Player[],
     packs: CardPack[],
@@ -127,7 +128,7 @@ export class PartyCardRules {
     return game;
   }
 
-  static submit(
+  submit(
     game: GameRuntime,
     playerId: string,
     cardIds: string[],
@@ -152,23 +153,7 @@ export class PartyCardRules {
     return true;
   }
 
-  static remainingDiscards(
-    game: GameRuntime,
-    round: RoundSettings,
-    playerId: string,
-  ) {
-    return Math.max(
-      0,
-      Math.min(
-        round.maxDiscardsPerTurn - (game.discardsThisTurn[playerId] ?? 0),
-        round.maxDiscardsPerStage === "unlimited"
-          ? Infinity
-          : round.maxDiscardsPerStage - (game.discardsThisStage[playerId] ?? 0),
-      ),
-    );
-  }
-
-  static discard(
+  discard(
     game: GameRuntime,
     round: RoundSettings,
     playerId: string,
@@ -179,7 +164,7 @@ export class PartyCardRules {
       !Array.isArray(cardIds) ||
       !cardIds.length ||
       game.lockedPlayerIds.includes(playerId) ||
-      cardIds.length > this.remainingDiscards(game, round, playerId) ||
+      cardIds.length > remainingDiscards(game, round, playerId) ||
       hand.size - cardIds.length < game.blackCard.pick ||
       !hand.discard(cardIds, this.responses(game))
     )
@@ -191,12 +176,12 @@ export class PartyCardRules {
     return true;
   }
 
-  static unlock(game: GameRuntime, playerId: string) {
+  unlock(game: GameRuntime, playerId: string) {
     delete game.submissions[playerId];
     game.lockedPlayerIds = game.lockedPlayerIds.filter((id) => id !== playerId);
   }
 
-  static eligibleSubmitters(
+  eligibleSubmitters(
     game: GameRuntime,
     round: RoundSettings,
     players: Player[],
@@ -211,11 +196,7 @@ export class PartyCardRules {
       .map((player) => player.id);
   }
 
-  static autoSubmit(
-    game: GameRuntime,
-    round: RoundSettings,
-    players: Player[],
-  ) {
+  autoSubmit(game: GameRuntime, round: RoundSettings, players: Player[]) {
     this.eligibleSubmitters(game, round, players).forEach((id) => {
       if (!game.lockedPlayerIds.includes(id)) {
         const preferred = [...(game.hands[id] ?? [])].sort(
@@ -236,18 +217,18 @@ export class PartyCardRules {
     });
   }
 
-  static beginReveal(game: GameRuntime) {
+  beginReveal(game: GameRuntime) {
     game.revealOrder = Deck.shuffled(Object.keys(game.submissions));
   }
 
-  static chooseWinner(game: GameRuntime, playerId: string, points: number) {
+  chooseWinner(game: GameRuntime, playerId: string, points: number) {
     if (!game.submissions[playerId]) return false;
     game.winnerId = playerId;
     game.scores[playerId] = (game.scores[playerId] ?? 0) + points;
     return true;
   }
 
-  static react(
+  react(
     game: GameRuntime,
     reactorId: string,
     targetPlayerId: string,
@@ -276,11 +257,7 @@ export class PartyCardRules {
     return true;
   }
 
-  static prepareNextHand(
-    game: GameRuntime,
-    round: RoundSettings,
-    players: Player[],
-  ) {
+  prepareNextHand(game: GameRuntime, round: RoundSettings, players: Player[]) {
     const previousJudge = game.judgeId,
       previousWinner = game.winnerId,
       active = players.filter((player) => !player.spectator),
@@ -328,21 +305,21 @@ export class PartyCardRules {
     });
   }
 
-  private static refillHand(game: GameRuntime, playerId: string, size: number) {
+  private refillHand(game: GameRuntime, playerId: string, size: number) {
     new Hand((game.hands[playerId] ??= [])).refill(this.responses(game), size);
   }
 
-  private static responses(game: GameRuntime) {
+  private responses(game: GameRuntime) {
     return new Deck(game.whiteDeck, game.whiteDiscard, (card) =>
       game.allowedWhiteCardIds.includes(card.id),
     );
   }
 
-  private static fallbackBlack(): BlackCard {
+  private fallbackBlack(): BlackCard {
     return { id: crypto.randomUUID(), text: "The answer is ____.", pick: 1 };
   }
 
-  private static mergePackCards<T extends { id: string; imageId?: string }>(
+  private mergePackCards<T extends { id: string; imageId?: string }>(
     packs: CardPack[],
     cardsForPack: (pack: CardPack) => T[],
     duplicateKey: (card: T) => string,
@@ -363,7 +340,7 @@ export class PartyCardRules {
     });
   }
 
-  private static cardTextKey(text: string) {
+  private cardTextKey(text: string) {
     return text.trim().replace(/\s+/g, " ").toLowerCase();
   }
 }

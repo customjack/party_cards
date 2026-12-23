@@ -5,7 +5,7 @@ import { CinematicViewport } from "../game/viewport/CinematicViewport";
 import { usePersonalSettings } from "../personal/PersonalSettings";
 import { AvatarGlyph } from "../profile/AvatarGlyph";
 import { CardImageSource } from "../cards/CardImage";
-import { roleChangeError } from "../../server/room/seating";
+import { roleChangeError } from "../../engines/cards/party/rules/seating";
 import { PackSelector } from "../settings/PackSelector";
 import { useEffect, useState } from "react";
 import { Check, Copy, Crown, Eye, Settings2, Users, X } from "lucide-react";

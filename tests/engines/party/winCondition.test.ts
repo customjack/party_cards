@@ -11,6 +11,7 @@ import {
   isGameComplete,
   nextStageIndex,
 } from "../../../src/engines/cards/party/winCondition";
+const rules = new PartyCardRules();
 
 const players: Player[] = ["one", "two", "three"].map((id) => ({
   id,
@@ -24,9 +25,7 @@ const players: Player[] = ["one", "two", "three"].map((id) => ({
 
 const setup = () => {
   const settings = structuredClone(defaultGameTemplate);
-  const game = PartyCardRules.createStage(settings.rounds[0], players, [
-    starterPack,
-  ]);
+  const game = rules.createStage(settings.rounds[0], players, [starterPack]);
   return { settings, game };
 };
 

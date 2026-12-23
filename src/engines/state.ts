@@ -21,7 +21,6 @@ export type RoomState<
   roomCode: string;
   players: Player[];
   settings: Settings;
-  selectedPackIds: string[];
   phase: "lobby" | "finished" | Phase;
   game?: Runtime;
   serverTime: number;

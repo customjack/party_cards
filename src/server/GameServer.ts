@@ -57,13 +57,13 @@ export class GameServer {
   }
 
   get snapshot() {
-    return this.room.viewFor("host");
+    return this.room.engine.viewFor("host");
   }
   getImage(id: string) {
-    return this.room.imageFor("host", id);
+    return this.room.engine.imageFor("host", id);
   }
   tick() {
-    this.room.flow.tick();
+    this.room.engine.tick();
   }
 
   // Only the in-process host has access to this entry point.
@@ -185,24 +185,27 @@ export class GameServer {
     setPlayerSpectator: (id: string, spectator: boolean) =>
       this.room.setPlayerSpectator(id, spectator),
     setPlayerScore: (id: string, score: number) =>
-      this.room.flow.setPlayerScore(id, score),
+      this.room.engine.setPlayerScore(id, score),
     kickPlayer: (id: string) => this.kickPlayer(id),
     reassignPlayer: (source: string, target: string) =>
       this.reassignPlayer(source, target),
-    start: () => this.room.flow.start(),
-    stopGame: () => this.room.flow.stopGame(),
-    playAgain: () => this.room.flow.playAgain(),
-    advancePhase: () => this.room.flow.advancePhase(),
-    pauseTimer: () => this.room.flow.pauseTimer(),
-    resumeTimer: () => this.room.flow.resumeTimer(),
-    addTime: (seconds?: number) => this.room.flow.addTime(seconds),
+    start: () => this.room.engine.start(),
+    stopGame: () => this.room.engine.stopGame(),
+    playAgain: () => this.room.engine.playAgain(),
+    advancePhase: () => this.room.engine.advancePhase(),
+    pauseTimer: () => this.room.engine.pauseTimer(),
+    resumeTimer: () => this.room.engine.resumeTimer(),
+    addTime: (seconds?: number) => this.room.engine.addTime(seconds),
   };
 
   broadcast() {
     this.onSnapshot?.(this.snapshot);
     for (const [channel, seat] of this.clients) {
       if (seat)
-        channel.send({ type: "SNAPSHOT", payload: this.room.viewFor(seat.id) });
+        channel.send({
+          type: "SNAPSHOT",
+          payload: this.room.engine.viewFor(seat.id),
+        });
     }
   }
 }

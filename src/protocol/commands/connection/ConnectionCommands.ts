@@ -46,7 +46,7 @@ export class RequestSnapshot extends PlayerCommand {
   readonly type = "REQUEST_SNAPSHOT";
   protected validate = noPayload;
   protected run({ remote, room }: CommandContext, player: Player) {
-    remote?.send({ type: "SNAPSHOT", payload: room.viewFor(player.id) });
+    remote?.send({ type: "SNAPSHOT", payload: room.engine.viewFor(player.id) });
   }
 }
 
@@ -66,7 +66,10 @@ export class RequestImage extends PlayerCommand<ImageRequest> {
   ) {
     remote?.send({
       type: "IMAGE",
-      payload: { imageId, data: room.imageFor(player.id, imageId) ?? null },
+      payload: {
+        imageId,
+        data: room.engine.imageFor(player.id, imageId) ?? null,
+      },
     });
   }
 }

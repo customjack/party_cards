@@ -1,4 +1,3 @@
-import { roleChangeError } from "../../../server/room/seating";
 import type { Player, ProfilePayload } from "../../../shared/players";
 import type { CommandContext } from "../Command";
 import { isProfile } from "../validation";
@@ -15,7 +14,7 @@ export class UpdateProfile extends PlayerCommand<ProfilePayload> {
   ) {
     const { room } = context;
     if (room.state.phase !== "lobby") return;
-    const error = roleChangeError(room.state, player.id, profile.spectator);
+    const error = room.engine.roleChangeError(player.id, profile.spectator);
     if (error) return context.reject(error);
     Object.assign(player, room.cleanProfile(profile));
     context.broadcast();

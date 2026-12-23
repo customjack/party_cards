@@ -1,4 +1,3 @@
-import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
 import type { Player } from "../../../../shared/players";
 import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
@@ -25,14 +24,14 @@ export class ChooseWinner extends GameplayCommand<Winner> {
       player.spectator ||
       player.id !== game.judgeId ||
       !Object.hasOwn(game.submissions, playerId) ||
-      !PartyCardRules.chooseWinner(
+      !room.engine.rules.chooseWinner(
         game,
         playerId,
-        room.flow.currentRound().winnerPoints,
+        room.engine.currentRound().winnerPoints,
       )
     )
       return false;
-    room.flow.beginResults();
+    room.engine.beginResults();
     return true;
   }
 }

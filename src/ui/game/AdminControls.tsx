@@ -1,4 +1,4 @@
-import { roleChangeError } from "../../server/room/seating";
+import { roleChangeError } from "../../engines/cards/party/rules/seating";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Settings2, X } from "lucide-react";

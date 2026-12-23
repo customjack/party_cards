@@ -1,4 +1,3 @@
-import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
 import type { Player } from "../../../../shared/players";
 import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
@@ -16,7 +15,7 @@ export class UnlockCards extends GameplayCommand {
       !game.lockedPlayerIds.includes(player.id)
     )
       return false;
-    PartyCardRules.unlock(game, player.id);
+    room.engine.rules.unlock(game, player.id);
     return true;
   }
 }

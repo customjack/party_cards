@@ -10,6 +10,7 @@ import {
 } from "../../../src/engines/cards/party/rules/scoreHistory";
 import type { Player } from "../../../src/shared/players";
 import type { LobbySnapshot } from "../../../src/engines/cards/party/types";
+const rules = new PartyCardRules();
 
 const players: Player[] = [
   {
@@ -25,9 +26,7 @@ const players: Player[] = [
 function setup() {
   const settings = structuredClone(defaultGameTemplate);
   settings.rounds[0].hands = 3;
-  const game = PartyCardRules.createStage(settings.rounds[0], players, [
-    starterPack,
-  ]);
+  const game = rules.createStage(settings.rounds[0], players, [starterPack]);
   return {
     settings,
     game,
@@ -93,7 +92,7 @@ describe("score history", () => {
     expect(game.scoreHistory[1].scores.host).toBe(-2);
     recordScores(game, players);
     expect(game.scoreHistory).toHaveLength(2);
-    const next = PartyCardRules.createStage(
+    const next = rules.createStage(
       settings.rounds[0],
       players,
       [starterPack],

@@ -90,4 +90,6 @@ export type PartyPhase =
   | "judging"
   | "results"
   | "scoreboard";
-export type LobbySnapshot = RoomState<GameSettings, GameRuntime, PartyPhase>;
+export type LobbySnapshot = RoomState<GameSettings, GameRuntime, PartyPhase> & {
+  selectedPackIds: string[];
+};

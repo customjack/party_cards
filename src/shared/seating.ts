@@ -1,7 +1,8 @@
-import type { LobbySnapshot } from "../../engines/cards/party/types";
+import type { RoomSettings } from "../engines/state";
+import type { Player } from "./players";
 
 export function roleChangeError(
-  snapshot: LobbySnapshot,
+  snapshot: { players: Player[]; settings: RoomSettings },
   playerId: string,
   spectator: boolean,
 ) {
@@ -15,14 +16,6 @@ export function roleChangeError(
       snapshot.settings.maxSpectators
     )
       return "The spectator seats are full.";
-    if (
-      snapshot.game?.judgeId === playerId &&
-      ["answering", "reveal", "judging"].includes(snapshot.phase) &&
-      !snapshot.players.some(
-        (item) => item.id !== playerId && !item.spectator && item.connected,
-      )
-    )
-      return "Another connected player is needed to take over as judge.";
   } else if (
     !player.waitingForNextHand &&
     snapshot.players.filter(

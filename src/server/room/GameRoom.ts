@@ -1,18 +1,13 @@
-import { PartyCardRules } from "../../engines/cards/party/PartyCardRules";
-import { roleChangeError } from "./seating";
+import { PartyCardGameEngine } from "../../engines/cards/party/PartyCardGameEngine";
 import { NAME_MAX_LENGTH, type ProfilePayload } from "../../shared/players";
 import {
   type CardPack,
   type GameSettings,
   type LobbySnapshot,
 } from "../../engines/cards/party/types";
-import { GameFlow } from "../GameFlow";
-import { projectSnapshot } from "./projectSnapshot";
-
 export class GameRoom {
   readonly state: LobbySnapshot;
-  readonly flow: GameFlow;
-  private readonly images = new Map<string, string>();
+  readonly engine: PartyCardGameEngine;
   private readonly broadcast: () => void;
   private readonly fail: (reason: string) => void;
 
@@ -45,29 +40,7 @@ export class GameRoom {
         },
       ],
     };
-    this.flow = new GameFlow(this.state, structuredClone(packs), broadcast);
-    for (const pack of packs)
-      for (const [id, data] of Object.entries(pack.images ?? {}))
-        this.images.set(`${pack.id}:${id}`, data);
-  }
-
-  viewFor(id: string) {
-    return projectSnapshot(this.state, id);
-  }
-
-  imageFor(id: string, imageId: string) {
-    if (id === "host") return this.images.get(imageId);
-    const game = this.state.game;
-    if (!game) return;
-    const visible = [
-      game.blackCard,
-      ...(game.hands[id] ?? []),
-      ...(this.state.phase === "answering"
-        ? (game.submissions[id] ?? [])
-        : Object.values(game.submissions).flat()),
-    ];
-    if (visible.some((card) => card.imageId === imageId))
-      return this.images.get(imageId);
+    this.engine = new PartyCardGameEngine(this.state, packs, broadcast);
   }
 
   // Return a rejection reason before binding the connection to this seat.
@@ -141,7 +114,7 @@ export class GameRoom {
   setPlayerSpectator(playerId: string, spectator: boolean) {
     const player = this.state.players.find((item) => item.id === playerId);
     if (!player?.connected || this.state.phase === "finished") return false;
-    const error = roleChangeError(this.state, playerId, spectator);
+    const error = this.engine.roleChangeError(playerId, spectator);
     if (error) {
       this.fail(error);
       return false;
@@ -151,29 +124,7 @@ export class GameRoom {
     } else {
       player.spectator = spectator;
       player.waitingForNextHand = false;
-      const game = this.state.game;
-      if (spectator && game) {
-        if (["answering", "reveal", "judging"].includes(this.state.phase)) {
-          delete game.submissions[playerId];
-          game.lockedPlayerIds = game.lockedPlayerIds.filter(
-            (id) => id !== playerId,
-          );
-          game.revealOrder = game.revealOrder.filter((id) => id !== playerId);
-        }
-        if (game.judgeId === playerId) {
-          const replacement = this.state.players.find(
-            (p) => !p.spectator && p.connected,
-          );
-          if (replacement) {
-            game.judgeId = replacement.id;
-            if (
-              this.state.phase === "answering" &&
-              !this.flow.currentRound().allowJudgeToSubmit
-            )
-              PartyCardRules.unlock(game, replacement.id);
-          }
-        }
-      }
+      this.engine.onPlayerRoleChanged(player);
     }
     this.broadcast();
     return true;
@@ -184,7 +135,7 @@ export class GameRoom {
     this.state.players = this.state.players.filter(
       (item) => item.id !== playerId,
     );
-    this.removePlayerFromGame(playerId);
+    this.engine.onPlayerRemoved(playerId);
   }
   reassignPlayer(sourceId: string, targetId: string) {
     const source = this.state.players.find((player) => player.id === sourceId);
@@ -208,40 +159,6 @@ export class GameRoom {
     target.connected = true;
     target.waitingForNextHand = false;
     return true;
-  }
-  private removePlayerFromGame(playerId: string) {
-    const game = this.state.game;
-    if (!game) return;
-    delete game.hands[playerId];
-    delete game.discardsThisTurn[playerId];
-    delete game.discardsThisStage[playerId];
-    delete game.submissions[playerId];
-    delete game.scores[playerId];
-    delete game.reactions[playerId];
-    delete game.reactionTotals[playerId];
-    game.lockedPlayerIds = game.lockedPlayerIds.filter((id) => id !== playerId);
-    game.revealOrder = game.revealOrder.filter((id) => id !== playerId);
-    Object.values(game.reactions).forEach((reactions) => {
-      const remaining = reactions.filter(
-        (reaction) => reaction.targetPlayerId !== playerId,
-      );
-      reactions.splice(0, reactions.length, ...remaining);
-    });
-    if (game.winnerId === playerId) game.winnerId = undefined;
-    if (game.judgeId !== playerId) return;
-    const replacement = this.state.players.find(
-      (player) => !player.spectator && player.connected,
-    );
-    game.judgeId = replacement?.id ?? "host";
-    if (
-      this.state.phase === "answering" &&
-      !this.flow.currentRound().allowJudgeToSubmit
-    ) {
-      delete game.submissions[game.judgeId];
-      game.lockedPlayerIds = game.lockedPlayerIds.filter(
-        (id) => id !== game.judgeId,
-      );
-    }
   }
   cleanProfile(profile: ProfilePayload): ProfilePayload {
     return {

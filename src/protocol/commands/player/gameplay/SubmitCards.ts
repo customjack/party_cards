@@ -1,4 +1,3 @@
-import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
 import type { Player } from "../../../../shared/players";
 import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
@@ -27,22 +26,22 @@ export class SubmitCards extends GameplayCommand<Submission> {
     game: GameRuntime,
     { cardIds, blankAnswers }: Submission,
   ) {
-    const { state, flow } = room;
+    const { state, engine } = room;
     if (
       state.phase !== "answering" ||
       cardIds.length !== game.blackCard.pick ||
       game.lockedPlayerIds.includes(player.id)
     )
       return false;
-    const round = flow.currentRound();
-    const eligible = PartyCardRules.eligibleSubmitters(
+    const round = engine.currentRound();
+    const eligible = room.engine.rules.eligibleSubmitters(
       game,
       round,
       state.players,
     );
     if (
       !eligible.includes(player.id) ||
-      !PartyCardRules.submit(game, player.id, cardIds, blankAnswers)
+      !room.engine.rules.submit(game, player.id, cardIds, blankAnswers)
     )
       return false;
     if (
@@ -50,7 +49,7 @@ export class SubmitCards extends GameplayCommand<Submission> {
       round.endAnsweringWhenAllPlayed &&
       eligible.every((id) => game.lockedPlayerIds.includes(id))
     )
-      flow.beginReveal();
+      engine.beginReveal();
     return true;
   }
 }
