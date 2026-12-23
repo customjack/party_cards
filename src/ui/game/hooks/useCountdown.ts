@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { type LobbySnapshot } from "../../../domain/types";
+import { type LobbySnapshot } from "../../../engines/cards/party/types";
 import { timerSeconds } from "../../../engines/clock/timer";
 
 export function useCountdown(snapshot: LobbySnapshot) {

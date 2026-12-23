@@ -5,7 +5,7 @@ import {
   validImageData,
 } from "../../../../services/images";
 import type { DataConnection } from "peerjs";
-import type { ProfilePayload } from "../../../../domain/types";
+import type { ProfilePayload } from "../../../../shared/players";
 import type { HostEvent } from "../../../../protocol/events";
 import { commands, type CommandMessage } from "../../../../protocol/commands";
 import { isProfile } from "../../../../protocol/commands/validation";

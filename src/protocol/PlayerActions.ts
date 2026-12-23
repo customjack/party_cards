@@ -1,4 +1,5 @@
-import type { ProfilePayload, ReactionId } from "../domain/types";
+import type { ProfilePayload } from "../shared/players";
+import type { ReactionId } from "../engines/cards/party/types";
 import type { CommandMessage } from "./commands/Command";
 import { commands } from "./commands/builtins";
 

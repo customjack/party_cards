@@ -1,5 +1,5 @@
 import { BookOpen, Check, Star, ThumbsUp, X } from "lucide-react";
-import type { ReactionId } from "../../../domain/types";
+import type { ReactionId } from "../../../engines/cards/party/types";
 
 const APPEARANCE: Record<
   ReactionId,

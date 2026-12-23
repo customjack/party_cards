@@ -1,5 +1,6 @@
-import { CardGameEngine } from "../../../../domain/game/gameEngine";
-import type { GameRuntime, Player } from "../../../../domain/types";
+import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
+import type { Player } from "../../../../shared/players";
+import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
 import { isRecord } from "../../validation";
 import { GameplayCommand } from "./GameplayCommand";
@@ -24,7 +25,7 @@ export class ChooseWinner extends GameplayCommand<Winner> {
       player.spectator ||
       player.id !== game.judgeId ||
       !Object.hasOwn(game.submissions, playerId) ||
-      !CardGameEngine.chooseWinner(
+      !PartyCardRules.chooseWinner(
         game,
         playerId,
         room.flow.currentRound().winnerPoints,

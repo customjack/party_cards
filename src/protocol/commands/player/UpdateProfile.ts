@@ -1,5 +1,5 @@
-import { roleChangeError } from "../../../domain/rules/seating";
-import type { Player, ProfilePayload } from "../../../domain/types";
+import { roleChangeError } from "../../../server/room/seating";
+import type { Player, ProfilePayload } from "../../../shared/players";
 import type { CommandContext } from "../Command";
 import { isProfile } from "../validation";
 import { PlayerCommand } from "./PlayerCommand";

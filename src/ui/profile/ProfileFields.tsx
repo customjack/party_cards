@@ -1,8 +1,5 @@
-import {
-  AVATARS,
-  NAME_MAX_LENGTH,
-  type Avatar as AvatarName,
-} from "../../domain/types";
+import { AVATARS, NAME_MAX_LENGTH } from "../../shared/players";
+import { type Avatar as AvatarName } from "../../shared/players";
 import { Avatar } from "./Avatar";
 export function ProfileFields({
   name,

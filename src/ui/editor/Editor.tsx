@@ -1,3 +1,4 @@
+import type { GameSettings } from "../../engines/cards/party/types";
 import { TopBar } from "../layout/TopBar";
 import { useState } from "react";
 import { PackRepository, SettingsRepository } from "../../services/storage";
@@ -10,7 +11,7 @@ export function Editor({
   onBack,
 }: {
   packsRepo: PackRepository;
-  settingsRepo: SettingsRepository;
+  settingsRepo: SettingsRepository<GameSettings>;
   onBack: () => void;
 }) {
   const [mode, setMode] = useState<"packs" | "rules">("packs"),

@@ -1,5 +1,5 @@
 import type { CardPack, GameSettings, RoundSettings } from "../types";
-export type ValidationIssue = { level: "error" | "warning"; message: string };
+import type { ValidationIssue } from "../../../EngineConfig";
 export class SettingsValidator {
   static validateRound(
     round: RoundSettings,

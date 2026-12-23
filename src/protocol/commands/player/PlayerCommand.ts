@@ -1,4 +1,4 @@
-import type { Player } from "../../../domain/types";
+import type { Player } from "../../../shared/players";
 import { Command, type CommandContext } from "../Command";
 
 export abstract class PlayerCommand<T = undefined> extends Command<T> {

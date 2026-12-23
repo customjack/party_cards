@@ -1,10 +1,10 @@
 import { Plus } from "lucide-react";
-import { createRound } from "../../domain/defaults";
+import { createRound } from "../../engines/cards/party/defaults";
 import {
   type CardPack,
   type GameSettings,
   type RoundSettings,
-} from "../../domain/types";
+} from "../../engines/cards/party/types";
 import { NumberField, Toggle } from "./Fields";
 import { StageForm } from "./StageForm";
 

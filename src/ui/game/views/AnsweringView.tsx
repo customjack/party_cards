@@ -2,7 +2,7 @@ import type { GameScreenProps } from "../GameScreenProps";
 import { CardImage } from "../../cards/CardImage";
 import { Crown, Lock, Trash2, Unlock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { CardGameEngine } from "../../../domain/game/gameEngine";
+import { PartyCardRules } from "../../../engines/cards/party/PartyCardRules";
 import { PlayerProgress } from "../PlayerProgress";
 import { BlackCardView } from "./BlackCardView";
 
@@ -21,7 +21,7 @@ export function AnsweringView({ snapshot, session, screen }: GameScreenProps) {
     locked = Boolean(me && game.lockedPlayerIds.includes(me.id)),
     hand = me ? (game.hands[me.id] ?? []) : [];
   const remainingDiscards = me
-    ? CardGameEngine.remainingDiscards(game, round, me.id)
+    ? PartyCardRules.remainingDiscards(game, round, me.id)
     : 0;
   const selectionLimit = discardMode
     ? Math.min(

@@ -1,4 +1,4 @@
-import type { LobbySnapshot } from "../../domain/types";
+import type { LobbySnapshot } from "../../engines/cards/party/types";
 import type { GameSession, ConnectionState } from "../../network/session";
 import type { useGameScreen } from "./hooks/useGameScreen";
 

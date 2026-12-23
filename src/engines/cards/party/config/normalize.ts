@@ -1,11 +1,11 @@
-import { defaultGameTemplate } from "../../../../domain/defaults";
+import { defaultGameTemplate } from "./defaults";
 import {
   REACTIONS,
   type GameSettings,
   type ReactionId,
   type RoundSettings,
-} from "../../../../domain/types";
-import { text } from "../../browserStorage";
+} from "../types";
+import { text } from "../../../../shared/text";
 
 export const normalizeSettings = (
   value: Partial<GameSettings> &

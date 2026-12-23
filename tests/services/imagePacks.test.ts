@@ -1,10 +1,16 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PackRepository, normalizePack } from "../../src/services/storage";
-import { databaseDelete, databaseRead } from "../../src/services/storage/database";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/game/gameEngine";
-import type { CardPack } from "../../src/domain/types";
+import {
+  databaseDelete,
+  databaseRead,
+} from "../../src/services/storage/database";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../src/engines/cards/party/defaults";
+import { PartyCardRules } from "../../src/engines/cards/party/PartyCardRules";
+import type { CardPack } from "../../src/engines/cards/party/types";
 import { validImageData } from "../../src/services/images";
 
 const png =
@@ -108,12 +114,12 @@ describe("image packs", () => {
         isHost: true,
       },
     ];
-    const game = CardGameEngine.createStage(
+    const game = PartyCardRules.createStage(
       defaultGameTemplate.rounds[0],
       players,
       [pack],
     );
-    expect(CardGameEngine.submit(game, "host", [game.hands.host[0].id])).toBe(
+    expect(PartyCardRules.submit(game, "host", [game.hands.host[0].id])).toBe(
       true,
     );
     expect(game.blackCard.imageId).toBe("images:picture");

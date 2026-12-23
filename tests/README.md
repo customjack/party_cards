@@ -1,7 +1,7 @@
 # Tests
 
 - `ui/` covers viewport sizing for the game screen.
-- `domain/`: rules, validation, scoring history, stages, and reactions.
+- `engines/`: rules, validation, scoring history, stages, and reactions.
 - `server/` covers admission, command validation, authority and room-specific extensions without a network.
 - `network/` covers host integration, simulated connection recovery and image transfer.
 - `services/`: import compatibility, pack persistence/migration, and image packs.

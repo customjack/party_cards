@@ -2,7 +2,7 @@ import { TopBar } from "../layout/TopBar";
 import { devClientsEnabled } from "../../network/devMode";
 import { AvatarGlyph } from "../profile/AvatarGlyph";
 import { useState } from "react";
-import { AVATARS, NAME_MAX_LENGTH, type Avatar } from "../../domain/types";
+import { AVATARS, NAME_MAX_LENGTH, type Avatar } from "../../shared/players";
 
 export function JoinCard({
   onBack,

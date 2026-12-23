@@ -1,9 +1,10 @@
+import { partyConfig } from "./engines/cards/party/config/partyConfig";
 import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Editor } from "./ui/editor/Editor";
 import { JoinCard, Lobby } from "./ui/lobby/Lobby";
-import type { Avatar } from "./domain/types";
+import type { Avatar } from "./shared/players";
 import {
   ClientSession,
   type GameSession,
@@ -13,7 +14,7 @@ import { PackRepository, SettingsRepository } from "./services/storage";
 type Screen = "home" | "join" | "editor" | "lobby";
 export default function App() {
   const packs = useMemo(() => new PackRepository(), []),
-    settings = useMemo(() => new SettingsRepository(), []),
+    settings = useMemo(() => new SettingsRepository(partyConfig), []),
     [screen, setScreen] = useState<Screen>("home"),
     [session, setSession] = useState<GameSession>(),
     [packsReady, setPacksReady] = useState(false),

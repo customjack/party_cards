@@ -7,8 +7,8 @@ import {
   REACTIONS,
   type ReactionId,
   type WhiteCard,
-} from "../../../domain/types";
-import { canReactDuringPhase } from "../../../domain/rules/reactionRules";
+} from "../../../engines/cards/party/types";
+import { canReactDuringPhase } from "../../../engines/cards/party/rules/reactionRules";
 import { ReactionIcon } from "../reactions/ReactionIcon";
 import { BlackCardView } from "./BlackCardView";
 

@@ -1,4 +1,4 @@
-import { text } from "./browserStorage";
+import { text } from "../../shared/text";
 
 export function downloadJson(filename: string, value: unknown) {
   const link = document.createElement("a"),

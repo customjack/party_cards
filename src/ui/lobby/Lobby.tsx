@@ -1,20 +1,20 @@
+import { partyConfig } from "../../engines/cards/party/config/partyConfig";
 import { TopBar } from "../layout/TopBar";
-import { createWinRule } from "../../domain/winCondition";
+import { createWinRule } from "../../engines/cards/party/winCondition";
 import { CinematicViewport } from "../game/viewport/CinematicViewport";
 import { usePersonalSettings } from "../personal/PersonalSettings";
 import { AvatarGlyph } from "../profile/AvatarGlyph";
 import { CardImageSource } from "../cards/CardImage";
-import { roleChangeError } from "../../domain/rules/seating";
+import { roleChangeError } from "../../server/room/seating";
 import { PackSelector } from "../settings/PackSelector";
 import { useEffect, useState } from "react";
 import { Check, Copy, Crown, Eye, Settings2, Users, X } from "lucide-react";
+import { type Player } from "../../shared/players";
 import {
   type CardPack,
   type GameSettings,
   type LobbySnapshot,
-  type Player,
-} from "../../domain/types";
-import { SettingsValidator } from "../../domain/rules/validation";
+} from "../../engines/cards/party/types";
 import { type GameSession, type ConnectionState } from "../../network/session";
 import type { SettingsRepository } from "../../services/storage";
 import { Avatar as PlayerAvatar } from "../profile/Avatar";
@@ -30,7 +30,7 @@ export function Lobby({
 }: {
   session: GameSession;
   packs: CardPack[];
-  settingsRepo: SettingsRepository;
+  settingsRepo: SettingsRepository<GameSettings>;
   onLeave: () => void;
 }) {
   const { admin } = session;
@@ -105,7 +105,7 @@ export function Lobby({
   const selectedPacks = packs.filter((pack) =>
     snapshot.selectedPackIds.includes(pack.id),
   );
-  const issues = SettingsValidator.validateGame(
+  const issues = partyConfig.validate(
     snapshot.settings,
     players.length,
     selectedPacks,

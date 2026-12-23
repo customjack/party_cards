@@ -1,4 +1,5 @@
-import type { GameRuntime, Player } from "../../../../domain/types";
+import type { Player } from "../../../../shared/players";
+import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
 import { PlayerCommand } from "../PlayerCommand";
 

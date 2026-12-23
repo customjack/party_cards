@@ -1,4 +1,4 @@
-import type { Player, ProfilePayload } from "../../domain/types";
+import type { Player, ProfilePayload } from "../../shared/players";
 import type { GameRoom } from "../../server/room/GameRoom";
 import type { HostEvent } from "../events";
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { type ReactionLimit } from "../../domain/types";
+import { type ReactionLimit } from "../../engines/cards/party/types";
 
 // Keep unfinished edits local so clearing a field doesn't insert 0 or its minimum.
 export function NumberInput({

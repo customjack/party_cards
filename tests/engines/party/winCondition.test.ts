@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/game/gameEngine";
-import type { GameSettings, Player } from "../../src/domain/types";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../../src/engines/cards/party/defaults";
+import { PartyCardRules } from "../../../src/engines/cards/party/PartyCardRules";
+import type { Player } from "../../../src/shared/players";
+import type { GameSettings } from "../../../src/engines/cards/party/types";
 import {
   createWinRule,
   isGameComplete,
   nextStageIndex,
-} from "../../src/domain/winCondition";
+} from "../../../src/engines/cards/party/winCondition";
 
 const players: Player[] = ["one", "two", "three"].map((id) => ({
   id,
@@ -20,7 +24,7 @@ const players: Player[] = ["one", "two", "three"].map((id) => ({
 
 const setup = () => {
   const settings = structuredClone(defaultGameTemplate);
-  const game = CardGameEngine.createStage(settings.rounds[0], players, [
+  const game = PartyCardRules.createStage(settings.rounds[0], players, [
     starterPack,
   ]);
   return { settings, game };

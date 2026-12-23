@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { SettingsValidator } from "../../src/domain/rules/validation";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../../src/engines/cards/party/defaults";
+import { SettingsValidator } from "../../../src/engines/cards/party/config/validation";
 
 describe("stage pack pools", () => {
   it("names every stage without enabled packs, including room-disabled selections", () => {

@@ -1,4 +1,4 @@
-import type { LobbySnapshot } from "../../domain/types";
+import type { LobbySnapshot } from "../../engines/cards/party/types";
 import type { CommandMessage } from "../../protocol/commands";
 import { PlayerActions } from "../../protocol/PlayerActions";
 import type { RoomAdmin } from "../../server/GameServer";

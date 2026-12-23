@@ -1,9 +1,9 @@
+import type { ProfilePayload } from "../shared/players";
 import type {
   CardPack,
   GameSettings,
   LobbySnapshot,
-  ProfilePayload,
-} from "../domain/types";
+} from "../engines/cards/party/types";
 import {
   createCommandRegistry,
   type CommandContext,

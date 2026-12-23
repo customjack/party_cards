@@ -1,4 +1,4 @@
-import type { LobbySnapshot } from "../types";
+import type { LobbySnapshot } from "../../engines/cards/party/types";
 
 export function roleChangeError(
   snapshot: LobbySnapshot,

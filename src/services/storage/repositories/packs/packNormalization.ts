@@ -1,12 +1,12 @@
 import { validImageData } from "../../../images";
-import { getBuiltInPack } from "../../../../domain/defaults";
-import { cardsToPick } from "../../../../domain/rules/cardRules";
+import { getBuiltInPack } from "../../../../engines/cards/party/defaults";
+import { cardsToPick } from "../../../../engines/cards/party/rules/cardRules";
 import {
   type BlackCard,
   type CardPack,
   type WhiteCard,
-} from "../../../../domain/types";
-import { text } from "../../browserStorage";
+} from "../../../../engines/cards/party/types";
+import { text } from "../../../../shared/text";
 
 export const normalizeBlack = (value: Partial<BlackCard>): BlackCard => {
   const prompt = text(value.text, 300);

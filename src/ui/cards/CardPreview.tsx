@@ -1,7 +1,7 @@
 import { Crown, Eye, X } from "lucide-react";
 import { useRef } from "react";
-import type { BlackCard, WhiteCard } from "../../domain/types";
-import { cardsToPick } from "../../domain/rules/cardRules";
+import type { BlackCard, WhiteCard } from "../../engines/cards/party/types";
+import { cardsToPick } from "../../engines/cards/party/rules/cardRules";
 import { CardImage } from "./CardImage";
 
 export function CardPreview({

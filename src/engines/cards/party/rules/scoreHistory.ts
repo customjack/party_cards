@@ -1,10 +1,6 @@
 import { createWinRule } from "../winCondition";
-import type {
-  GameRuntime,
-  LobbySnapshot,
-  Player,
-  ScoreHistoryPoint,
-} from "../types";
+import type { Player } from "../../../../shared/players";
+import type { GameRuntime, LobbySnapshot, ScoreHistoryPoint } from "../types";
 
 export function scorePoint(
   game: GameRuntime,

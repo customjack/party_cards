@@ -1,5 +1,6 @@
-import { CardGameEngine } from "../../../../domain/game/gameEngine";
-import type { GameRuntime, Player } from "../../../../domain/types";
+import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
+import type { Player } from "../../../../shared/players";
+import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
 import { noPayload } from "../../validation";
 import { GameplayCommand } from "./GameplayCommand";
@@ -15,7 +16,7 @@ export class UnlockCards extends GameplayCommand {
       !game.lockedPlayerIds.includes(player.id)
     )
       return false;
-    CardGameEngine.unlock(game, player.id);
+    PartyCardRules.unlock(game, player.id);
     return true;
   }
 }

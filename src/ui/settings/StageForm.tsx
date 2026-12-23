@@ -3,7 +3,7 @@ import {
   REACTIONS,
   type CardPack,
   type RoundSettings,
-} from "../../domain/types";
+} from "../../engines/cards/party/types";
 import { PackSelector } from "./PackSelector";
 import { ReactionIcon } from "../game/reactions/ReactionIcon";
 import { NumberField, NumberInput, Toggle, ReactionLimitField } from "./Fields";

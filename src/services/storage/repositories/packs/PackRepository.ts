@@ -1,7 +1,10 @@
 import { Repository } from "../Repository";
 import { databaseRead, databaseWrite, databaseDelete } from "../../database";
-import { builtInPacks, isBuiltInPack } from "../../../../domain/defaults";
-import { type CardPack } from "../../../../domain/types";
+import {
+  builtInPacks,
+  isBuiltInPack,
+} from "../../../../engines/cards/party/defaults";
+import { type CardPack } from "../../../../engines/cards/party/types";
 import { read, PACK_KEY } from "../../browserStorage";
 import { normalizePack } from "./packNormalization";
 

@@ -1,9 +1,9 @@
 import { Plus, Trash2 } from "lucide-react";
-import type { BlackCard, WhiteCard } from "../../domain/types";
+import type { BlackCard, WhiteCard } from "../../engines/cards/party/types";
 import { CardImage } from "../cards/CardImage";
 import { CardPreview } from "../cards/CardPreview";
 import { ImageUpload } from "../cards/ImageUpload";
-import { cardsToPick } from "../../domain/rules/cardRules";
+import { cardsToPick } from "../../engines/cards/party/rules/cardRules";
 
 export function CardList({
   readOnly = false,

@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import type { Player } from "../../src/domain/types";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../src/engines/cards/party/defaults";
+import type { Player } from "../../src/shared/players";
 import { GameServer, type ServerOptions } from "../../src/server/GameServer";
 import type { HostEvent } from "../../src/protocol/events";
 import { PlayerActions } from "../../src/protocol/PlayerActions";

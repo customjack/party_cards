@@ -1,5 +1,6 @@
-import { CardGameEngine } from "../../../../domain/game/gameEngine";
-import type { GameRuntime, Player } from "../../../../domain/types";
+import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
+import type { Player } from "../../../../shared/players";
+import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
 import { isRecord, isStringList } from "../../validation";
 import { GameplayCommand } from "./GameplayCommand";
@@ -22,7 +23,7 @@ export class DiscardCards extends GameplayCommand<Discard> {
     return (
       room.state.phase === "answering" &&
       !player.spectator &&
-      CardGameEngine.discard(game, room.flow.currentRound(), player.id, cardIds)
+      PartyCardRules.discard(game, room.flow.currentRound(), player.id, cardIds)
     );
   }
 }

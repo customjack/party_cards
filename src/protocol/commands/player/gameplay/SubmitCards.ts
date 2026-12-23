@@ -1,5 +1,6 @@
-import { CardGameEngine } from "../../../../domain/game/gameEngine";
-import type { GameRuntime, Player } from "../../../../domain/types";
+import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
+import type { Player } from "../../../../shared/players";
+import type { GameRuntime } from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
 import { isRecord, isStringList } from "../../validation";
 import { GameplayCommand } from "./GameplayCommand";
@@ -34,14 +35,14 @@ export class SubmitCards extends GameplayCommand<Submission> {
     )
       return false;
     const round = flow.currentRound();
-    const eligible = CardGameEngine.eligibleSubmitters(
+    const eligible = PartyCardRules.eligibleSubmitters(
       game,
       round,
       state.players,
     );
     if (
       !eligible.includes(player.id) ||
-      !CardGameEngine.submit(game, player.id, cardIds, blankAnswers)
+      !PartyCardRules.submit(game, player.id, cardIds, blankAnswers)
     )
       return false;
     if (

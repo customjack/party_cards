@@ -1,9 +1,9 @@
 import type { DataConnection } from "peerjs";
+import type { ProfilePayload } from "../../../../shared/players";
 import type {
   CardPack,
   GameSettings,
-  ProfilePayload,
-} from "../../../../domain/types";
+} from "../../../../engines/cards/party/types";
 import type {
   CommandMessage,
   CommandRegistry,

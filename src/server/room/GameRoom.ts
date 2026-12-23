@@ -1,12 +1,11 @@
-import { CardGameEngine } from "../../domain/game/gameEngine";
-import { roleChangeError } from "../../domain/rules/seating";
+import { PartyCardRules } from "../../engines/cards/party/PartyCardRules";
+import { roleChangeError } from "./seating";
+import { NAME_MAX_LENGTH, type ProfilePayload } from "../../shared/players";
 import {
-  NAME_MAX_LENGTH,
   type CardPack,
   type GameSettings,
   type LobbySnapshot,
-  type ProfilePayload,
-} from "../../domain/types";
+} from "../../engines/cards/party/types";
 import { GameFlow } from "../GameFlow";
 import { projectSnapshot } from "./projectSnapshot";
 
@@ -171,7 +170,7 @@ export class GameRoom {
               this.state.phase === "answering" &&
               !this.flow.currentRound().allowJudgeToSubmit
             )
-              CardGameEngine.unlock(game, replacement.id);
+              PartyCardRules.unlock(game, replacement.id);
           }
         }
       }

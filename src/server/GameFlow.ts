@@ -1,9 +1,12 @@
+import { partyConfig } from "../engines/cards/party/config/partyConfig";
 import { GameClock } from "../engines/clock/GameClock";
-import { CardGameEngine } from "../domain/game/gameEngine";
-import { recordScores } from "../domain/game/scoreHistory";
-import { SettingsValidator } from "../domain/rules/validation";
-import { isGameComplete, nextStageIndex } from "../domain/winCondition";
-import type { CardPack, LobbySnapshot } from "../domain/types";
+import { PartyCardRules } from "../engines/cards/party/PartyCardRules";
+import { recordScores } from "../engines/cards/party/rules/scoreHistory";
+import {
+  isGameComplete,
+  nextStageIndex,
+} from "../engines/cards/party/winCondition";
+import type { CardPack, LobbySnapshot } from "../engines/cards/party/types";
 
 export class GameFlow {
   private readonly clock: GameClock;
@@ -25,14 +28,16 @@ export class GameFlow {
       packs = this.activePacks();
     if (
       !this.state.players.some((player) => !player.spectator) ||
-      SettingsValidator.validateGame(
-        this.state.settings,
-        this.state.players.filter((player) => !player.spectator).length,
-        packs,
-      ).some((issue) => issue.level === "error")
+      partyConfig
+        .validate(
+          this.state.settings,
+          this.state.players.filter((player) => !player.spectator).length,
+          packs,
+        )
+        .some((issue) => issue.level === "error")
     )
       return;
-    this.state.game = CardGameEngine.createStage(
+    this.state.game = PartyCardRules.createStage(
       round,
       this.state.players,
       packs,
@@ -94,12 +99,12 @@ export class GameFlow {
     } else if (Date.now() % 5000 < 500) this.broadcast();
   }
   beginReveal() {
-    CardGameEngine.autoSubmit(
+    PartyCardRules.autoSubmit(
       this.state.game!,
       this.currentRound(),
       this.state.players,
     );
-    CardGameEngine.beginReveal(this.state.game!);
+    PartyCardRules.beginReveal(this.state.game!);
     this.state.phase = "reveal";
     const count = this.state.game!.revealOrder.length,
       round = this.currentRound();
@@ -117,7 +122,7 @@ export class GameFlow {
     const choices = Object.keys(this.state.game!.submissions),
       winner = choices[Math.floor(Math.random() * choices.length)];
     if (winner)
-      CardGameEngine.chooseWinner(
+      PartyCardRules.chooseWinner(
         this.state.game!,
         winner,
         this.currentRound().winnerPoints,
@@ -153,7 +158,7 @@ export class GameFlow {
   private prepareNextHand() {
     const round = this.currentRound();
     this.activateWaitingPlayers();
-    CardGameEngine.prepareNextHand(this.state.game!, round, this.state.players);
+    PartyCardRules.prepareNextHand(this.state.game!, round, this.state.players);
     this.state.phase = "answering";
     this.clock.start(round.answerTimeSeconds);
   }
@@ -162,7 +167,7 @@ export class GameFlow {
       index = nextStageIndex(this.state.settings, previous.roundIndex),
       round = this.state.settings.rounds[index];
     this.activateWaitingPlayers();
-    this.state.game = CardGameEngine.createStage(
+    this.state.game = PartyCardRules.createStage(
       round,
       this.state.players,
       this.activePacks(),

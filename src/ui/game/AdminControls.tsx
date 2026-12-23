@@ -1,8 +1,8 @@
-import { roleChangeError } from "../../domain/rules/seating";
+import { roleChangeError } from "../../server/room/seating";
 import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Settings2, X } from "lucide-react";
-import type { LobbySnapshot } from "../../domain/types";
+import type { LobbySnapshot } from "../../engines/cards/party/types";
 import { isTimerPaused } from "../../engines/clock/timer";
 import type { RoomAdmin } from "../../server/GameServer";
 

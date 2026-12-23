@@ -1,6 +1,6 @@
 import { AvatarGlyph } from "../profile/AvatarGlyph";
 import { useEffect, useState } from "react";
-import { AVATARS, NAME_MAX_LENGTH, type Player } from "../../domain/types";
+import { AVATARS, NAME_MAX_LENGTH, type Player } from "../../shared/players";
 
 export function LobbyProfileEditor({
   player,

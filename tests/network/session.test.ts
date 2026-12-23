@@ -1,8 +1,12 @@
+import { partyConfig } from "../../src/engines/cards/party/config/partyConfig";
 import { pack, unpack } from "peerjs-js-binarypack";
 import { isTimerPaused, timerSeconds } from "../../src/engines/clock/timer";
-import type { LobbySnapshot } from "../../src/domain/types";
+import type { LobbySnapshot } from "../../src/engines/cards/party/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../src/engines/cards/party/defaults";
 import { SettingsRepository } from "../../src/services/storage";
 import { HostSession } from "../../src/network/session";
 
@@ -62,7 +66,7 @@ function startGame(useSavedRules: boolean) {
   settings.showScoreboardAfterEachHand = false;
   if (useSavedRules) {
     settings.id = "first-to-15";
-    const repository = new SettingsRepository();
+    const repository = new SettingsRepository(partyConfig);
     repository.save(settings);
     session.admin.updateSettings(
       repository.all().find((item) => item.id === settings.id)!,

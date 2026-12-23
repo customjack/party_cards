@@ -45,9 +45,9 @@ Duplicate registrations throw. Unknown message types and invalid payloads are ig
 
 ## Game rules
 
-`domain/game/` contains the engine, timer and score history. `domain/rules/` contains card, seating, reaction and validation rules. Shared serializable data lives in `domain/types.ts`.
+The party game owns its rules, runtime types and configuration in `engines/cards/party/`. Shared room types live in `engines/state.ts` and player types in `shared/players.ts`.
 
-`domain/winCondition.ts` exposes `createWinRule(settings)`. The factory translates saved settings into behavior. Store the plain settings in snapshots and create rule objects locally.
+`engines/cards/party/winCondition.ts` exposes `createWinRule(settings)`. The factory translates saved settings into behavior. Store the plain settings in snapshots and create rule objects locally.
 
 - `rules/win/WinRule.ts` defines completion, a lobby summary and an in-game description.
 - `AllStagesRule` checks the last hand of the last stage.
@@ -60,7 +60,7 @@ When adding a condition, update the `WinCondition` union, factory, settings form
 Use `services/storage.ts` as the public entry point. Under `services/storage/repositories/`, `Repository<T>` combines cloned built-ins with saved items and gives imports fresh IDs before normalization. Each backend owns its write timing and checks built-in IDs before saving or removing.
 
 - `packs/` contains `PackRepository` and pack normalization. Await `load()` before reading persisted packs. Migration clears legacy storage only after all IndexedDB writes commit.
-- `settings/` contains `SettingsRepository` and settings normalization. Its local storage operations are synchronous.
+- `settings/` contains `SettingsRepository`. The engine supplies the storage key, built-in preset and normalizer. Its local storage operations are synchronous.
 
 `services/storage/` also contains the browser storage, IndexedDB and JSON file helpers. `services/images.ts` handles image compression and caching.
 

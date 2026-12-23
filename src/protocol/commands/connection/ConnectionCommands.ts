@@ -1,4 +1,4 @@
-import type { Player, ProfilePayload } from "../../../domain/types";
+import type { Player, ProfilePayload } from "../../../shared/players";
 import { Command, type CommandContext } from "../Command";
 import { isProfile, isRecord, noPayload } from "../validation";
 import { PlayerCommand } from "../player/PlayerCommand";

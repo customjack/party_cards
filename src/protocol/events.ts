@@ -1,4 +1,4 @@
-import type { LobbySnapshot } from "../domain/types";
+import type { LobbySnapshot } from "../engines/cards/party/types";
 
 export type HostEvent =
   | { type: "PONG" }

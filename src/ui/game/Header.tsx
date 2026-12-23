@@ -1,7 +1,7 @@
 import { PersonalSettingsButton } from "../personal/PersonalSettings";
 import { Trophy, Pause, X } from "lucide-react";
 import { useRef } from "react";
-import { type LobbySnapshot } from "../../domain/types";
+import { type LobbySnapshot } from "../../engines/cards/party/types";
 import type { ConnectionState } from "../../network/session";
 import type { RoomAdmin } from "../../server/GameServer";
 import { isTimerPaused } from "../../engines/clock/timer";

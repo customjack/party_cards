@@ -1,17 +1,17 @@
-import { Deck } from "../../engines/cards/Deck";
-import { Hand } from "../../engines/cards/Hand";
+import { Deck } from "../Deck";
+import { Hand } from "../Hand";
+import type { Player } from "../../../shared/players";
 import type {
   BlackCard,
   CardPack,
   GameRuntime,
-  Player,
   ReactionId,
   ReactionLimit,
   RoundSettings,
   WhiteCard,
-} from "../types";
+} from "./types";
 
-export class CardGameEngine {
+export class PartyCardRules {
   static createStage(
     round: RoundSettings,
     players: Player[],

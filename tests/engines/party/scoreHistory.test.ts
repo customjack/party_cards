@@ -1,8 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/game/gameEngine";
-import { gameProgress, recordScores } from "../../src/domain/game/scoreHistory";
-import type { LobbySnapshot, Player } from "../../src/domain/types";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../../src/engines/cards/party/defaults";
+import { PartyCardRules } from "../../../src/engines/cards/party/PartyCardRules";
+import {
+  gameProgress,
+  recordScores,
+} from "../../../src/engines/cards/party/rules/scoreHistory";
+import type { Player } from "../../../src/shared/players";
+import type { LobbySnapshot } from "../../../src/engines/cards/party/types";
 
 const players: Player[] = [
   {
@@ -18,7 +25,7 @@ const players: Player[] = [
 function setup() {
   const settings = structuredClone(defaultGameTemplate);
   settings.rounds[0].hands = 3;
-  const game = CardGameEngine.createStage(settings.rounds[0], players, [
+  const game = PartyCardRules.createStage(settings.rounds[0], players, [
     starterPack,
   ]);
   return {
@@ -86,7 +93,7 @@ describe("score history", () => {
     expect(game.scoreHistory[1].scores.host).toBe(-2);
     recordScores(game, players);
     expect(game.scoreHistory).toHaveLength(2);
-    const next = CardGameEngine.createStage(
+    const next = PartyCardRules.createStage(
       settings.rounds[0],
       players,
       [starterPack],

@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/game/gameEngine";
-import type { CardPack, Player } from "../../src/domain/types";
-import { cardsToPick } from "../../src/domain/rules/cardRules";
+import {
+  defaultGameTemplate,
+  starterPack,
+} from "../../../src/engines/cards/party/defaults";
+import { PartyCardRules } from "../../../src/engines/cards/party/PartyCardRules";
+import type { Player } from "../../../src/shared/players";
+import type { CardPack } from "../../../src/engines/cards/party/types";
+import { cardsToPick } from "../../../src/engines/cards/party/rules/cardRules";
 
 const players = (count: number): Player[] =>
   Array.from({ length: count }, (_, index) => ({
@@ -15,7 +19,7 @@ const players = (count: number): Player[] =>
     isHost: index === 0,
   }));
 
-describe("CardGameEngine", () => {
+describe("PartyCardRules", () => {
   it("infers the number of cards from separate prompt blanks", () => {
     expect(cardsToPick("Why ____?")).toBe(1);
     expect(cardsToPick("____, then ____, then ____.")).toBe(3);
@@ -52,13 +56,13 @@ describe("CardGameEngine", () => {
   });
 
   it("carries reaction tallies into the next stage", () => {
-    const first = CardGameEngine.createStage(
+    const first = PartyCardRules.createStage(
       defaultGameTemplate.rounds[0],
       players(3),
       [starterPack],
     );
     first.reactionTotals.p1 = { brilliant: 2, blunder: 1 };
-    const next = CardGameEngine.createStage(
+    const next = PartyCardRules.createStage(
       defaultGameTemplate.rounds[0],
       players(3),
       [starterPack],
@@ -71,7 +75,7 @@ describe("CardGameEngine", () => {
 
   it("locks one reaction per player and optionally scores it", () => {
     const roster = players(3);
-    const game = CardGameEngine.createStage(
+    const game = PartyCardRules.createStage(
       { ...defaultGameTemplate.rounds[0], allowBlankCards: false },
       roster,
       [starterPack],
@@ -79,23 +83,23 @@ describe("CardGameEngine", () => {
     game.blackCard = { id: "single", text: "____", pick: 1 };
     const targets = roster.filter((player) => player.id !== game.judgeId);
     for (const target of targets)
-      CardGameEngine.submit(game, target.id, [game.hands[target.id][0].id]);
+      PartyCardRules.submit(game, target.id, [game.hands[target.id][0].id]);
     expect(
-      CardGameEngine.react(game, game.judgeId, targets[0].id, "brilliant", 3),
+      PartyCardRules.react(game, game.judgeId, targets[0].id, "brilliant", 3),
     ).toBe(true);
     expect(game.reactionTotals[targets[0].id].brilliant).toBe(1);
     expect(game.scores[targets[0].id]).toBe(3);
     expect(
-      CardGameEngine.react(game, game.judgeId, targets[0].id, "good", 3),
+      PartyCardRules.react(game, game.judgeId, targets[0].id, "good", 3),
     ).toBe(false);
     expect(
-      CardGameEngine.react(game, game.judgeId, targets[1].id, "good", 0),
+      PartyCardRules.react(game, game.judgeId, targets[1].id, "good", 0),
     ).toBe(true);
   });
 
   it("deals a complete private hand to every player in a large lobby", () => {
     const round = { ...defaultGameTemplate.rounds[0], handSize: 10 },
-      game = CardGameEngine.createStage(round, players(12), [starterPack]);
+      game = PartyCardRules.createStage(round, players(12), [starterPack]);
     expect(Object.values(game.hands)).toHaveLength(12);
     expect(Object.values(game.hands).every((hand) => hand.length === 10)).toBe(
       true,
@@ -104,7 +108,7 @@ describe("CardGameEngine", () => {
 
   it("does not manufacture duplicate cards to fill a long stage", () => {
     const round = { ...defaultGameTemplate.rounds[0], hands: 100 },
-      game = CardGameEngine.createStage(round, players(12), [starterPack]),
+      game = PartyCardRules.createStage(round, players(12), [starterPack]),
       whiteCards = [...game.whiteDeck, ...Object.values(game.hands).flat()],
       blackCards = [game.blackCard, ...game.blackDeck];
     expect(whiteCards).toHaveLength(starterPack.whiteCards.length);
@@ -146,7 +150,7 @@ describe("CardGameEngine", () => {
           { id: "white-e", text: "Only in the second pack" },
         ],
       ),
-      game = CardGameEngine.createStage(
+      game = PartyCardRules.createStage(
         { ...defaultGameTemplate.rounds[0], hands: 1, handSize: 2 },
         players(3),
         [first, second],
@@ -163,7 +167,7 @@ describe("CardGameEngine", () => {
   });
 
   it("validates multi-card submissions against the player's hand", () => {
-    const game = CardGameEngine.createStage(
+    const game = PartyCardRules.createStage(
       defaultGameTemplate.rounds[0],
       players(4),
       [starterPack],
@@ -171,11 +175,11 @@ describe("CardGameEngine", () => {
     game.blackCard = { id: "pick-two", text: "____ and ____", pick: 2 };
     const submitter = players(4).find((player) => player.id !== game.judgeId)!,
       cards = game.hands[submitter.id].slice(0, 2);
-    expect(CardGameEngine.submit(game, submitter.id, [cards[0].id])).toBe(
+    expect(PartyCardRules.submit(game, submitter.id, [cards[0].id])).toBe(
       false,
     );
     expect(
-      CardGameEngine.submit(
+      PartyCardRules.submit(
         game,
         submitter.id,
         cards.map((card) => card.id),
@@ -186,7 +190,7 @@ describe("CardGameEngine", () => {
 
   it("requires and sanitizes text when a blank card is played", () => {
     const roster = players(3);
-    const game = CardGameEngine.createStage(
+    const game = PartyCardRules.createStage(
       defaultGameTemplate.rounds[0],
       roster,
       [starterPack],
@@ -195,9 +199,9 @@ describe("CardGameEngine", () => {
     const blank = { id: "blank", text: "", blank: true };
     game.blackCard = { id: "single", text: "Why ____?", pick: 1 };
     game.hands[submitter.id] = [blank];
-    expect(CardGameEngine.submit(game, submitter.id, [blank.id])).toBe(false);
+    expect(PartyCardRules.submit(game, submitter.id, [blank.id])).toBe(false);
     expect(
-      CardGameEngine.submit(game, submitter.id, [blank.id], {
+      PartyCardRules.submit(game, submitter.id, [blank.id], {
         [blank.id]: "  My custom response  ",
       }),
     ).toBe(true);
@@ -210,7 +214,7 @@ describe("CardGameEngine", () => {
       allowBlankCards: false,
       handSize: 20,
     };
-    const game = CardGameEngine.createStage(round, players(3), [starterPack]);
+    const game = PartyCardRules.createStage(round, players(3), [starterPack]);
     expect(
       [...game.whiteDeck, ...Object.values(game.hands).flat()].some(
         (card) => card.blank,
@@ -221,12 +225,12 @@ describe("CardGameEngine", () => {
   it("rotates judges and replenishes played cards", () => {
     const roster = players(4),
       round = defaultGameTemplate.rounds[0],
-      game = CardGameEngine.createStage(round, roster, [starterPack]),
+      game = PartyCardRules.createStage(round, roster, [starterPack]),
       firstJudge = game.judgeId,
       submitter = roster.find((player) => player.id !== firstJudge)!;
     const originalSize = game.hands[submitter.id].length;
-    CardGameEngine.submit(game, submitter.id, [game.hands[submitter.id][0].id]);
-    CardGameEngine.prepareNextHand(game, round, roster);
+    PartyCardRules.submit(game, submitter.id, [game.hands[submitter.id][0].id]);
+    PartyCardRules.prepareNextHand(game, round, roster);
     expect(game.judgeId).not.toBe(firstJudge);
     expect(game.hands[submitter.id]).toHaveLength(originalSize);
     expect(game.submissions).toEqual({});
@@ -236,8 +240,8 @@ describe("CardGameEngine", () => {
     const originalPlayers = players(3),
       latePlayer = players(4)[3],
       round = defaultGameTemplate.rounds[0],
-      game = CardGameEngine.createStage(round, originalPlayers, [starterPack]);
-    CardGameEngine.prepareNextHand(game, round, [
+      game = PartyCardRules.createStage(round, originalPlayers, [starterPack]);
+    PartyCardRules.prepareNextHand(game, round, [
       ...originalPlayers,
       latePlayer,
     ]);
@@ -247,14 +251,14 @@ describe("CardGameEngine", () => {
   });
 
   it("awards the configured score only to a valid submission", () => {
-    const game = CardGameEngine.createStage(
+    const game = PartyCardRules.createStage(
         { ...defaultGameTemplate.rounds[0], allowBlankCards: false },
         players(3),
         [starterPack],
       ),
       winner = players(3).find((player) => player.id !== game.judgeId)!;
     expect(
-      CardGameEngine.submit(
+      PartyCardRules.submit(
         game,
         winner.id,
         game.hands[winner.id]
@@ -262,8 +266,8 @@ describe("CardGameEngine", () => {
           .map((card) => card.id),
       ),
     ).toBe(true);
-    expect(CardGameEngine.chooseWinner(game, "missing", 2)).toBe(false);
-    expect(CardGameEngine.chooseWinner(game, winner.id, 2)).toBe(true);
+    expect(PartyCardRules.chooseWinner(game, "missing", 2)).toBe(false);
+    expect(PartyCardRules.chooseWinner(game, winner.id, 2)).toBe(true);
     expect(game.scores[winner.id]).toBe(2);
   });
 });
@@ -276,7 +280,7 @@ describe("discards", () => {
       maxDiscardsPerTurn: perTurn,
       maxDiscardsPerStage: perStage,
     };
-    const game = CardGameEngine.createStage(round, roster, [starterPack]);
+    const game = PartyCardRules.createStage(round, roster, [starterPack]);
     game.blackCard = { id: "prompt", text: "____", pick: 1 };
     return { roster, round, game };
   };
@@ -289,37 +293,37 @@ describe("discards", () => {
   it("enforces turn limits per player and refills discarded and played cards next hand", () => {
     const { roster, round, game } = setup();
     const card = game.hands.p1[0];
-    expect(CardGameEngine.discard(game, round, "p1", [card.id])).toBe(true);
+    expect(PartyCardRules.discard(game, round, "p1", [card.id])).toBe(true);
     expect(game.hands.p1).toHaveLength(round.handSize - 1);
     expect(game.whiteDiscard).toContainEqual(card);
     expect(
-      CardGameEngine.discard(game, round, "p1", [game.hands.p1[0].id]),
+      PartyCardRules.discard(game, round, "p1", [game.hands.p1[0].id]),
     ).toBe(false);
     expect(
-      CardGameEngine.discard(game, round, "p2", [game.hands.p2[0].id]),
+      PartyCardRules.discard(game, round, "p2", [game.hands.p2[0].id]),
     ).toBe(true);
-    expect(CardGameEngine.submit(game, "p1", [game.hands.p1[0].id])).toBe(true);
-    CardGameEngine.prepareNextHand(game, round, roster);
+    expect(PartyCardRules.submit(game, "p1", [game.hands.p1[0].id])).toBe(true);
+    PartyCardRules.prepareNextHand(game, round, roster);
     expect(game.hands.p1).toHaveLength(round.handSize);
     expect(game.hands.p2).toHaveLength(round.handSize);
-    expect(CardGameEngine.remainingDiscards(game, round, "p1")).toBe(1);
+    expect(PartyCardRules.remainingDiscards(game, round, "p1")).toBe(1);
     expect(game.discardsThisStage.p1).toBe(1);
   });
 
   it("counts cards across requests and hands and resets the stage allowance", () => {
     const { roster, round, game } = setup(2, 3);
     expect(
-      CardGameEngine.discard(
+      PartyCardRules.discard(
         game,
         round,
         "p1",
         game.hands.p1.slice(0, 2).map((c) => c.id),
       ),
     ).toBe(true);
-    CardGameEngine.prepareNextHand(game, round, roster);
-    expect(CardGameEngine.remainingDiscards(game, round, "p1")).toBe(1);
+    PartyCardRules.prepareNextHand(game, round, roster);
+    expect(PartyCardRules.remainingDiscards(game, round, "p1")).toBe(1);
     expect(
-      CardGameEngine.discard(
+      PartyCardRules.discard(
         game,
         round,
         "p1",
@@ -327,12 +331,12 @@ describe("discards", () => {
       ),
     ).toBe(false);
     expect(
-      CardGameEngine.discard(game, round, "p1", [game.hands.p1[0].id]),
+      PartyCardRules.discard(game, round, "p1", [game.hands.p1[0].id]),
     ).toBe(true);
-    CardGameEngine.prepareNextHand(game, round, roster);
-    expect(CardGameEngine.remainingDiscards(game, round, "p1")).toBe(0);
-    const next = CardGameEngine.createStage(round, roster, [starterPack]);
-    expect(CardGameEngine.remainingDiscards(next, round, "p1")).toBe(2);
+    PartyCardRules.prepareNextHand(game, round, roster);
+    expect(PartyCardRules.remainingDiscards(game, round, "p1")).toBe(0);
+    const next = PartyCardRules.createStage(round, roster, [starterPack]);
+    expect(PartyCardRules.remainingDiscards(next, round, "p1")).toBe(2);
   });
 
   it("rejects invalid, duplicate, foreign and locked cards without mutation", () => {
@@ -344,18 +348,18 @@ describe("discards", () => {
       [game.hands.p2[0].id],
       [game.hands.p1[0].id, game.hands.p1[0].id],
     ])
-      expect(CardGameEngine.discard(game, round, "p1", ids)).toBe(false);
+      expect(PartyCardRules.discard(game, round, "p1", ids)).toBe(false);
     expect(
-      CardGameEngine.discard(game, round, "missing", [game.hands.p1[0].id]),
+      PartyCardRules.discard(game, round, "missing", [game.hands.p1[0].id]),
     ).toBe(false);
     expect(game).toEqual(original);
-    CardGameEngine.submit(game, "p1", [game.hands.p1[0].id]);
+    PartyCardRules.submit(game, "p1", [game.hands.p1[0].id]);
     expect(
-      CardGameEngine.discard(game, round, "p1", [game.hands.p1[1].id]),
+      PartyCardRules.discard(game, round, "p1", [game.hands.p1[1].id]),
     ).toBe(false);
-    CardGameEngine.unlock(game, "p1");
+    PartyCardRules.unlock(game, "p1");
     expect(
-      CardGameEngine.discard(game, round, "p1", [game.hands.p1[1].id]),
+      PartyCardRules.discard(game, round, "p1", [game.hands.p1[1].id]),
     ).toBe(true);
   });
 
@@ -363,18 +367,18 @@ describe("discards", () => {
     const { round, game } = setup(20);
     game.blackCard.pick = 2;
     const ids = game.hands.p1.map((c) => c.id);
-    expect(CardGameEngine.discard(game, round, "p1", ids.slice(1))).toBe(false);
+    expect(PartyCardRules.discard(game, round, "p1", ids.slice(1))).toBe(false);
     expect(
-      CardGameEngine.discard(game, { ...round, maxDiscardsPerTurn: 0 }, "p1", [
+      PartyCardRules.discard(game, { ...round, maxDiscardsPerTurn: 0 }, "p1", [
         ids[0],
       ]),
     ).toBe(false);
     expect(
-      CardGameEngine.discard(game, { ...round, maxDiscardsPerStage: 0 }, "p1", [
+      PartyCardRules.discard(game, { ...round, maxDiscardsPerStage: 0 }, "p1", [
         ids[0],
       ]),
     ).toBe(false);
-    expect(CardGameEngine.discard(game, round, "p1", ids.slice(2))).toBe(true);
+    expect(PartyCardRules.discard(game, round, "p1", ids.slice(2))).toBe(true);
     expect(game.hands.p1).toHaveLength(2);
   });
 });
@@ -396,11 +400,11 @@ describe("hands between stages", () => {
     maxDiscardsPerTurn: 2,
   };
   const transition = (
-    previous: ReturnType<typeof CardGameEngine.createStage>,
+    previous: ReturnType<typeof PartyCardRules.createStage>,
     nextRound = round,
     packs = [pack("next")],
   ) =>
-    CardGameEngine.createStage(
+    PartyCardRules.createStage(
       nextRound,
       roster,
       packs,
@@ -412,12 +416,12 @@ describe("hands between stages", () => {
     );
 
   it("keeps unplayed cards, replaces played/discarded cards from the new pool, and does not mutate the old state", () => {
-    const previous = CardGameEngine.createStage(round, roster, [pack("old")]);
+    const previous = PartyCardRules.createStage(round, roster, [pack("old")]);
     const [played, discarded, ...retained] = previous.hands.p1;
-    expect(CardGameEngine.discard(previous, round, "p1", [discarded.id])).toBe(
+    expect(PartyCardRules.discard(previous, round, "p1", [discarded.id])).toBe(
       true,
     );
-    expect(CardGameEngine.submit(previous, "p1", [played.id])).toBe(true);
+    expect(PartyCardRules.submit(previous, "p1", [played.id])).toBe(true);
     const original = structuredClone(previous);
     const next = transition(previous);
     expect(previous).toEqual(original);
@@ -433,7 +437,7 @@ describe("hands between stages", () => {
   });
 
   it("deals a fresh hand when disabled and preserves excess cards when the next hand size shrinks", () => {
-    const previous = CardGameEngine.createStage(round, roster, [pack("old")]);
+    const previous = PartyCardRules.createStage(round, roster, [pack("old")]);
     const fresh = transition(previous, {
       ...round,
       keepHandFromPreviousStage: false,
@@ -448,7 +452,7 @@ describe("hands between stages", () => {
   });
 
   it("never duplicates retained cards in the new deck or recycles cards outside the new pool", () => {
-    const previous = CardGameEngine.createStage(round, roster, [pack("old")]);
+    const previous = PartyCardRules.createStage(round, roster, [pack("old")]);
     const samePool = transition(previous, round, [pack("old")]);
     const cards = [
       ...samePool.whiteDeck,
@@ -458,11 +462,11 @@ describe("hands between stages", () => {
     const differentPool = transition(previous);
     const foreignCard = differentPool.hands.p1[0];
     expect(
-      CardGameEngine.discard(differentPool, round, "p1", [foreignCard.id]),
+      PartyCardRules.discard(differentPool, round, "p1", [foreignCard.id]),
     ).toBe(true);
     // Exhaust the new pool: its discard pile must not reintroduce the old pool.
     differentPool.whiteDeck = [];
-    CardGameEngine.prepareNextHand(differentPool, round, roster);
+    PartyCardRules.prepareNextHand(differentPool, round, roster);
     expect(
       differentPool.hands.p1.some((card) => card.id === foreignCard.id),
     ).toBe(false);

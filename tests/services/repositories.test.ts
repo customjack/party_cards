@@ -1,3 +1,4 @@
+import { partyConfig } from "../../src/engines/cards/party/config/partyConfig";
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PackRepository, SettingsRepository } from "../../src/services/storage";
@@ -13,10 +14,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it.each([PackRepository, SettingsRepository])(
+it.each([
+  () => new PackRepository(),
+  () => new SettingsRepository(partyConfig),
+])(
   "%s isolates built-ins and imports a separate editable copy",
   async (Backend) => {
-    const repository = new Backend();
+    const repository = Backend();
     const original = repository.all()[0];
     const name = original.name;
     original.name = "Imported copy";
@@ -30,3 +34,18 @@ it.each([PackRepository, SettingsRepository])(
     expect(repository.all().some((item) => item.id === copy.id)).toBe(false);
   },
 );
+
+it("isolates engine settings by schema and preserves custom fields", () => {
+  const other = new SettingsRepository({
+    defaults: { id: "base", lives: 3 },
+    storageKey: "other-game-v1",
+    normalize: (value) => ({
+      id: value.id ?? "new",
+      lives: Math.max(1, value.lives ?? 3),
+    }),
+  });
+  const party = new SettingsRepository(partyConfig);
+  const imported = other.import({ lives: 0 });
+  expect(other.all()[1]).toEqual({ id: imported.id, lives: 1 });
+  expect(party.all()).toEqual([partyConfig.defaults]);
+});

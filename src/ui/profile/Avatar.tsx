@@ -1,5 +1,5 @@
 import { AvatarGlyph } from "./AvatarGlyph";
-import type { Avatar as AvatarName } from "../../domain/types";
+import type { Avatar as AvatarName } from "../../shared/players";
 export function Avatar({
   name,
   color = "#ffc83d",

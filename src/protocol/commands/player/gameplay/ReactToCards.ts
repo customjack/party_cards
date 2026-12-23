@@ -1,11 +1,11 @@
-import { CardGameEngine } from "../../../../domain/game/gameEngine";
-import { canReactDuringPhase } from "../../../../domain/rules/reactionRules";
+import { PartyCardRules } from "../../../../engines/cards/party/PartyCardRules";
+import { canReactDuringPhase } from "../../../../engines/cards/party/rules/reactionRules";
+import { type Player } from "../../../../shared/players";
 import {
   REACTIONS,
   type GameRuntime,
-  type Player,
   type ReactionId,
-} from "../../../../domain/types";
+} from "../../../../engines/cards/party/types";
 import type { CommandContext } from "../../Command";
 import { isRecord } from "../../validation";
 import { GameplayCommand } from "./GameplayCommand";
@@ -36,7 +36,7 @@ export class ReactToCards extends GameplayCommand<Reaction> {
       !Object.hasOwn(game.submissions, targetPlayerId)
     )
       return false;
-    return CardGameEngine.react(
+    return PartyCardRules.react(
       game,
       player.id,
       targetPlayerId,

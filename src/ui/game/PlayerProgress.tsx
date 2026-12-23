@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { type LobbySnapshot } from "../../domain/types";
+import { type LobbySnapshot } from "../../engines/cards/party/types";
 import { Avatar } from "../profile/Avatar";
 
 export function PlayerProgress({ snapshot }: { snapshot: LobbySnapshot }) {

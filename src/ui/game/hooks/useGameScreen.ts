@@ -1,4 +1,4 @@
-import { type LobbySnapshot } from "../../../domain/types";
+import { type LobbySnapshot } from "../../../engines/cards/party/types";
 import type { GameSession } from "../../../network/session";
 import { useCountdown } from "./useCountdown";
 import { useCardDensity } from "./useCardDensity";
