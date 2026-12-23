@@ -1,12 +1,5 @@
 @media (max-width: 900px) {
-  .setup-sidebar {
-    position: static;
-  }
   .editor-tabs {
     padding-left: 20px;
-  }
-  .shared-rules-modal .setup-grid {
-    padding-left: 14px;
-    padding-right: 14px;
   }
 }

@@ -1,39 +1,178 @@
-.setup-sidebar {
-  position: sticky;
-  top: 18px;
-  height: max-content;
+.rule-pane fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
 }
-.setup-sidebar .panel {
-  position: static;
-  margin-bottom: 14px;
+.rule-group h3 {
+  color: #5739c8;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
 }
-.general-settings {
-  padding: 21px;
-  margin-bottom: 20px;
+.rule-group h3::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
 }
-.settings-subsection {
-  margin-top: 14px;
-  border: 1.5px solid var(--line);
-  border-radius: 10px;
-  background: #faf9f6;
+.rule-group + .rule-group {
+  margin-top: 24px;
 }
-.settings-subsection > summary {
-  padding: 13px 15px;
+.rule-group p,
+.rule-group small {
+  font-size: 13px;
+  color: #625d6a;
+  line-height: 1.45;
+}
+.rule-group p {
+  margin: -5px 0 14px;
+}
+.rule-group label {
+  min-width: 0;
+  margin: 0;
+}
+.rule-fields,
+.rule-children {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.rule-fields > .field {
+  grid-column: 1/-1;
+}
+.rule-group .field > span,
+.rule-group .mini-field > span {
+  font-size: 14px;
+  letter-spacing: 0;
+  font-weight: 700;
+}
+.rule-group .mini-field > span small {
+  font-weight: 400;
+  font-size: 12px;
+}
+.rule-group .field input,
+.rule-group .mini-field input,
+.rule-group .mini-field select {
+  width: 100%;
+  min-width: 0;
+  font-size: 15px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border-color: #c6c0b6;
+}
+.rule-group .toggle-row {
   cursor: pointer;
-  font-weight: 850;
+  font-size: 14px;
+  padding: 14px 0;
+  border: 0;
+  border-radius: 0;
+  min-height: 54px;
 }
-.settings-subsection[open] > summary {
-  border-bottom: 1px solid var(--line);
+.rule-group .toggle-row input {
+  cursor: pointer;
 }
-.settings-subsection > .settings-grid,
-.settings-subsection > .toggles,
-.settings-subsection > .check-grid,
-.settings-subsection > p,
-.settings-subsection > .reaction-settings-grid {
-  margin: 14px;
+.rule-group .toggle-row + .toggle-row {
+  border-top: 1px solid #ece8de;
+}
+.rule-group h3 + .toggle-row {
+  padding-top: 0;
+  min-height: 40px;
+}
+.rule-children {
+  align-items: center;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f4f1ea;
+}
+.rule-children .toggle-row {
+  padding: 0;
+  gap: 8px;
+}
+.rule-group .toggle-row small {
+  margin-top: 4px;
+}
+.rule-pane fieldset:disabled .toggle-row,
+.rule-pane fieldset:disabled input {
+  cursor: default;
+}
+.rule-pane fieldset:disabled input:not([type="checkbox"]),
+.rule-pane fieldset:disabled select {
+  opacity: 1;
+  background: #f5f3ed;
+  color: #5d5967;
+}
+.rule-group .pack-selector-row {
+  background: white;
+  padding: 12px;
+}
+.rule-group .pack-selector-row:has(input:checked) {
+  background: #f2effe;
+}
+.rule-group .pack-selector-list {
+  max-height: none;
+  overflow: visible;
+  gap: 8px;
+}
+.rule-group p.validation {
+  margin: 12px 0 0;
 }
 .reaction-settings-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.rule-group .reaction-setting {
+  grid-template-columns: 30px minmax(0, 1fr);
+  align-items: end;
+}
+.reaction-setting .chess-reaction-icon {
+  width: 30px;
+  height: 30px;
+  margin-bottom: 6px;
+}
+@container (max-width:600px) {
+  .reaction-settings-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rule-group .field input,
+  .rule-group .mini-field input,
+  .rule-group .mini-field select {
+    font-size: 16px;
+  }
+}
+@container (max-width:490px) {
+  .rule-fields,
+  .rule-children {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .rule-group + .rule-group {
+    margin-top: 16px;
+  }
+  .rule-group .reaction-setting {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: relative;
+    gap: 4px;
+  }
+  .reaction-setting .chess-reaction-icon {
+    position: absolute;
+    bottom: 0;
+    left: 6px;
+  }
+  .rule-group .reaction-setting input {
+    padding-left: 42px;
+  }
+}
+
+@container (min-width:900px) {
+  .rule-fields.hand-fields {
+    grid-template-columns: 1.35fr 1fr 1fr;
+  }
+  .rule-fields.hand-fields > .field {
+    grid-column: auto;
+  }
 }

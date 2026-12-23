@@ -12,8 +12,6 @@
 .card-editor-list.black .prompt-edit {
   color: #ddd;
 }
-.settings-column,
-.round-settings,
 .pack-form {
   min-width: 0;
 }
@@ -38,14 +36,6 @@
 }
 .compact-color-field input[type="color"] {
   min-height: 34px;
-}
-.sidebar-hint {
-  color: #777;
-  font-size: 12px;
-  line-height: 1.4;
-}
-.rules-sidebar .check-card {
-  margin-top: 8px;
 }
 .black-card-editor > summary {
   background: #252321;

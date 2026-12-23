@@ -7,7 +7,7 @@ import { usePersonalSettings } from "../personal/PersonalSettings";
 import { AvatarGlyph } from "../../../../ui/profile/AvatarGlyph";
 import { CardImageSource } from "../cards/CardImage";
 import { roleChangeError } from "../../engine/rules/seating";
-import { PackSelector } from "../settings/PackSelector";
+import { RulesDialog } from "../settings/RulesDialog";
 import { useState } from "react";
 import { Check, Copy, Crown, Eye, Settings2, Users, X } from "lucide-react";
 import { type Player } from "../../../../shared/players";
@@ -34,7 +34,7 @@ export function Lobby({
   packs: CardPack[];
   settingsRepo?: SettingsRepository<GameSettings>;
 }) {
-  const { SettingsForm, minimumLobbyPlayers, config } = useCardPresentation();
+  const { minimumLobbyPlayers, config } = useCardPresentation();
   const { admin } = session;
   const { preferences } = usePersonalSettings();
   const [showSettings, setShowSettings] = useState(false);
@@ -239,6 +239,8 @@ export function Lobby({
                 {admin && (
                   <button
                     className="icon-button small"
+                    aria-label="Edit game rules"
+                    aria-haspopup="dialog"
                     onClick={() => setShowSettings(true)}
                   >
                     <Settings2 />
@@ -304,61 +306,18 @@ export function Lobby({
         </div>
       </CinematicViewport>
       {showSettings && admin && settingsRepo && (
-        <div className="modal-backdrop rules-modal">
-          <section className="panel lobby-settings shared-rules-modal">
-            <button
-              className="modal-close icon-button"
-              onClick={() => setShowSettings(false)}
-            >
-              <X />
-            </button>
-            <section className="editor-heading">
-              <div>
-                <span className="eyebrow">HOST CONTROLS</span>
-                <h1>Game rules</h1>
-                <p>Changes apply to this lobby until the game starts.</p>
-              </div>
-            </section>
-            <div className="setup-grid">
-              <aside className="setup-sidebar rules-sidebar">
-                <section className="panel">
-                  <div className="panel-title">
-                    <h2>Saved settings</h2>
-                  </div>
-                  {settingsRepo.all().map((item) => (
-                    <button
-                      className={`pack-list-item ${item.id === snapshot.settings.id ? "active" : ""}`}
-                      key={item.id}
-                      onClick={() => updateSettings(structuredClone(item))}
-                    >
-                      <b>{item.name}</b>
-                      <span>{item.rounds.length} stages</span>
-                    </button>
-                  ))}
-                </section>
-                <section className="panel">
-                  <h2>Card packs</h2>
-                  <p className="sidebar-hint">
-                    Choose the decks available to every stage.
-                  </p>
-                  <PackSelector
-                    packs={packs}
-                    selectedIds={snapshot.selectedPackIds}
-                    onChange={(ids) => updateSettings(snapshot.settings, ids)}
-                  />
-                </section>
-              </aside>
-              <section className="settings-column">
-                <SettingsForm
-                  stageTemplate={config.defaults.rounds[0]}
-                  settings={snapshot.settings}
-                  packs={selectedPacks}
-                  onChange={updateSettings}
-                />
-              </section>
-            </div>
-          </section>
-        </div>
+        <RulesDialog
+          settings={snapshot.settings}
+          presets={settingsRepo.all()}
+          packs={selectedPacks}
+          roomPacks={{
+            packs,
+            selectedIds: snapshot.selectedPackIds,
+            onChange: (ids) => updateSettings(snapshot.settings, ids),
+          }}
+          onClose={() => setShowSettings(false)}
+          onChange={updateSettings}
+        />
       )}
     </main>
   );

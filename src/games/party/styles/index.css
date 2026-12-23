@@ -10,7 +10,7 @@
 @import "./editor/prompt-cards.css";
 @import "./settings/dialog.css";
 @import "./editor/library.css";
-@import "./editor/rules-dialog.css";
+@import "./settings/menu.css";
 @import "./game/scores/page.css";
 @import "./editor/responsive.css";
 @import "./game/progress.css";

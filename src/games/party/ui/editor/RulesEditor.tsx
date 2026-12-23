@@ -1,3 +1,4 @@
+import { PresetSelect } from "../settings/PresetSelect";
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { CardPack, GameSettings } from "../../engine/types";
@@ -56,69 +57,51 @@ export function RulesEditor({
           }}
         />
       </section>
-      <div className="setup-grid">
-        <aside className="setup-sidebar rules-sidebar">
-          <section className="panel">
-            <div className="panel-title">
-              <h2>Saved settings</h2>
-              <button
-                className="icon-button small"
-                onClick={() => select(config.create())}
-              >
-                <Plus />
-              </button>
-            </div>
-            {items.map((settings) => (
-              <div className="pack-library-row" key={settings.id}>
-                <button
-                  className={`pack-list-item ${settings.id === draft.id ? "active" : ""}`}
-                  onClick={() => select(settings)}
-                >
-                  <b>{settings.name}</b>
-                  <span>
-                    {settings.rounds.length} stages
-                    {settings.id === config.defaults.id ? " · built in" : ""}
-                  </span>
-                </button>
-                {settings.id !== config.defaults.id && (
-                  <button
-                    className="library-delete"
-                    aria-label={`Delete ${settings.name}`}
-                    onClick={() => {
-                      if (!confirm(`Delete “${settings.name}”?`)) return;
-                      repository.remove(settings.id);
-                      if (draft.id === settings.id) {
-                        setDraft(structuredClone(config.defaults));
-                        setDirty(false);
-                      }
-                      onSaved();
-                    }}
-                  >
-                    <Trash2 />
-                  </button>
-                )}
-              </div>
-            ))}
-          </section>
-        </aside>
-        <section className="settings-column">
-          {locked && (
-            <div className="validation warning">
-              <b>Built-in settings.</b> Use + to create editable settings.
-            </div>
+      <section className="rules-editor">
+        <header className="rules-bar">
+          <PresetSelect items={items} settings={draft} onSelect={select} />
+          <button
+            type="button"
+            className="button compact secondary"
+            onClick={() => select(config.create())}
+          >
+            <Plus /> New preset
+          </button>
+          {!locked && items.some((item) => item.id === draft.id) && (
+            <button
+              type="button"
+              className="rule-icon"
+              aria-label="Delete preset"
+              title="Delete preset"
+              onClick={() => {
+                if (!confirm(`Delete “${draft.name}”?`)) return;
+                repository.remove(draft.id);
+                setDraft(structuredClone(config.defaults));
+                setDirty(false);
+                onSaved();
+              }}
+            >
+              <Trash2 />
+            </button>
           )}
-          <SettingsForm
-            stageTemplate={config.defaults.rounds[0]}
-            settings={draft}
-            packs={packs}
-            locked={locked}
-            onChange={(settings) => {
-              setDraft(settings);
-              setDirty(true);
-            }}
-          />
-        </section>
-      </div>
+          {locked ? (
+            <p>Built-in preset · Create a new preset to edit these rules.</p>
+          ) : dirty ? (
+            <p role="status">Unsaved changes</p>
+          ) : null}
+        </header>
+        <SettingsForm
+          key={draft.id}
+          stageTemplate={config.defaults.rounds[0]}
+          settings={draft}
+          packs={packs}
+          locked={locked}
+          onChange={(settings) => {
+            setDraft(settings);
+            setDirty(true);
+          }}
+        />
+      </section>
     </>
   );
 }

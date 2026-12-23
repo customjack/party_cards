@@ -1,11 +1,9 @@
 @media (max-width: 900px) {
-  .editor-heading,
-  .setup-heading {
+  .editor-heading {
     align-items: flex-start;
     flex-direction: column;
   }
   .editor-grid,
-  .setup-grid,
   .lobby-grid {
     grid-template-columns: 1fr;
     padding-left: 20px;
@@ -13,9 +11,6 @@
   }
   .library {
     position: static;
-  }
-  .setup-sidebar {
-    order: 2;
   }
   .settings-grid {
     grid-template-columns: repeat(2, 1fr);
@@ -40,20 +35,16 @@
   }
 }
 @media (max-width: 560px) {
-  .editor-heading,
-  .setup-heading {
+  .editor-heading {
     padding: 32px 20px 20px;
   }
-  .editor-heading h1,
-  .setup-heading h1 {
+  .editor-heading h1 {
     font-size: 38px;
   }
   .editor-grid {
     padding: 0 14px 40px;
   }
-  .settings-grid,
-  .toggles,
-  .check-grid {
+  .settings-grid {
     grid-template-columns: 1fr;
   }
   .pack-form {
