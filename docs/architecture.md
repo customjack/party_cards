@@ -16,7 +16,7 @@ guest UI  → PlayerActions → ClientSession → PeerJS → channel.receive ┴
 ```
 
 - `server/GameServer.ts` owns one room and its command registry. It binds remote channels to seats, delivers snapshots and exposes the local `admin` object. A transport calls `connect({ send, close })` once per channel, passes incoming data to the returned `receive` callback and calls `disconnect` on loss.
-- `server/room/GameRoom.ts` owns room state, admission, roles and moderation. It delegates game decisions and image visibility to the engine. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. The engine's `viewFor` builds the snapshot for that seat. Party Cards uses `projectSnapshot` to remove decks and other players' hands.
+- `server/room/GameRoom.ts` owns room state, admission, roles and moderation. It delegates game decisions and image visibility to the engine. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. The engine's `viewFor` builds the snapshot for that seat. Party Cards uses [PartyVisibility](../src/engines/cards/party/snapshots/PartyVisibility.ts) to filter decks, hands and submissions before cloning the snapshot. The same policy determines which submitted images a guest may request.
 - The host selects an [engine definition](../src/engines/EngineRegistry.ts) when it creates the server. The server creates one engine for the room and installs its commands alongside the connection and profile commands. Settings updates cannot change the engine of an open room.
 - `network/session.ts` exports the session API. `GameSession` owns subscriptions and the shared `player` actions. `PeerSession` handles PeerJS lifecycle. `HostSession` adapts connections to server channels and drives the clock. `ClientSession` manages reconnects, heartbeats and image requests.
 - Use `session.player` to play from either side. Use `session.admin` for local host controls such as changing scores and stopping the game. Those operations have no built-in remote commands.
@@ -62,9 +62,17 @@ src/engines/
     party/
       definition.ts             engine factory, config and commands
       PartyCardGameEngine.ts    stage progression and player visibility
-      PartyCardRules.ts         dealing, submissions, scoring and judge selection
+      types/                    plain cards, reactions, scores, runtime and snapshots
+      snapshots/                seat visibility and local turn queries
+      packs/                    built-in packs and prompt and response pools
       phases/                   one class per gameplay phase
-      rules/                    seating, scoring history, discards and win rules
+      rules/
+        PartyCardRules.ts       per-engine rule composition
+        dealing/                StageDealer and PartyDecks
+        judges/strategies/      rotation, random and previous winner
+        answers/                submissions and discards
+        reactions/              eligibility, counts and scoring
+        win/                    completion rules and target variants
       config/                   settings types, presets, migration and validation
 ```
 
@@ -93,7 +101,13 @@ For a different runtime or resource format, define a new `RoomState<Settings, Ru
 
 ### Party Cards rules
 
-`config/settings.ts` combines room, stage, hand, phase and reaction settings. `config/partyConfig.ts` connects the preset, normalizer and validator. The [win condition definitions](../src/engines/cards/party/winCondition.ts) supply editor labels, initial targets and rule factories. The saved condition holds only a type and any target. `WinRule` defines completion, summary and description. `TargetRule` shares target handling across the round and score rules.
+[PartyCardRules](../src/engines/cards/party/rules/PartyCardRules.ts) accepts independent replacements for stages, submissions, discards and reactions. Each engine gets its own instances. For example, a variant can change automatic submissions by overriding `SubmissionRules.autoSubmit` and passing `new PartyCardRules({ submissions: new VariantSubmissions() })` to its engine factory.
+
+[StageDealer](../src/engines/cards/party/rules/dealing/StageDealer.ts) starts a stage from its round settings, players and packs. To continue a game, pass `{ previous, roundIndex }` as the fourth argument. The dealer carries forward scores, reaction totals and history, increments the cycle on wraparound and gives `PartyDecks` the previous hands. The prompt and response pools inherit pack merging and card identity from `CardPool`. The response pool also recognizes duplicate blanks. The editor and dealer use the same built-in judge selector table.
+
+[PartyTurn](../src/engines/cards/party/snapshots/PartyTurn.ts) reads the snapshot on the client. It supplies the answering players, discard allowance, reaction eligibility and counts to the views. If a mode changes those rules, supply its matching client rules in the presentation's `turnFor` factory. Commands check the host's own state and rules on every request. No class instances travel over PeerJS.
+
+`config/settings.ts` combines room, stage, hand, phase and reaction settings. `config/partyConfig.ts` connects the preset, normalizer and validator. The [win condition definitions](../src/engines/cards/party/rules/win/winCondition.ts) supply editor labels, initial targets and rule factories. The saved condition holds only a type and any target. `WinRule` defines completion, summary and description. `TargetRule` shares target handling across the round and score rules.
 
 ## Storage
 
