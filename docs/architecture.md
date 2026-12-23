@@ -66,6 +66,7 @@ src/
       commands/               messages, checks and player actions
       packs/                  built-in packs, imports and persistence
       snapshots/PartyTurn.ts  client queries for a projected turn
+      styles/                 game-specific styles and responsive rules
       ui/                     game screens, editor, preferences and presentation
       engine/                 concrete engine and game mechanics
         PartyCardGameEngine.ts
@@ -164,7 +165,7 @@ Use `services/storage.ts` as the public entry point. Under `services/storage/rep
 - `src/ui/layout/TopBar.tsx` and the in-game header each render a personal settings button. The provider keeps one dialog outside the scaled content across screen changes. `personal/PersonalSettings.tsx` stores device preferences locally. They never enter room settings or commands. `game/viewport/CinematicViewport.tsx` fits content without scaling the header or personal settings button.
 - `game/reactions/ReactionPicker.tsx` uses a native dialog through a body portal to avoid clipping by card transforms and cinematic scaling.
 
-`main.tsx` imports `styles/index.css` once. Look in `styles/base/` for shared layout, fields, dialogs and responsive rules. Other directories follow the UI features. For example, hand and judging sizes live in `styles/game/cards/`, and cinematic overrides live in `styles/game/viewport/`. The index establishes cascade order across features. Keep that order when moving rules.
+`main.tsx` imports `src/styles/index.css` for the shared shell, profile, join flow and common controls. The card application imports `games/party/styles/index.css?inline` and mounts the stylesheet with its React provider. Leaving that game removes its styles. Within the plugin, hand and judging sizes live in `styles/game/cards/` and cinematic overrides live in `styles/game/viewport/`. Keep the local import order when moving rules.
 
 ## Verification
 

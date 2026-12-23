@@ -1,53 +1,11 @@
-/* Keep this order. Later feature rules override the shared layout. */
 @import "./base/foundation.css";
 @import "./home/landing.css";
 @import "./base/layout.css";
-@import "./editor/layout.css";
 @import "./base/fields.css";
-@import "./editor/prompts.css";
 @import "./base/notices.css";
-@import "./settings/form.css";
 @import "./lobby/join.css";
 @import "./profile/avatars.css";
 @import "./lobby/connection.css";
-@import "./lobby/room.css";
 @import "./base/responsive.css";
-
-@import "./settings/setup.css";
 @import "./profile/panel.css";
-@import "./game/layout.css";
-@import "./game/results.css";
-@import "./editor/prompt-cards.css";
 @import "./profile/picker.css";
-@import "./settings/dialog.css";
-@import "./editor/library.css";
-@import "./editor/rules-dialog.css";
-@import "./game/scores/page.css";
-@import "./editor/responsive.css";
-
-@import "./game/progress.css";
-@import "./game/answers.css";
-@import "./game/reactions/display.css";
-@import "./home/demo-cards.css";
-@import "./game/cards/table.css";
-@import "./game/cards/submissions.css";
-@import "./game/cards/selection.css";
-@import "./editor/cards.css";
-@import "./game/animations.css";
-
-@import "./game/admin/players.css";
-@import "./game/scores/dialog.css";
-@import "./game/reactions/points.css";
-@import "./game/admin/controls.css";
-@import "./settings/packs.css";
-@import "./game/scores/chart.css";
-@import "./cards/images.css";
-@import "./game/cards/controls.css";
-@import "./game/cards/hand-sizing.css";
-@import "./cards/preview.css";
-@import "./game/cards/judging-sizing.css";
-
-@import "./base/dialogs.css";
-@import "./game/reactions/picker.css";
-@import "./settings/personal.css";
-@import "./game/viewport/cinematic.css";

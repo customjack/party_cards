@@ -79,8 +79,10 @@ it("uses one card engine with independent presets and a replacement answering sc
       }),
     );
   const snapshot = engine.viewFor("host");
-  expect(render(snapshot)).toContain("Quick hand of 6");
-  expect(render(snapshot)).toContain("QUICK PLAY");
+  const html=render(snapshot);
+  expect(html).toContain('data-game="quick"');
+  expect(html).toContain("Quick hand of 6");
+  expect(html).toContain("QUICK PLAY");
   expect(render({ ...snapshot, game: undefined })).toContain("cannot display");
   expect(games.get("party")).toBe(partyPlugin);
   expect(games.has("quick")).toBe(false);

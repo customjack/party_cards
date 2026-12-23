@@ -1,3 +1,4 @@
+import styles from "./styles/index.css?inline";
 import type { ComponentType } from "react";
 import {
   PersonalSettingsButton,
@@ -42,6 +43,7 @@ export function createCardApplication({
     SettingsButton: PersonalSettingsButton,
     Provider: ({ children }) => (
       <PresentationContext.Provider value={presentation}>
+        <style data-game={definition.config.id}>{styles}</style>
         <PersonalSettingsProvider>{children}</PersonalSettingsProvider>
       </PresentationContext.Provider>
     ),
