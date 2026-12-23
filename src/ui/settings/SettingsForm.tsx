@@ -1,3 +1,7 @@
+import {
+  selectWinCondition,
+  winConditions,
+} from "../../engines/cards/party/winCondition";
 import { Plus } from "lucide-react";
 import { createRound } from "../../engines/cards/party/defaults";
 import {
@@ -62,39 +66,23 @@ export function SettingsForm({
             <span>Win condition</span>
             <select
               value={settings.winCondition.type}
-              onChange={(event) => {
-                const type = event.target
-                  .value as GameSettings["winCondition"]["type"];
-                if (type === "all-stages")
-                  set("winCondition", { type: "all-stages" });
-                else
-                  set("winCondition", {
-                    type,
-                    target:
-                      type === "round-count"
-                        ? Math.max(
-                            1,
-                            settings.rounds.reduce(
-                              (sum, round) => sum + round.hands,
-                              0,
-                            ),
-                          )
-                        : 10,
-                  });
-              }}
+              onChange={(event) =>
+                set(
+                  "winCondition",
+                  selectWinCondition(event.target.value, settings.rounds),
+                )
+              }
             >
-              <option value="all-stages">Complete all stages</option>
-              <option value="round-count">Rounds played</option>
-              <option value="score-target">First to a score</option>
+              {Object.entries(winConditions).map(([type, option]) => (
+                <option key={type} value={type}>
+                  {option.label}
+                </option>
+              ))}
             </select>
           </label>
           {settings.winCondition.type !== "all-stages" && (
             <NumberField
-              label={
-                settings.winCondition.type === "round-count"
-                  ? "Rounds to play"
-                  : "Points to win"
-              }
+              label={winConditions[settings.winCondition.type].targetLabel}
               value={settings.winCondition.target}
               min={1}
               onChange={(value) => {

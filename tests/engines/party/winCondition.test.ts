@@ -8,6 +8,7 @@ import type { Player } from "../../../src/shared/players";
 import type { GameSettings } from "../../../src/engines/cards/party/types";
 import {
   createWinRule,
+  selectWinCondition,
   isGameComplete,
   nextStageIndex,
 } from "../../../src/engines/cards/party/winCondition";
@@ -85,5 +86,24 @@ it("uses each configured rule for both lobby and in-game labels", () => {
   expect(createWinRule(settings)).toMatchObject({
     summary: "All stages",
     description: "Highest score after all stages",
+  });
+});
+
+it("uses the registered defaults for newly selected win conditions", () => {
+  const { settings } = setup();
+  const rounds = [
+    { ...settings.rounds[0], hands: 3 },
+    { ...settings.rounds[0], hands: 4 },
+  ];
+  expect(selectWinCondition("round-count", rounds)).toEqual({
+    type: "round-count",
+    target: 7,
+  });
+  expect(selectWinCondition("score-target", rounds)).toEqual({
+    type: "score-target",
+    target: 10,
+  });
+  expect(selectWinCondition("all-stages", rounds)).toEqual({
+    type: "all-stages",
   });
 });
