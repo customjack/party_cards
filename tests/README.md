@@ -1,8 +1,9 @@
 # Tests
 
-- `ui/` covers viewport sizing for the game screen.
+- `ui/` covers catalog selection, guest compatibility, card game variants and viewport sizing.
 - `engines/` covers clockless hosting, phase transitions, clocks, decks and hands. The `party/` tests cover rules, validation, scoring history, stages and reactions.
 - `server/` covers admission, command validation, authority and room-specific extensions without a network.
+- `fixtures/puzzle.ts` supplies a clockless game used across engine, network and UI tests.
 - `network/` covers host integration, simulated connection recovery and image transfer.
 - `services/` covers import compatibility, pack persistence, migration and image packs.
 
