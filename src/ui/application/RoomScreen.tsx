@@ -1,4 +1,11 @@
-import { useEffect, useState, type ComponentType, type ReactNode } from "react";
+import {
+  Fragment,
+  type PropsWithChildren,
+  useEffect,
+  useState,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import type { EngineState } from "../../engines/GameEngine";
 import type { GameSession, ConnectionState } from "../../network/session";
 import { TopBar } from "../layout/TopBar";
@@ -43,6 +50,7 @@ export function RoomError({
 export function roomFor<S extends EngineState>(
   session: GameSession<S>,
   render: (props: RoomProps<S>) => ReactNode,
+  WaitingFrame: ComponentType<PropsWithChildren> = Fragment,
 ): ActiveRoom {
   return {
     hosted: !!session.admin,
@@ -62,21 +70,28 @@ export function roomFor<S extends EngineState>(
           offStatus();
         };
       }, []);
-      if (error) return <RoomError message={error} onLeave={onLeave} />;
+      if (error)
+        return (
+          <WaitingFrame>
+            <RoomError message={error} onLeave={onLeave} />
+          </WaitingFrame>
+        );
       if (!snapshot)
         return (
-          <main className="center-page">
-            <TopBar />
-            <div className="center-content">
-              <div className="spinner" />
-              <h1>Connecting…</h1>
-              <p>
-                {connectionState === "reconnecting"
-                  ? "Trying the room again."
-                  : "Finding the host."}
-              </p>
-            </div>
-          </main>
+          <WaitingFrame>
+            <main className="center-page">
+              <TopBar />
+              <div className="center-content">
+                <div className="spinner" />
+                <h1>Connecting…</h1>
+                <p>
+                  {connectionState === "reconnecting"
+                    ? "Trying the room again."
+                    : "Finding the host."}
+                </p>
+              </div>
+            </main>
+          </WaitingFrame>
         );
       return render({ session, snapshot, onLeave, connectionState });
     },

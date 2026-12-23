@@ -318,3 +318,18 @@ it("keeps a joined client on the same game across snapshots", () => {
   expect(error).toHaveBeenCalledWith(expect.stringContaining("changed games"));
   expect(c.close).toHaveBeenCalled();
 });
+
+it("replays the initial game snapshot to a late screen without sharing mutable settings", () => {
+  const client = create();
+  const connection = open();
+  connection.events.get("data")({
+    type: "SNAPSHOT",
+    payload: { settings: { gameId: "other", schemaVersion: 2 } },
+  });
+  const listener = vi.fn();
+  const unsubscribe = client.onSnapshot(listener);
+  expect(listener).toHaveBeenCalledOnce();
+  listener.mock.calls[0][0].settings.gameId = "edited";
+  expect(client.snapshot?.settings.gameId).toBe("other");
+  unsubscribe();
+});

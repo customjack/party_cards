@@ -5,7 +5,7 @@ export type RoomSettings = {
   gameId?: string;
   /** Older hosts used this field for the game identifier. */
   engineId?: string;
-  schemaVersion: 1;
+  schemaVersion: number;
   id: string;
   name: string;
   maxPlayers: number;

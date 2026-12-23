@@ -76,6 +76,19 @@ export class ClientSession extends PeerSession<EngineState> {
   }
   private playerId: string;
   private gameId?: string;
+  private latest?: EngineState;
+
+  override get snapshot() {
+    return this.latest && structuredClone(this.latest);
+  }
+
+  override onSnapshot(listener: (state: EngineState) => void) {
+    const off = super.onSnapshot(listener);
+    // PeerJS can deliver the initial room before React subscribes.
+    if (this.latest) listener(structuredClone(this.latest));
+    return off;
+  }
+
   constructor(
     code: string,
     profile: ProfilePayload,
@@ -167,6 +180,7 @@ export class ClientSession extends PeerSession<EngineState> {
           return;
         }
         this.gameId = id;
+        this.latest = event.payload;
         this.setStatus("connected");
         this.emit(event.payload);
       } else if (event.type === "ASSIGNED_PLAYER")
@@ -234,6 +248,7 @@ export class ClientSession extends PeerSession<EngineState> {
       clearTimeout(pending.timer);
       pending.reject(new Error("Room closed."));
     }
+    this.latest = undefined;
     this.pendingImages.clear();
     this.imageLoads.clear();
     if (this.retry) clearTimeout(this.retry);

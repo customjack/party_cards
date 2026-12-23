@@ -45,6 +45,7 @@ export type RoundSettings = StageSettings &
   PhaseSettings &
   ReactionSettings;
 export type GameSettings = RoomSettings & {
+  schemaVersion: 1;
   allowSpectatorReactions: boolean;
   winCondition: WinCondition;
   scoreboardTimeSeconds: number;

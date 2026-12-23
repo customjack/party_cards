@@ -47,7 +47,7 @@ export const normalizeSettings = (
     schemaVersion: 1,
     id: text(value.id, 100) || crypto.randomUUID(),
     name: text(value.name, 60) || "Custom game",
-    maxPlayers: Math.max(2, Number(value.maxPlayers) || 12),
+    maxPlayers: Math.max(2, Number(value.maxPlayers) || template.maxPlayers),
     winCondition: isTargetType(value.winCondition?.type)
       ? {
           type: value.winCondition.type,
@@ -61,20 +61,23 @@ export const normalizeSettings = (
       value.showScoreboardAfterEachHand ?? template.showScoreboardAfterEachHand,
     maxSpectators: Number.isFinite(value.maxSpectators)
       ? Math.max(0, Math.floor(value.maxSpectators!))
-      : 64,
-    allowSpectatorReactions: value.allowSpectatorReactions ?? true,
+      : template.maxSpectators,
+    allowSpectatorReactions:
+      value.allowSpectatorReactions ?? template.allowSpectatorReactions,
     rounds: Array.isArray(value.rounds)
       ? value.rounds.map((round) => ({
           ...structuredClone(fallback),
           ...round,
           id: round.id || crypto.randomUUID(),
-          allowBlankCards: round.allowBlankCards ?? true,
-          keepHandFromPreviousStage: round.keepHandFromPreviousStage ?? true,
+          allowBlankCards: round.allowBlankCards ?? fallback.allowBlankCards,
+          keepHandFromPreviousStage:
+            round.keepHandFromPreviousStage ??
+            fallback.keepHandFromPreviousStage,
           useAllPacks: round.useAllPacks ?? !round.packIds?.length,
           allowReactionsAfterReveal:
             round.allowReactionsAfterReveal ??
             allowReactionsAfterReveal ??
-            false,
+            fallback.allowReactionsAfterReveal,
           maxReactionsPerPlayer: limit(
             round.maxReactionsPerPlayer ?? maxReactionsPerPlayer,
             fallback.maxReactionsPerPlayer,

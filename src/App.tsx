@@ -81,7 +81,7 @@ export default function App({ catalog }: { catalog: GameCatalog }) {
                 { name, avatar, avatarColor, spectator },
                 { devClient },
               );
-              setRoom(catalog.join(client));
+              setRoom(catalog.join(client, game.Frame));
             }}
           />
         )}
@@ -100,7 +100,10 @@ export default function App({ catalog }: { catalog: GameCatalog }) {
                 <select
                   disabled={busy}
                   value={id}
-                  onChange={(e) => setId(e.target.value)}
+                  onChange={(e) => {
+                    setId(e.target.value);
+                    setError("");
+                  }}
                 >
                   {installed.map((item) => (
                     <option key={item.id} value={item.id}>
