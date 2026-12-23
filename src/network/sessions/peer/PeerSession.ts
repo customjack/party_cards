@@ -1,8 +1,11 @@
+import type { EngineState } from "../../../engines/GameEngine";
 import Peer from "peerjs";
 import { GameSession } from "../GameSession";
 import { getPeerOptions } from "./peerConfig";
 
-export abstract class PeerSession extends GameSession {
+export abstract class PeerSession<
+  S extends EngineState,
+> extends GameSession<S> {
   protected peer?: Peer;
 
   protected abstract onPeerOpen(): void;

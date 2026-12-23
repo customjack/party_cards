@@ -1,3 +1,7 @@
+import { puzzle, move } from "../fixtures/puzzle";
+import { partyGame } from "../../src/games/party/definition";
+import type { CardPack } from "../../src/engines/cards/party/types";
+import { partyActions } from "../../src/games/party/commands/PlayerActions";
 import { partyConfig } from "../../src/games/party/config/partyConfig";
 import { pack, unpack } from "peerjs-js-binarypack";
 import { isTimerPaused, timerSeconds } from "../../src/engines/clock/timer";
@@ -24,7 +28,7 @@ vi.mock("../../src/network/sessions/peer/peerConfig", () => ({
   getPeerOptions: () => ({}),
 }));
 
-let session: HostSession | undefined;
+let session: HostSession<LobbySnapshot, CardPack> | undefined;
 
 beforeEach(() => {
   peerEvents.clear();
@@ -46,6 +50,7 @@ afterEach(() => {
 
 function startGame(useSavedRules: boolean) {
   session = new HostSession(
+    partyGame,
     { name: "Host", avatar: "✦", avatarColor: "#ffc83d", spectator: false },
     defaultGameTemplate,
     [starterPack],
@@ -78,9 +83,9 @@ function startGame(useSavedRules: boolean) {
   return session;
 }
 
-function submitHand(host: HostSession) {
+function submitHand(host: HostSession<LobbySnapshot, CardPack>) {
   const game = host.snapshot.game!;
-  host.player.submitCards(
+  partyActions(host).submitCards(
     game.hands.host.slice(0, game.blackCard.pick).map((card) => card.id),
   );
   vi.advanceTimersByTime(1000);
@@ -99,9 +104,9 @@ describe("host scoring with a 15-point target and 2 points per win", () => {
       expect(host.snapshot.settings.rounds[0].winnerPoints).toBe(2);
       for (let wins = 1; wins <= 8; wins += 1) {
         submitHand(host);
-        host.player.chooseWinner("host");
+        partyActions(host).chooseWinner("host");
         // A duplicate click or message must not award the win again.
-        host.player.chooseWinner("host");
+        partyActions(host).chooseWinner("host");
         expect(host.snapshot.phase).toBe("results");
         expect(host.snapshot.game!.scores.host).toBe(wins * 2);
         expect(
@@ -130,13 +135,13 @@ describe("stopping a game", () => {
       const host = startGame(false);
       if (phase !== "answering") {
         const game = host.snapshot.game!;
-        host.player.submitCards(
+        partyActions(host).submitCards(
           game.hands.host.slice(0, game.blackCard.pick).map((card) => card.id),
         );
       }
       if (phase === "judging" || phase === "results")
         vi.advanceTimersByTime(1000);
-      if (phase === "results") host.player.chooseWinner("host");
+      if (phase === "results") partyActions(host).chooseWinner("host");
       expect(host.snapshot.phase).toBe(phase);
       const before = host.snapshot;
       const listener = vi.fn();
@@ -221,7 +226,7 @@ describe("host admin controls", () => {
     const host = startGame(false);
     host.admin.pauseTimer();
     const game = host.snapshot.game!;
-    host.player.submitCards(
+    partyActions(host).submitCards(
       game.hands.host.slice(0, game.blackCard.pick).map((card) => card.id),
     );
     expect(host.snapshot.phase).toBe("answering");
@@ -231,7 +236,7 @@ describe("host admin controls", () => {
     vi.advanceTimersByTime(5000);
     expect(host.snapshot.phase).toBe("reveal");
     host.admin.advancePhase();
-    host.player.chooseWinner("host");
+    partyActions(host).chooseWinner("host");
     expect(host.snapshot.phase).toBe("results");
     expect(host.snapshot.pausedTimeRemainingMs).toBe(1000);
     host.admin.stopGame();
@@ -370,20 +375,20 @@ describe("player and spectator roles", () => {
   it("lets host and clients change lobby roles while enforcing both capacities", () => {
     const host = lobby();
     const peer = connectPlayer("player");
-    host.player.updateProfile(profile(true));
+    partyActions(host).updateProfile(profile(true));
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(true);
     peer.command({ type: "UPDATE_PROFILE", payload: profile(true) });
     expect(
       host.snapshot.players.find((p) => p.id === peer.assigned())?.spectator,
     ).toBe(false);
     connectPlayer("second-player");
-    host.player.updateProfile(profile(false));
+    partyActions(host).updateProfile(profile(false));
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(true);
     host.admin.updateSettings({ ...host.snapshot.settings, maxSpectators: 2 }, [
       starterPack.id,
     ]);
     peer.command({ type: "UPDATE_PROFILE", payload: profile(true) });
-    host.player.updateProfile(profile(false));
+    partyActions(host).updateProfile(profile(false));
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(false);
     peer.command({ type: "UPDATE_PROFILE", payload: profile(false) });
     expect(
@@ -412,7 +417,7 @@ describe("player and spectator roles", () => {
 
   it("starts with a spectator host who is neither dealt cards nor selected as judge", () => {
     const host = lobby();
-    host.player.updateProfile(profile(true));
+    partyActions(host).updateProfile(profile(true));
     const peer = connectPlayer("player");
     host.admin.start();
     expect(host.snapshot.phase).toBe("answering");
@@ -428,7 +433,7 @@ describe("player and spectator roles", () => {
         blankAnswers: {},
       },
     });
-    host.player.react(peer.assigned(), "brilliant");
+    partyActions(host).react(peer.assigned(), "brilliant");
     expect(host.snapshot.game!.reactionTotals[peer.assigned()].brilliant).toBe(
       1,
     );
@@ -504,7 +509,7 @@ describe("stage reaction scoring and spectator permissions", () => {
       });
       expect(host.snapshot.game!.scores.host).toBe(allowed ? 2 : 0);
       host.admin.advancePhase();
-      host.player.chooseWinner("host");
+      partyActions(host).chooseWinner("host");
       host.admin.advancePhase();
       host.admin.advancePhase();
       expect(host.snapshot.game!.roundIndex).toBe(1);
@@ -553,7 +558,7 @@ it("records final hand totals through stage transitions and includes result reac
   host.admin.start();
   host.admin.advancePhase();
   host.admin.advancePhase();
-  host.player.chooseWinner("host");
+  partyActions(host).chooseWinner("host");
   watcher.command({
     type: "REACT",
     payload: { targetPlayerId: "host", reaction: "brilliant" },
@@ -566,7 +571,7 @@ it("records final hand totals through stage transitions and includes result reac
   expect(host.snapshot.game!.roundIndex).toBe(1);
   host.admin.advancePhase();
   host.admin.advancePhase();
-  host.player.chooseWinner("host");
+  partyActions(host).chooseWinner("host");
   host.admin.advancePhase();
   expect(host.snapshot.phase).toBe("finished");
   expect(
@@ -627,6 +632,7 @@ it("serves visible images on demand without placing their bytes or hidden decks 
     whiteCards: [{ id: "white", text: "", imageId: "answer" }],
   };
   session = new HostSession(
+    partyGame,
     { name: "Host", avatar: "✦", avatarColor: "#ffc83d", spectator: false },
     defaultGameTemplate,
     [pack],
@@ -776,7 +782,7 @@ it("preserves submissions, discards, reactions, and score history across a recon
     },
   });
   host.admin.advancePhase();
-  host.player.react(id, "brilliant");
+  partyActions(host).react(id, "brilliant");
   host.admin.setPlayerScore(id, 8);
   const before = structuredClone(host.snapshot.game);
   expect(before!.submissions[id].length).toBeGreaterThan(0);
@@ -791,12 +797,12 @@ it("binds local player actions to the host seat", () => {
   const ids = game.hands.host
     .slice(0, game.blackCard.pick)
     .map((card) => card.id);
-  host.player.submitCards(ids);
+  partyActions(host).submitCards(ids);
   expect(host.snapshot.game!.submissions.host.map((card) => card.id)).toEqual(
     ids,
   );
   vi.advanceTimersByTime(1000);
-  host.player.chooseWinner("host");
+  partyActions(host).chooseWinner("host");
   expect(host.snapshot.game!.scores.host).toBe(2);
 });
 
@@ -810,5 +816,26 @@ it("can recover from a second signaling outage after reopening", () => {
     expect(status).toHaveBeenLastCalledWith("reconnecting");
     peerEvents.get("open")!();
     expect(status).toHaveBeenLastCalledWith("connected");
+  }
+});
+
+it("hosts a game without card packs or card actions through PeerJS", () => {
+  const host = new HostSession(
+    puzzle,
+    { name: "Host", avatar: "✦", avatarColor: "#ffc83d", spectator: false },
+    puzzle.config.create(),
+    [],
+  );
+  try {
+    host.admin.start();
+    host.sendCommand(move.create());
+    expect(host.snapshot).toMatchObject({
+      phase: "solving",
+      game: { remaining: 4 },
+      settings: { gameId: "puzzle" },
+    });
+    expect(host.snapshot).not.toHaveProperty("selectedPackIds");
+  } finally {
+    host.destroy();
   }
 });

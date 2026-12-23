@@ -4,7 +4,7 @@ import type { useGameScreen } from "./hooks/useGameScreen";
 
 export type GameViewProps = {
   snapshot: LobbySnapshot;
-  session: GameSession;
+  session: GameSession<LobbySnapshot>;
   connectionState: ConnectionState;
   onLeave: () => void;
 };

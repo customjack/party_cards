@@ -1,3 +1,4 @@
+import { partyActions } from "../../../games/party/commands/PlayerActions";
 import type { GameScreenProps } from "../GameScreenProps";
 import { CardImage } from "../../cards/CardImage";
 import { Crown, Lock, Trash2, Unlock } from "lucide-react";
@@ -84,7 +85,7 @@ export function AnsweringView({ session, screen }: GameScreenProps) {
               {locked && (
                 <button
                   className="button secondary"
-                  onClick={() => session.player.unlockCards()}
+                  onClick={() => partyActions(session).unlockCards()}
                 >
                   <Unlock /> Edit again
                 </button>
@@ -195,7 +196,7 @@ export function AnsweringView({ session, screen }: GameScreenProps) {
                   selected.length === 0 || selected.length > selectionLimit
                 }
                 onClick={() => {
-                  session.player.discardCards(selected);
+                  partyActions(session).discardCards(selected);
                   setSelected([]);
                   setDiscardMode(false);
                 }}
@@ -212,7 +213,7 @@ export function AnsweringView({ session, screen }: GameScreenProps) {
                   !selectedBlanksAreReady
                 }
                 onClick={() =>
-                  session.player.submitCards(selected, blankAnswers)
+                  partyActions(session).submitCards(selected, blankAnswers)
                 }
               >
                 <Lock /> Play {game.blackCard.pick} card

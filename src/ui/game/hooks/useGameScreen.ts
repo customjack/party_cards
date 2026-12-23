@@ -6,7 +6,7 @@ import { useCardDensity } from "./useCardDensity";
 
 export function useGameScreen(
   snapshot: LobbySnapshot,
-  session: GameSession,
+  session: GameSession<LobbySnapshot>,
   presentation: CardPresentation,
 ) {
   const { handDensity, changeDensity } = useCardDensity();

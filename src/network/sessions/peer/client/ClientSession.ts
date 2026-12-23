@@ -1,4 +1,4 @@
-import type { LobbySnapshot } from "../../../../engines/cards/party/types";
+import type { EngineState } from "../../../../engines/GameEngine";
 import { devClientsEnabled } from "../../../devMode";
 import {
   cachedImage,
@@ -13,7 +13,9 @@ import { isProfile } from "../../../../protocol/commands/validation";
 import { PeerSession } from "../PeerSession";
 import { PREFIX, getResumeToken, makeClientId } from "../../../identity";
 
-export class ClientSession extends PeerSession {
+export class ClientSession<
+  S extends EngineState = EngineState,
+> extends PeerSession<S> {
   private imageLoads = new Map<string, Promise<string | undefined>>();
   private pendingImages = new Map<
     string,
@@ -141,7 +143,7 @@ export class ClientSession extends PeerSession {
     connection.on("data", (data) => {
       if (connection !== this.connection || this.explicitlyLeft) return;
       this.lastHostSeen = Date.now();
-      const event = data as HostEvent<LobbySnapshot>;
+      const event = data as HostEvent<S>;
       if (event.type === "PONG") return;
       if (event.type === "IMAGE") {
         const pending = this.pendingImages.get(event.payload.imageId);

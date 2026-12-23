@@ -1,3 +1,4 @@
+import { partyActions } from "../../games/party/commands/PlayerActions";
 import { cardGames, gameFor } from "../../games/party/definition";
 import { TopBar } from "../layout/TopBar";
 import { createWinRule } from "../../engines/cards/party/rules/win/winCondition";
@@ -31,7 +32,7 @@ export function Lobby({
   settingsRepo,
   onLeave,
 }: {
-  session: GameSession;
+  session: GameSession<LobbySnapshot>;
   packs: CardPack[];
   settingsRepo: SettingsRepository<GameSettings>;
   onLeave: () => void;
@@ -141,7 +142,7 @@ export function Lobby({
       spectator: me.spectator,
       ...changes,
     };
-    session.player.updateProfile(profile);
+    partyActions(session).updateProfile(profile);
   };
   const kickPlayer = (player: Player) => {
     if (!admin || player.isHost) return;

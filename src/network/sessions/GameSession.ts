@@ -1,9 +1,6 @@
-import type { LobbySnapshot } from "../../engines/cards/party/types";
+import type { EngineState } from "../../engines/GameEngine";
 import type { CommandMessage } from "../../protocol/commands";
-import { PlayerActions } from "../../games/party/commands/PlayerActions";
 import type { RoomAdmin } from "../../server/GameServer";
-
-export type { PlayerActions };
 
 export type ConnectionState =
   | "connecting"
@@ -11,10 +8,9 @@ export type ConnectionState =
   | "reconnecting"
   | "disconnected";
 
-export abstract class GameSession {
-  readonly player = new PlayerActions((command) => this.sendCommand(command));
-  readonly admin?: RoomAdmin<LobbySnapshot>;
-  get snapshot(): LobbySnapshot | undefined {
+export abstract class GameSession<S extends EngineState> {
+  readonly admin?: RoomAdmin<S>;
+  get snapshot(): S | undefined {
     return undefined;
   }
   abstract sendCommand(command: CommandMessage): void;
@@ -26,15 +22,13 @@ export abstract class GameSession {
     this.destroy();
   }
 
-  private readonly snapshotListeners = new Set<
-    (snapshot: LobbySnapshot) => void
-  >();
+  private readonly snapshotListeners = new Set<(snapshot: S) => void>();
   private readonly errorListeners = new Set<(message: string) => void>();
   private readonly statusListeners = new Set<
     (state: ConnectionState) => void
   >();
   protected connectionState: ConnectionState = "connecting";
-  onSnapshot(listener: (snapshot: LobbySnapshot) => void) {
+  onSnapshot(listener: (snapshot: S) => void) {
     this.snapshotListeners.add(listener);
     return () => this.snapshotListeners.delete(listener);
   }
@@ -47,7 +41,7 @@ export abstract class GameSession {
     listener(this.connectionState);
     return () => this.statusListeners.delete(listener);
   }
-  protected emit(snapshot: LobbySnapshot) {
+  protected emit(snapshot: S) {
     this.snapshotListeners.forEach((listener) =>
       listener(structuredClone(snapshot)),
     );

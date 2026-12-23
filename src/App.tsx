@@ -1,3 +1,4 @@
+import type { LobbySnapshot } from "./engines/cards/party/types";
 import { partyGame } from "./games/party/definition";
 import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
@@ -16,7 +17,7 @@ export default function App() {
   const packs = useMemo(() => new PackRepository(), []),
     settings = useMemo(() => new SettingsRepository(partyGame.config), []),
     [screen, setScreen] = useState<Screen>("home"),
-    [session, setSession] = useState<GameSession>(),
+    [session, setSession] = useState<GameSession<LobbySnapshot>>(),
     [packsReady, setPacksReady] = useState(false),
     [storageError, setStorageError] = useState("");
   useEffect(() => {
@@ -60,6 +61,7 @@ export default function App() {
   };
   const host = () => {
     const next = new HostSession(
+      partyGame,
       { name: "Host", avatar: "✦", avatarColor: "#ffc83d", spectator: false },
       structuredClone(settings.all()[0]),
       packs.all(),
@@ -75,7 +77,7 @@ export default function App() {
     spectator: boolean,
     devClient: boolean,
   ) => {
-    const next = new ClientSession(
+    const next = new ClientSession<LobbySnapshot>(
       code,
       {
         name,

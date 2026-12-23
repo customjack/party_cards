@@ -30,3 +30,9 @@ export class PlayerActions {
     this.send(commands.updateProfile.create(profile));
   }
 }
+
+export function partyActions(session: {
+  sendCommand(message: CommandMessage): void;
+}) {
+  return new PlayerActions((command) => session.sendCommand(command));
+}

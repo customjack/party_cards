@@ -1,11 +1,7 @@
-import { gameFor } from "../../../../games/party/definition";
-import type { LobbySnapshot } from "../../../../engines/cards/party/types";
+import type { EngineState } from "../../../../engines/GameEngine";
+import type { GameDefinition } from "../../../../games/GameDefinition";
 import type { DataConnection } from "peerjs";
 import type { ProfilePayload } from "../../../../shared/players";
-import type {
-  CardPack,
-  GameSettings,
-} from "../../../../engines/cards/party/types";
 import type {
   CommandMessage,
   CommandRegistry,
@@ -14,9 +10,9 @@ import { GameServer, type RoomAdmin } from "../../../../server/GameServer";
 import { makeCode, PREFIX } from "../../../identity";
 import { PeerSession } from "../PeerSession";
 
-export class HostSession extends PeerSession {
-  private readonly server: GameServer<LobbySnapshot, CardPack>;
-  readonly admin: RoomAdmin<LobbySnapshot>;
+export class HostSession<S extends EngineState, R> extends PeerSession<S> {
+  private readonly server: GameServer<S, R>;
+  readonly admin: RoomAdmin<S>;
   private readonly clock: number;
   private readonly connections = new Map<
     string,
@@ -29,9 +25,10 @@ export class HostSession extends PeerSession {
   private hasOpened = false;
 
   constructor(
+    definition: GameDefinition<S, R>,
     host: ProfilePayload,
-    settings: GameSettings,
-    packs: CardPack[],
+    settings: S["settings"],
+    resources: R[],
     commands?: CommandRegistry,
   ) {
     super();
@@ -40,8 +37,8 @@ export class HostSession extends PeerSession {
       code,
       host,
       settings,
-      definition: gameFor(settings),
-      resources: packs,
+      definition,
+      resources,
       commands,
       onSnapshot: (snapshot) => this.emit(snapshot),
       onError: (reason) => this.fail(reason),
@@ -108,9 +105,7 @@ export class HostSession extends PeerSession {
         connection.close();
       },
     };
-    let client:
-      | ReturnType<GameServer<LobbySnapshot, CardPack>["connect"]>
-      | undefined;
+    let client: ReturnType<GameServer<S, R>["connect"]> | undefined;
     const detach = () => {
       if (this.connections.get(connection.peer) !== link) return;
       this.connections.delete(connection.peer);

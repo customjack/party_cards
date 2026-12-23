@@ -1,3 +1,4 @@
+import { partyActions } from "../../../games/party/commands/PlayerActions";
 import { ReactionPicker } from "../reactions/ReactionPicker";
 import type { GameScreenProps } from "../GameScreenProps";
 import { CardImage } from "../../cards/CardImage";
@@ -31,7 +32,7 @@ export function JudgingView({ snapshot, session, screen }: GameScreenProps) {
   );
   const react = (targetPlayerId: string, reaction: ReactionId) => {
     if (!me) return;
-    session.player.react(targetPlayerId, reaction);
+    partyActions(session).react(targetPlayerId, reaction);
     setReactionMenuTarget(null);
   };
   return (
@@ -188,7 +189,7 @@ export function JudgingView({ snapshot, session, screen }: GameScreenProps) {
               disabled={!selectedWinner}
               onClick={() => {
                 if (!selectedWinner) return;
-                session.player.chooseWinner(selectedWinner.id);
+                partyActions(session).chooseWinner(selectedWinner.id);
               }}
             >
               <Lock aria-hidden="true" /> Lock in winner

@@ -1,3 +1,4 @@
+import { partyActions } from "../../src/games/party/commands/PlayerActions";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ClientSession } from "../../src/network/session";
 const mock = vi.hoisted(() => ({
@@ -276,8 +277,8 @@ it("sends local player actions without putting the seat ID in the command", () =
   const connection = open();
   ready(connection);
   connection.send.mockClear();
-  client.player.submitCards(["card"], { card: "answer" });
-  client.player.chooseWinner("winner");
+  partyActions(client).submitCards(["card"], { card: "answer" });
+  partyActions(client).chooseWinner("winner");
   expect(connection.send.mock.calls).toEqual([
     [
       {
