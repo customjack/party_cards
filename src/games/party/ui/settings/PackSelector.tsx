@@ -1,4 +1,4 @@
-import type { CardPack } from "../../../engines/cards/party/types";
+import type { CardPack } from "../../engine/types";
 
 export function PackSelector({
   packs,

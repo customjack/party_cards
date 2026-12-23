@@ -1,9 +1,9 @@
-import { PartyCardRules } from "../engines/cards/party/rules/PartyCardRules";
+import { PartyCardRules } from "./engine/rules/PartyCardRules";
 import { type GameDefinition } from "../GameDefinition";
 import { partyConfig } from "./config/partyConfig";
 import { partyCommands } from "./commands/partyCommands";
-import { PartyCardGameEngine } from "../engines/cards/party/PartyCardGameEngine";
-import type { LobbySnapshot, CardPack } from "../engines/cards/party/types";
+import { PartyCardGameEngine } from "./engine/PartyCardGameEngine";
+import type { LobbySnapshot, CardPack } from "./engine/types";
 
 export interface PartyGame extends GameDefinition<LobbySnapshot, CardPack> {
   createRules(): PartyCardRules;

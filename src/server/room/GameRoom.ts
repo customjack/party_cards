@@ -1,4 +1,4 @@
-import type { GameEngine, EngineState } from "../../games/engines/GameEngine";
+import type { GameEngine, EngineState } from "../../engines/GameEngine";
 import { NAME_MAX_LENGTH, type ProfilePayload } from "../../shared/players";
 
 export class GameRoom<S extends EngineState> {

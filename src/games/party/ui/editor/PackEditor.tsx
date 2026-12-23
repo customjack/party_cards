@@ -1,11 +1,7 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import { isBuiltInPack, starterPack } from "../../packs/builtIns";
-import type {
-  BlackCard,
-  CardPack,
-  WhiteCard,
-} from "../../../engines/cards/party/types";
+import type { BlackCard, CardPack, WhiteCard } from "../../engine/types";
 import { normalizePack } from "../../packs/packNormalization";
 import { PackRepository } from "../../packs/PackRepository";
 import { downloadJson, readJson } from "../../../../services/storage";

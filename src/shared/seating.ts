@@ -1,4 +1,4 @@
-import type { RoomSettings } from "../games/engines/state";
+import type { RoomSettings } from "../engines/state";
 import type { Player } from "./players";
 
 export function roleChangeError(

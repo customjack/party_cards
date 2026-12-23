@@ -1,6 +1,6 @@
 import { Registry } from "../../shared/Registry";
 import type { GameApplication } from "./GameApplication";
-import type { EngineState } from "../../games/engines/GameEngine";
+import type { EngineState } from "../../engines/GameEngine";
 import type { GameSession } from "../../network/session";
 import { RoomError, roomFor } from "./RoomScreen";
 

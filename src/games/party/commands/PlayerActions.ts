@@ -1,6 +1,6 @@
 import { partyCommands } from "./partyCommands";
 import type { ProfilePayload } from "../../../shared/players";
-import type { ReactionId } from "../../engines/cards/party/types";
+import type { ReactionId } from "../engine/types";
 import type { CommandMessage } from "../../../protocol/commands/Command";
 import { commands } from "../../../protocol/commands/builtins";
 

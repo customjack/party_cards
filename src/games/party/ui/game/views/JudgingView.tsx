@@ -4,10 +4,7 @@ import type { GameScreenProps } from "../GameScreenProps";
 import { CardImage } from "../../cards/CardImage";
 import { Lock, SmilePlus } from "lucide-react";
 import { useEffect, useState } from "react";
-import {
-  type ReactionId,
-  type WhiteCard,
-} from "../../../../engines/cards/party/types";
+import { type ReactionId, type WhiteCard } from "../../../engine/types";
 
 import { ReactionIcon } from "../reactions/ReactionIcon";
 import { BlackCardView } from "./BlackCardView";

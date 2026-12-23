@@ -1,14 +1,11 @@
 import { puzzle, move } from "../fixtures/puzzle";
 import { partyGame } from "../../src/games/party/definition";
-import type { CardPack } from "../../src/games/engines/cards/party/types";
+import type { CardPack } from "../../src/games/party/engine/types";
 import { partyActions } from "../../src/games/party/commands/PlayerActions";
 import { partyConfig } from "../../src/games/party/config/partyConfig";
 import { pack, unpack } from "peerjs-js-binarypack";
-import {
-  isTimerPaused,
-  timerSeconds,
-} from "../../src/games/engines/clock/timer";
-import type { LobbySnapshot } from "../../src/games/engines/cards/party/types";
+import { isTimerPaused, timerSeconds } from "../../src/engines/clock/timer";
+import type { LobbySnapshot } from "../../src/games/party/engine/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { starterPack } from "../../src/games/party/packs/builtIns";
 import { defaultGameTemplate } from "../../src/games/party/config/defaults";

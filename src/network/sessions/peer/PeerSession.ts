@@ -1,4 +1,4 @@
-import type { EngineState } from "../../../games/engines/GameEngine";
+import type { EngineState } from "../../../engines/GameEngine";
 import Peer from "peerjs";
 import { GameSession } from "../GameSession";
 import { getPeerOptions } from "./peerConfig";

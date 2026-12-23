@@ -1,12 +1,12 @@
 import { partyActions } from "../../commands/PlayerActions";
 
 import { TopBar } from "../../../../ui/layout/TopBar";
-import { createWinRule } from "../../../engines/cards/party/rules/win/winCondition";
+import { createWinRule } from "../../engine/rules/win/winCondition";
 import { CinematicViewport } from "../game/viewport/CinematicViewport";
 import { usePersonalSettings } from "../personal/PersonalSettings";
 import { AvatarGlyph } from "../../../../ui/profile/AvatarGlyph";
 import { CardImageSource } from "../cards/CardImage";
-import { roleChangeError } from "../../../engines/cards/party/rules/seating";
+import { roleChangeError } from "../../engine/rules/seating";
 import { PackSelector } from "../settings/PackSelector";
 import { useState } from "react";
 import { Check, Copy, Crown, Eye, Settings2, Users, X } from "lucide-react";
@@ -15,7 +15,7 @@ import {
   type CardPack,
   type GameSettings,
   type LobbySnapshot,
-} from "../../../engines/cards/party/types";
+} from "../../engine/types";
 import type { RoomProps } from "../../../../ui/application/RoomScreen";
 import type { SettingsRepository } from "../../../../services/storage";
 import { Avatar as PlayerAvatar } from "../../../../ui/profile/Avatar";

@@ -3,8 +3,8 @@ import {
   GameplayCommand,
   type CommandContext,
 } from "../../../protocol/commands";
-import { PartyCardGameEngine } from "../../engines/cards/party/PartyCardGameEngine";
-import type { GameRuntime } from "../../engines/cards/party/types";
+import { PartyCardGameEngine } from "../engine/PartyCardGameEngine";
+import type { GameRuntime } from "../engine/types";
 
 export abstract class PartyCommand<T = undefined> extends GameplayCommand<T> {
   protected play({ room }: CommandContext, player: Player, payload: T) {

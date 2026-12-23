@@ -1,6 +1,6 @@
 import type { Command } from "../protocol/commands/Command";
 import type { GameConfig } from "./GameConfig";
-import type { EngineState, GameEngine } from "./engines/GameEngine";
+import type { EngineState, GameEngine } from "../engines/GameEngine";
 
 export type LobbySeed<S extends EngineState> = Pick<
   S,

@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { GameCatalog } from "../../src/ui/application/GameCatalog";
 import { defineGame } from "../../src/ui/application/GameApplication";
 import { GameSession } from "../../src/network/session";
-import type { EngineState } from "../../src/games/engines/GameEngine";
+import type { EngineState } from "../../src/engines/GameEngine";
 
 import { defaults, puzzle, type Puzzle } from "../fixtures/puzzle";
 import App from "../../src/App";

@@ -1,7 +1,4 @@
-import {
-  type GameRuntime,
-  type LobbySnapshot,
-} from "../../../../engines/cards/party/types";
+import { type GameRuntime, type LobbySnapshot } from "../../../engine/types";
 import { ReactionBreakdown } from "../reactions/ReactionBreakdown";
 
 export function Leaderboard({

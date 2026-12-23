@@ -1,4 +1,4 @@
-import type { EngineState } from "../../games/engines/GameEngine";
+import type { EngineState } from "../../engines/GameEngine";
 import type { CommandMessage } from "../../protocol/commands";
 import type { RoomAdmin } from "../../server/GameServer";
 

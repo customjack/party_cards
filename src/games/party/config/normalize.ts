@@ -1,11 +1,11 @@
-import { isTargetType } from "../../engines/cards/party/rules/win/winCondition";
+import { isTargetType } from "../engine/rules/win/winCondition";
 import { defaultGameTemplate } from "./defaults";
 import {
   REACTIONS,
   type GameSettings,
   type ReactionId,
   type RoundSettings,
-} from "../../engines/cards/party/types";
+} from "../engine/types";
 import { text } from "../../../shared/text";
 
 export const normalizeSettings = (

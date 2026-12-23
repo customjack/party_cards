@@ -1,10 +1,10 @@
 import { it, expect } from "vitest";
 import { PartyTurn } from "../../../src/games/party/snapshots/PartyTurn";
-import { PartyCardRules } from "../../../src/games/engines/cards/party/rules/PartyCardRules";
-import { PartyVisibility } from "../../../src/games/engines/cards/party/snapshots/PartyVisibility";
+import { PartyCardRules } from "../../../src/games/party/engine/rules/PartyCardRules";
+import { PartyVisibility } from "../../../src/games/party/engine/snapshots/PartyVisibility";
 import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
 import { starterPack } from "../../../src/games/party/packs/builtIns";
-import type { LobbySnapshot } from "../../../src/games/engines/cards/party/types";
+import type { LobbySnapshot } from "../../../src/games/party/engine/types";
 
 function setup() {
   const settings = structuredClone(defaultGameTemplate);

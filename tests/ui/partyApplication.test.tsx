@@ -8,8 +8,8 @@ import { createPartyGame, partyGame } from "../../src/games/party/definition";
 import { createPartyConfig } from "../../src/games/party/config/partyConfig";
 import { defaultGameTemplate } from "../../src/games/party/config/defaults";
 import { starterPack } from "../../src/games/party/packs/builtIns";
-import { PartyCardGameEngine } from "../../src/games/engines/cards/party/PartyCardGameEngine";
-import type { LobbySnapshot } from "../../src/games/engines/cards/party/types";
+import { PartyCardGameEngine } from "../../src/games/party/engine/PartyCardGameEngine";
+import type { LobbySnapshot } from "../../src/games/party/engine/types";
 
 afterEach(() => vi.unstubAllGlobals());
 

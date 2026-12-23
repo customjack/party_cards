@@ -1,9 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import type {
-  CardPack,
-  GameSettings,
-} from "../../../engines/cards/party/types";
+import type { CardPack, GameSettings } from "../../engine/types";
 import {
   downloadJson,
   readJson,

@@ -3,8 +3,8 @@ import type {
   LobbySnapshot,
   GameRuntime,
   RoundSettings,
-} from "../../engines/cards/party/types";
-import type { PartyCardRules } from "../../engines/cards/party/rules/PartyCardRules";
+} from "../engine/types";
+import type { PartyCardRules } from "../engine/rules/PartyCardRules";
 
 // Read-only queries for a projected snapshot. Commands always recheck the host's state.
 export class PartyTurn {

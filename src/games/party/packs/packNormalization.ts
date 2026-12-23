@@ -1,11 +1,7 @@
 import { validImageData } from "../../../services/images";
 import { getBuiltInPack } from "./builtIns";
-import { cardsToPick } from "../../engines/cards/party/rules/cardRules";
-import {
-  type BlackCard,
-  type CardPack,
-  type WhiteCard,
-} from "../../engines/cards/party/types";
+import { cardsToPick } from "../engine/rules/cardRules";
+import { type BlackCard, type CardPack, type WhiteCard } from "../engine/types";
 import { text } from "../../../shared/text";
 
 export const normalizeBlack = (value: Partial<BlackCard>): BlackCard => {

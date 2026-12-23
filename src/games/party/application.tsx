@@ -5,7 +5,7 @@ import {
 } from "./ui/personal/PersonalSettings";
 import { defineGame } from "../../ui/application/GameApplication";
 import { partyGame, type PartyGame } from "./definition";
-import type { LobbySnapshot } from "../engines/cards/party/types";
+import type { LobbySnapshot } from "./engine/types";
 import { PackRepository } from "./packs/PackRepository";
 import { SettingsRepository } from "../../services/storage";
 import { Editor } from "./ui/editor/Editor";

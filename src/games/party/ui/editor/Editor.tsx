@@ -1,4 +1,4 @@
-import type { GameSettings } from "../../../engines/cards/party/types";
+import type { GameSettings } from "../../engine/types";
 import { TopBar } from "../../../../ui/layout/TopBar";
 import { useState } from "react";
 import { PackRepository } from "../../packs/PackRepository";

@@ -1,10 +1,6 @@
 import { type Player } from "../../../shared/players";
-import {
-  REACTIONS,
-  type GameRuntime,
-  type Reaction,
-} from "../../engines/cards/party/types";
-import type { PartyCardGameEngine } from "../../engines/cards/party/PartyCardGameEngine";
+import { REACTIONS, type GameRuntime, type Reaction } from "../engine/types";
+import type { PartyCardGameEngine } from "../engine/PartyCardGameEngine";
 import { isRecord } from "../../../protocol/commands/validation";
 import { PartyCommand } from "./PartyCommand";
 

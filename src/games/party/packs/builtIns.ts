@@ -1,6 +1,6 @@
 import defaultPackResource from "../../../resources/default-pack.json";
-import type { CardPack } from "../../engines/cards/party/types";
-import { cardsToPick } from "../../engines/cards/party/rules/cardRules";
+import type { CardPack } from "../engine/types";
+import { cardsToPick } from "../engine/rules/cardRules";
 
 const clone = <T>(value: T): T => structuredClone(value);
 const prepareBuiltInPack = (resource: unknown): CardPack => {

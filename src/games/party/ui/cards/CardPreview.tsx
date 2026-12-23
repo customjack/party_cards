@@ -2,8 +2,8 @@ import { useContext } from "react";
 import { GameTitle } from "../../../../ui/layout/TopBar";
 import { Crown, Eye, X } from "lucide-react";
 import { useRef } from "react";
-import type { BlackCard, WhiteCard } from "../../../engines/cards/party/types";
-import { cardsToPick } from "../../../engines/cards/party/rules/cardRules";
+import type { BlackCard, WhiteCard } from "../../engine/types";
+import { cardsToPick } from "../../engine/rules/cardRules";
 import { CardImage } from "./CardImage";
 
 export function CardPreview({

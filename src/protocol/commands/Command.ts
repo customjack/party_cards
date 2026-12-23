@@ -1,4 +1,4 @@
-import type { EngineState } from "../../games/engines/GameEngine";
+import type { EngineState } from "../../engines/GameEngine";
 import type { Player, ProfilePayload } from "../../shared/players";
 import type { GameRoom } from "../../server/room/GameRoom";
 import type { HostEvent } from "../events";

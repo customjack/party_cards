@@ -1,4 +1,4 @@
-import type { RoomSettings } from "./engines/state";
+import type { RoomSettings } from "../engines/state";
 
 export type ValidationIssue = { level: "error" | "warning"; message: string };
 
