@@ -1,13 +1,24 @@
+import {
+  PersonalSettingsButton,
+  PersonalSettingsProvider,
+} from "./ui/personal/PersonalSettings";
 import { defineGame } from "../../ui/application/GameApplication";
 import { partyGame } from "./definition";
 import type { LobbySnapshot } from "../../engines/cards/party/types";
-import { PackRepository, SettingsRepository } from "../../services/storage";
-import { Editor } from "../../ui/editor/Editor";
-import { Lobby } from "../../ui/lobby/Lobby";
-import { partyPresentation } from "../../ui/engines/cardPresentations";
+import { PackRepository } from "./packs/PackRepository";
+import { SettingsRepository } from "../../services/storage";
+import { Editor } from "./ui/editor/Editor";
+import { Lobby } from "./ui/lobby/Lobby";
+import { partyPresentation, PresentationContext } from "./ui/presentation";
 
 export const partyApplication = defineGame({
   definition: partyGame,
+  SettingsButton: PersonalSettingsButton,
+  Provider: ({ children }) => (
+    <PresentationContext.Provider value={partyPresentation}>
+      <PersonalSettingsProvider>{children}</PersonalSettingsProvider>
+    </PresentationContext.Provider>
+  ),
   title: "Party Cards",
   homeClass: "cards-home",
   Heading: () => (

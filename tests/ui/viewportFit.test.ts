@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { viewportFit } from "../../src/ui/game/viewport/viewportFit";
+import { viewportFit } from "../../src/games/party/ui/game/viewport/viewportFit";
 
 describe("cinematic viewport fitting", () => {
   it.each([

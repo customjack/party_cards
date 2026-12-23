@@ -1,4 +1,4 @@
-import { GameRegistry, type GameDefinition } from "../GameDefinition";
+import { type GameDefinition } from "../GameDefinition";
 import { partyConfig } from "./config/partyConfig";
 import { partyCommands } from "./commands/partyCommands";
 import { PartyCardGameEngine } from "../../engines/cards/party/PartyCardGameEngine";
@@ -23,11 +23,3 @@ export const partyGame: GameDefinition<LobbySnapshot, CardPack> = {
     );
   },
 };
-
-export const cardGames = new GameRegistry<LobbySnapshot, CardPack>().register(
-  partyGame,
-);
-
-export function gameFor(settings: LobbySnapshot["settings"]) {
-  return cardGames.get(settings.gameId ?? partyConfig.id);
-}

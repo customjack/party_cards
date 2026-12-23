@@ -9,7 +9,8 @@ import {
 import { text } from "../../../shared/text";
 
 export const normalizeSettings = (
-  value: Partial<GameSettings> & { engineId?: string } & Partial<
+  value: Partial<GameSettings> &
+    Partial<
       Pick<
         RoundSettings,
         | "reactionPoints"

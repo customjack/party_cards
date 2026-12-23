@@ -1,4 +1,9 @@
-import type { ComponentType, ReactNode } from "react";
+import {
+  Fragment,
+  type PropsWithChildren,
+  type ComponentType,
+  type ReactNode,
+} from "react";
 import type { EngineState } from "../../engines/GameEngine";
 import type { GameDefinition } from "../../games/GameDefinition";
 import type { ProfilePayload } from "../../shared/players";
@@ -9,7 +14,7 @@ import {
   type ActiveRoom,
   type RoomProps,
 } from "./RoomScreen";
-import { GameTitle } from "../layout/TopBar";
+import { GameTitle, TopBarAction } from "../layout/TopBar";
 
 export type BackProps = { onBack: () => void };
 type GuestProps = Omit<RoomProps<EngineState>, "session"> & {
@@ -19,6 +24,7 @@ type GuestProps = Omit<RoomProps<EngineState>, "session"> & {
 export interface GameApplication {
   id: string;
   title: string;
+  Frame: ComponentType<PropsWithChildren>;
   homeClass?: string;
   Heading?: ComponentType;
   Artwork?: ComponentType;
@@ -29,6 +35,8 @@ export interface GameApplication {
 
 export interface GameOptions<S extends EngineState, R, Store> {
   definition: GameDefinition<S, R>;
+  Provider?: ComponentType<PropsWithChildren>;
+  SettingsButton?: ComponentType;
   title: string;
   homeClass?: string;
   Heading?: ComponentType;
@@ -49,8 +57,19 @@ export function defineGame<S extends EngineState, R, Store>(
 ): GameApplication {
   const { definition, title, Heading, Artwork, Room, editor } = options;
   const id = definition.config.id;
+  const Provider = options.Provider ?? Fragment;
+  function Frame({ children }: PropsWithChildren) {
+    return (
+      <GameTitle.Provider value={title}>
+        <TopBarAction.Provider value={options.SettingsButton}>
+          <Provider>{children}</Provider>
+        </TopBarAction.Provider>
+      </GameTitle.Provider>
+    );
+  }
   return {
     id,
+    Frame,
     title,
     Heading,
     Artwork,
@@ -83,9 +102,9 @@ export function defineGame<S extends EngineState, R, Store>(
           />
         );
       return (
-        <GameTitle.Provider value={title}>
+        <Frame>
           <Room {...props} snapshot={snapshot} />
-        </GameTitle.Provider>
+        </Frame>
       );
     },
   };

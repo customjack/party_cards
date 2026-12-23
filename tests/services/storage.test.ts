@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultGameTemplate } from "../../src/games/party/config/defaults";
 import { SettingsValidator } from "../../src/games/party/config/validation";
-import { normalizeSettings } from "../../src/services/storage";
+import { normalizeSettings } from "../../src/games/party/config/normalize";
 
 describe("discard settings compatibility", () => {
   it("adds defaults to older saved and imported stages", () => {

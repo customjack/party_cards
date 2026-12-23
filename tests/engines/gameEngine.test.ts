@@ -1,11 +1,5 @@
-import {
-  type Puzzle,
-  defaults,
-  ClocklessPuzzle,
-  move,
-  puzzle,
-} from "../fixtures/puzzle";
-import { GameRegistry } from "../../src/games/GameDefinition";
+import { defaults, ClocklessPuzzle, move, puzzle } from "../fixtures/puzzle";
+
 import { GameServer } from "../../src/server/GameServer";
 import { commands } from "../../src/protocol/commands";
 import { partyCommands } from "../../src/games/party/commands/partyCommands";
@@ -39,9 +33,7 @@ it("runs a game without a clock, decks or party-specific settings", () => {
 });
 
 it("hosts a different runtime and command set through the same server", () => {
-  const registry = new GameRegistry<Puzzle, never>().register(puzzle);
-  expect(() => registry.get("missing")).toThrow(/Unknown/);
-  const definition = registry.get("puzzle");
+  const definition = puzzle;
   const host = {
     name: "Test",
     avatar: "X",

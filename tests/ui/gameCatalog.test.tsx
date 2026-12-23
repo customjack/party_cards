@@ -4,7 +4,7 @@ import { GameCatalog } from "../../src/ui/application/GameCatalog";
 import { defineGame } from "../../src/ui/application/GameApplication";
 import { GameSession } from "../../src/network/session";
 import type { EngineState } from "../../src/engines/GameEngine";
-import { PersonalSettingsProvider } from "../../src/ui/personal/PersonalSettings";
+
 import { defaults, puzzle, type Puzzle } from "../fixtures/puzzle";
 import App from "../../src/App";
 
@@ -71,25 +71,19 @@ it("runs two games with independent settings and screens over the same engine", 
   const catalog = new GameCatalog()
     .register(game("short", 3))
     .register(game("long", 9));
-  const home = renderToStaticMarkup(
-    <PersonalSettingsProvider>
-      <App catalog={catalog} />
-    </PersonalSettingsProvider>,
-  );
+  const home = renderToStaticMarkup(<App catalog={catalog} />);
   expect(home).toContain('value="long"');
   expect(home).not.toContain("Editor");
   for (const [id, moves] of [
     ["short", 3],
     ["long", 9],
   ] as const) {
-    const room = await catalog
-      .get(id)
-      .host({
-        name: "Host",
-        avatar: "✦",
-        avatarColor: "#ffffff",
-        spectator: false,
-      });
+    const room = await catalog.get(id).host({
+      name: "Host",
+      avatar: "✦",
+      avatarColor: "#ffffff",
+      spectator: false,
+    });
     try {
       expect(
         renderToStaticMarkup(<room.Screen onLeave={() => {}} />),
@@ -107,11 +101,7 @@ it("routes by the host game ID without loading local resources or granting admin
   const client = new Guest();
   const render = () => {
     const { Screen } = catalog.join(client);
-    return renderToStaticMarkup(
-      <PersonalSettingsProvider>
-        <Screen onLeave={() => {}} />
-      </PersonalSettingsProvider>,
-    );
+    return renderToStaticMarkup(<Screen onLeave={() => {}} />);
   };
   client.state.settings = { ...defaults, gameId: "long" };
   expect(render()).toContain("long guest 5");

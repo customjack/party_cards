@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { PackRepository, normalizePack } from "../../src/services/storage";
+import { PackRepository } from "../../src/games/party/packs/PackRepository";
+import { normalizePack } from "../../src/games/party/packs/packNormalization";
 import {
   databaseDelete,
   databaseRead,

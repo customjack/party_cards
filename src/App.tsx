@@ -1,4 +1,4 @@
-import { TopBar, GameTitle } from "./ui/layout/TopBar";
+import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
 import { useEffect, useState, type ComponentType } from "react";
 import { JoinCard } from "./ui/lobby/JoinCard";
@@ -64,9 +64,10 @@ export default function App({ catalog }: { catalog: GameCatalog }) {
     setRoom(undefined);
     setJoining(false);
   };
+  if (room && !room.hosted) return <room.Screen onLeave={leave} />;
   if (room || Editor || joining)
     return (
-      <GameTitle.Provider value={game.title}>
+      <game.Frame>
         {room ? (
           <room.Screen onLeave={leave} />
         ) : Editor ? (
@@ -84,10 +85,10 @@ export default function App({ catalog }: { catalog: GameCatalog }) {
             }}
           />
         )}
-      </GameTitle.Provider>
+      </game.Frame>
     );
   return (
-    <GameTitle.Provider value={game.title}>
+    <game.Frame>
       <main className={["home-page", game.homeClass].filter(Boolean).join(" ")}>
         <TopBar />
         <section className="home-hero">
@@ -160,6 +161,6 @@ export default function App({ catalog }: { catalog: GameCatalog }) {
           {Artwork && <Artwork />}
         </section>
       </main>
-    </GameTitle.Provider>
+    </game.Frame>
   );
 }
