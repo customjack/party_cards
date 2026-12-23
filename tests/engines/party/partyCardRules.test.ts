@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import { starterPack } from "../../../src/games/party/packs/builtIns";
 import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
-import { PartyCardRules } from "../../../src/engines/cards/party/rules/PartyCardRules";
+import { PartyCardRules } from "../../../src/games/engines/cards/party/rules/PartyCardRules";
 import type { Player } from "../../../src/shared/players";
-import type { CardPack } from "../../../src/engines/cards/party/types";
-import { cardsToPick } from "../../../src/engines/cards/party/rules/cardRules";
+import type { CardPack } from "../../../src/games/engines/cards/party/types";
+import { cardsToPick } from "../../../src/games/engines/cards/party/rules/cardRules";
 const rules = new PartyCardRules();
 
 const players = (count: number): Player[] =>

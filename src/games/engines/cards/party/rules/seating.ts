@@ -1,5 +1,5 @@
 import type { LobbySnapshot } from "../types";
-import { roleChangeError as checkCapacity } from "../../../../shared/seating";
+import { roleChangeError as checkCapacity } from "../../../../../shared/seating";
 
 export function roleChangeError(
   snapshot: LobbySnapshot,

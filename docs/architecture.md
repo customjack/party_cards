@@ -16,7 +16,7 @@ guest UI  → PlayerActions → ClientSession → PeerJS → channel.receive ┴
 ```
 
 - `server/GameServer.ts` owns one room and its command registry. It binds remote channels to seats, delivers snapshots and exposes the local `admin` object. A transport calls `connect({ send, close })` once per channel, passes incoming data to the returned `receive` callback and calls `disconnect` on loss.
-- `server/room/GameRoom.ts` owns room state, admission, roles and moderation. It delegates game decisions and image visibility to the engine. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. The engine's `viewFor` builds the snapshot for that seat. Party Cards uses [PartyVisibility](../src/engines/cards/party/snapshots/PartyVisibility.ts) to filter decks, hands and submissions before cloning the snapshot. The same policy determines which submitted images a guest may request.
+- `server/room/GameRoom.ts` owns room state, admission, roles and moderation. It delegates game decisions and image visibility to the engine. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. The engine's `viewFor` builds the snapshot for that seat. Party Cards uses [PartyVisibility](../src/games/engines/cards/party/snapshots/PartyVisibility.ts) to filter decks, hands and submissions before cloning the snapshot. The same policy determines which submitted images a guest may request.
 - The host selects a [game definition](../src/games/GameDefinition.ts) when it creates the server. The server creates one engine for the room and installs the game’s commands alongside the connection and profile commands. Settings updates cannot change the game of an open room.
 - `network/session.ts` exports the session API. `GameSession` owns typed snapshot, status and error subscriptions. `PeerSession` handles PeerJS lifecycle. `HostSession` adapts connections to server channels and drives the clock. `ClientSession` manages reconnects, heartbeats and image requests.
 - Each game supplies its own player actions. Party Cards uses `partyActions(session)` on either side. Use `session.admin` for local host controls such as changing scores and stopping the game. Those operations have no built-in remote commands.
@@ -30,7 +30,7 @@ Choose the narrowest base that fits the operation.
 - `Command<T>` can run before admission. Use it for connection setup and heartbeat messages.
 - `PlayerCommand<T>` requires a connected seat, including spectators. Its `run` method receives the server-selected player.
 - `GameplayCommand<T>` also requires game state. Return true from `play` to publish the changed state.
-- `PartyCommand<T>` checks that the room runs a Party Cards engine and calls `apply` with its runtime. [ChooseWinner](../src/games/party/commands/ChooseWinner.ts) checks the phase, the caller's seat against the current judge and the selected submission. After awarding points it advances the phase. [JudgingPhase](../src/engines/cards/party/phases/JudgingPhase.ts) picks a random winner only if a winner is still missing.
+- `PartyCommand<T>` checks that the room runs a Party Cards engine and calls `apply` with its runtime. [ChooseWinner](../src/games/party/commands/ChooseWinner.ts) checks the phase, the caller's seat against the current judge and the selected submission. After awarding points it advances the phase. [JudgingPhase](../src/games/engines/cards/party/phases/JudgingPhase.ts) picks a random winner only if a winner is still missing.
 
 Register Party Cards actions in `games/party/commands/partyCommands.ts`. Add convenient sender methods to `PlayerActions` in the same game package.
 
@@ -48,7 +48,7 @@ Duplicate registrations throw. Unknown message types and invalid payloads are ig
 
 ## Games and engines
 
-A game chooses the rules, resources, commands and interface that belong together. Its engine runs the match. Multiple games can use the same engine class. The engine has no dependency on the game package, React, browser storage or PeerJS.
+A game chooses the rules, resources, commands and interface that belong together. Its engine runs the match. Multiple games can use the same engine class. Shared engines live in `games/engines/`. They have no dependency on individual game packages, React, browser storage or PeerJS.
 
 ```text
 src/
@@ -63,21 +63,23 @@ src/
       packs/                  built-in packs, imports and persistence
       snapshots/PartyTurn.ts  client queries for a projected turn
       ui/                     game screens, editor, preferences and presentation
-  engines/
-    GameEngine.ts             room lifecycle, player hooks and optional clock
-    clock/                    deadlines, pause, resume and extensions
-    phases/                   phase registration, hooks and transitions
-    cards/
-      CardGameEngine.ts       resource selection and image access
-      Deck.ts, Hand.ts        operations on serializable collections
-      party/
-        PartyCardGameEngine.ts
-        config/               settings types consumed by the engine
-        types/                cards, reactions, scores, runtime and snapshot
-        rules/                dealing, submissions, reactions, judges and scoring
-        phases/               one class per gameplay phase
-        packs/                prompt and response pools
-        snapshots/            per-seat visibility
+    engines/
+      GameEngine.ts             room lifecycle, player hooks and optional clock
+      clock/                    deadlines, pause, resume and extensions
+      phases/                   phase registration, hooks and transitions
+      cards/
+        CardGameEngine.ts       resource selection and image access
+        Deck.ts, Hand.ts        operations on serializable collections
+        party/
+          PartyCardGameEngine.ts
+          config/               settings types consumed by the engine
+          types/                cards, reactions, scores, runtime and snapshot
+          rules/                dealing, submissions, reactions, judges and scoring
+          phases/               one class per gameplay phase
+          packs/                prompt and response pools
+          snapshots/            per-seat visibility
+  shared/
+    Registry.ts               named entries shared by phase and game catalogs
   ui/
     application/              game catalog, typed view adapters and room lifecycle
     layout/                   shared top bar and game-provided settings action
@@ -122,7 +124,7 @@ The [card variant test](../tests/ui/partyApplication.test.tsx) exercises this se
 
 ### Supply an unrelated runtime
 
-1. Define `RoomState<Settings, Runtime, Phase>` and implement [GameEngine](../src/engines/GameEngine.ts). Supply `start`, `advancePhase` and `viewFor`. Keep snapshots serializable. Pass a clock only if the game needs deadlines.
+1. Define `RoomState<Settings, Runtime, Phase>` and implement [GameEngine](../src/games/engines/GameEngine.ts). Supply `start`, `advancePhase` and `viewFor`. Keep snapshots serializable. Pass a clock only if the game needs deadlines.
 2. Create a [GameDefinition](../src/games/GameDefinition.ts) with a config, commands and `createEngine`. The factory receives the initial lobby, resources and broadcast callback. Use `never` for a game without resources.
 3. Call `defineGame` with the definition, title, loader, resource accessor, compatibility check and React room component. The component receives the typed snapshot, local controls, connection state and leave callback. It can render its own lobby and gameplay. Register the result in the catalog.
 
@@ -130,15 +132,15 @@ The [clockless puzzle](../tests/fixtures/puzzle.ts) and [catalog tests](../tests
 
 ### Party Cards mechanics
 
-[PartyCardGameEngine](../src/engines/cards/party/PartyCardGameEngine.ts) accepts a start policy, rules and a phase registry. [partyPhases](../src/engines/cards/party/phases/partyPhases.ts) creates a registry per room. A phase returns its duration in seconds from `enter` or leaves it undefined for an untimed phase. Its `advance` returns the next phase ID or `finished`. Override `onTimeout` when expiry should have a different outcome.
+[PartyCardGameEngine](../src/games/engines/cards/party/PartyCardGameEngine.ts) accepts a start policy, rules and a phase registry. [partyPhases](../src/games/engines/cards/party/phases/partyPhases.ts) creates a registry per room. A phase returns its duration in seconds from `enter` or leaves it undefined for an untimed phase. Its `advance` returns the next phase ID or `finished`. Override `onTimeout` when expiry should have a different outcome.
 
-[PartyCardRules](../src/engines/cards/party/rules/PartyCardRules.ts) accepts independent replacements for stages, submissions, discards and reactions. Each engine gets its own instances. For example, a variant can change automatic submissions by overriding `SubmissionRules.autoSubmit` and passing `new PartyCardRules({ submissions: new VariantSubmissions() })` to its engine factory.
+[PartyCardRules](../src/games/engines/cards/party/rules/PartyCardRules.ts) accepts independent replacements for stages, submissions, discards and reactions. Each engine gets its own instances. For example, a variant can change automatic submissions by overriding `SubmissionRules.autoSubmit` and passing `new PartyCardRules({ submissions: new VariantSubmissions() })` to its engine factory.
 
-[StageDealer](../src/engines/cards/party/rules/dealing/StageDealer.ts) starts a stage from its round settings, players and packs. To continue a game, pass `{ previous, roundIndex }` as the fourth argument. The dealer carries forward scores, reaction totals and history, increments the cycle on wraparound and gives `PartyDecks` the previous hands. The prompt and response pools inherit pack merging and card identity from `CardPool`. The response pool also recognizes duplicate blanks. The editor and dealer use the same built-in judge selector table.
+[StageDealer](../src/games/engines/cards/party/rules/dealing/StageDealer.ts) starts a stage from its round settings, players and packs. To continue a game, pass `{ previous, roundIndex }` as the fourth argument. The dealer carries forward scores, reaction totals and history, increments the cycle on wraparound and gives `PartyDecks` the previous hands. The prompt and response pools inherit pack merging and card identity from `CardPool`. The response pool also recognizes duplicate blanks. The editor and dealer use the same built-in judge selector table.
 
 [PartyTurn](../src/games/party/snapshots/PartyTurn.ts) reads the snapshot on the client. It supplies the answering players, discard allowance, reaction eligibility and counts to the views. Commands check the host's own state and rules on every request. No class instances travel over PeerJS.
 
-`engines/cards/party/config/settings.ts` combines room, stage, hand, phase and reaction settings. `games/party/config/partyConfig.ts` connects the preset, normalizer and validator. The [win condition definitions](../src/engines/cards/party/rules/win/winCondition.ts) supply editor labels, initial targets and rule factories. The saved condition holds only a type and any target. `WinRule` defines completion, summary and description. `TargetRule` shares target handling across the round and score rules.
+`games/engines/cards/party/config/settings.ts` combines room, stage, hand, phase and reaction settings. `games/party/config/partyConfig.ts` connects the preset, normalizer and validator. The [win condition definitions](../src/games/engines/cards/party/rules/win/winCondition.ts) supply editor labels, initial targets and rule factories. The saved condition holds only a type and any target. `WinRule` defines completion, summary and description. `TargetRule` shares target handling across the round and score rules.
 
 ## Storage
 

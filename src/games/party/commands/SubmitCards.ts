@@ -1,6 +1,6 @@
 import type { Player } from "../../../shared/players";
-import type { GameRuntime } from "../../../engines/cards/party/types";
-import type { PartyCardGameEngine } from "../../../engines/cards/party/PartyCardGameEngine";
+import type { GameRuntime } from "../../engines/cards/party/types";
+import type { PartyCardGameEngine } from "../../engines/cards/party/PartyCardGameEngine";
 import { isRecord, isStringList } from "../../../protocol/commands/validation";
 import { PartyCommand } from "./PartyCommand";
 

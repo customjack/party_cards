@@ -1,4 +1,4 @@
-import type { Player } from "../../../../../shared/players";
+import type { Player } from "../../../../../../shared/players";
 import {
   REACTIONS,
   type Reaction,

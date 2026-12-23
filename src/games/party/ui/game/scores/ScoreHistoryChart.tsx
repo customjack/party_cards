@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Player } from "../../../../../shared/players";
-import type { GameRuntime } from "../../../../../engines/cards/party/types";
+import type { GameRuntime } from "../../../../engines/cards/party/types";
 
 export function ScoreHistoryChart({
   game,

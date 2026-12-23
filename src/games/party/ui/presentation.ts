@@ -3,7 +3,7 @@ import { PartyTurn } from "../snapshots/PartyTurn";
 import type { ComponentType } from "react";
 import { createContext, useContext } from "react";
 
-import type { LobbySnapshot } from "../../../engines/cards/party/types";
+import type { LobbySnapshot } from "../../engines/cards/party/types";
 import type { GameScreenProps } from "./game/GameScreenProps";
 import { AnsweringView } from "./game/views/AnsweringView";
 import { JudgingView } from "./game/views/JudgingView";

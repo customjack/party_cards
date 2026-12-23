@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import type {
   CardPack,
   GameSettings,
-} from "../../../../engines/cards/party/types";
+} from "../../../engines/cards/party/types";
 import {
   downloadJson,
   readJson,

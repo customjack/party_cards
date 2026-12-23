@@ -2,7 +2,7 @@ import type {
   CardPack,
   GameSettings,
   RoundSettings,
-} from "../../../engines/cards/party/types";
+} from "../../engines/cards/party/types";
 import type { ValidationIssue } from "../../GameConfig";
 export class SettingsValidator {
   static validateRound(

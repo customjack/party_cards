@@ -6,7 +6,7 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import type { EngineState } from "../../engines/GameEngine";
+import type { EngineState } from "../../games/engines/GameEngine";
 import type { GameSession, ConnectionState } from "../../network/session";
 import { TopBar } from "../layout/TopBar";
 

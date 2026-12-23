@@ -1,7 +1,7 @@
 import {
   REACTIONS,
   type ReactionId,
-} from "../../../../../engines/cards/party/types";
+} from "../../../../engines/cards/party/types";
 import { ReactionIcon } from "./ReactionIcon";
 
 export function ReactionBreakdown({

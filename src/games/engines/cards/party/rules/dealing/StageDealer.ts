@@ -1,5 +1,5 @@
 import { judgeSelectors, type JudgeSelectors } from "../judges/judgeSelectors";
-import type { Player } from "../../../../../shared/players";
+import type { Player } from "../../../../../../shared/players";
 import type {
   BlackCard,
   WhiteCard,

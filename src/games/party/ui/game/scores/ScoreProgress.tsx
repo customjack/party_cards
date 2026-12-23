@@ -1,5 +1,5 @@
-import type { LobbySnapshot } from "../../../../../engines/cards/party/types";
-import { gameProgress } from "../../../../../engines/cards/party/rules/scoreHistory";
+import type { LobbySnapshot } from "../../../../engines/cards/party/types";
+import { gameProgress } from "../../../../engines/cards/party/rules/scoreHistory";
 
 export function ScoreProgress({ snapshot }: { snapshot: LobbySnapshot }) {
   const progress = gameProgress(snapshot);

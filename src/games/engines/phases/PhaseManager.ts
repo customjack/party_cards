@@ -1,5 +1,5 @@
 import type { GameClock } from "../clock/GameClock";
-import { Registry } from "../Registry";
+import { Registry } from "../../../shared/Registry";
 import type { GamePhase } from "./GamePhase";
 
 export class PhaseRegistry<Id extends string, C> extends Registry<

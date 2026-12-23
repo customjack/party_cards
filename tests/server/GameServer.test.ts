@@ -3,7 +3,7 @@ import { partyCommands } from "../../src/games/party/commands/partyCommands";
 import type {
   LobbySnapshot,
   CardPack,
-} from "../../src/engines/cards/party/types";
+} from "../../src/games/engines/cards/party/types";
 import { describe, expect, it, vi } from "vitest";
 import { starterPack } from "../../src/games/party/packs/builtIns";
 import { defaultGameTemplate } from "../../src/games/party/config/defaults";

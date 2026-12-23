@@ -3,8 +3,8 @@ import {
   GameplayCommand,
   type CommandContext,
 } from "../../src/protocol/commands";
-import { GameEngine } from "../../src/engines/GameEngine";
-import type { RoomSettings, RoomState } from "../../src/engines/state";
+import { GameEngine } from "../../src/games/engines/GameEngine";
+import type { RoomSettings, RoomState } from "../../src/games/engines/state";
 
 type Puzzle = RoomState<
   RoomSettings & { moves: number },

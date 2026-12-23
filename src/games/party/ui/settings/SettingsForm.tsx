@@ -1,14 +1,14 @@
 import {
   selectWinCondition,
   winConditions,
-} from "../../../../engines/cards/party/rules/win/winCondition";
+} from "../../../engines/cards/party/rules/win/winCondition";
 import { Plus } from "lucide-react";
 import { createRound } from "../../config/defaults";
 import {
   type CardPack,
   type GameSettings,
   type RoundSettings,
-} from "../../../../engines/cards/party/types";
+} from "../../../engines/cards/party/types";
 import { NumberField, Toggle } from "./Fields";
 import { StageForm } from "./StageForm";
 

@@ -1,5 +1,5 @@
 import { it, expect } from "vitest";
-import { judgeSelectors } from "../../../src/engines/cards/party/rules/judges/judgeSelectors";
+import { judgeSelectors } from "../../../src/games/engines/cards/party/rules/judges/judgeSelectors";
 
 const turn = { judgeId: "one", winnerId: "three" };
 it("uses a seated winner and rotates when the winner leaves", () => {

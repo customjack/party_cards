@@ -1,5 +1,5 @@
 import type { ProfilePayload } from "../shared/players";
-import type { EngineState } from "../engines/GameEngine";
+import type { EngineState } from "../games/engines/GameEngine";
 import type { GameDefinition } from "../games/GameDefinition";
 import {
   createCommandRegistry,

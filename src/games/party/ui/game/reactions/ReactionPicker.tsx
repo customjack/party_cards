@@ -5,7 +5,7 @@ import {
   REACTIONS,
   type ReactionId,
   type RoundSettings,
-} from "../../../../../engines/cards/party/types";
+} from "../../../../engines/cards/party/types";
 import { ReactionIcon } from "./ReactionIcon";
 
 export function ReactionPicker({

@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import {
   type ReactionId,
   type WhiteCard,
-} from "../../../../../engines/cards/party/types";
+} from "../../../../engines/cards/party/types";
 
 import { ReactionIcon } from "../reactions/ReactionIcon";
 import { BlackCardView } from "./BlackCardView";

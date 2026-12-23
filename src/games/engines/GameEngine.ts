@@ -1,5 +1,5 @@
-import { roleChangeError } from "../shared/seating";
-import type { Player } from "../shared/players";
+import { roleChangeError } from "../../shared/seating";
+import type { Player } from "../../shared/players";
 import type { GameClock } from "./clock/GameClock";
 import type { RoomSettings, RoomState } from "./state";
 

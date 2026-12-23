@@ -1,11 +1,11 @@
 import { expect, it } from "vitest";
-import { GameClock } from "../../src/engines/clock/GameClock";
-import type { TimerState } from "../../src/engines/clock/timer";
-import { GamePhase } from "../../src/engines/phases/GamePhase";
+import { GameClock } from "../../src/games/engines/clock/GameClock";
+import type { TimerState } from "../../src/games/engines/clock/timer";
+import { GamePhase } from "../../src/games/engines/phases/GamePhase";
 import {
   PhaseRegistry,
   PhaseManager,
-} from "../../src/engines/phases/PhaseManager";
+} from "../../src/games/engines/phases/PhaseManager";
 
 type Phase = "open" | "waiting";
 class Open extends GamePhase<Phase, string[]> {

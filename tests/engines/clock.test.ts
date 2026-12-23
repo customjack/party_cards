@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { GameClock } from "../../src/engines/clock/GameClock";
-import type { TimerState } from "../../src/engines/clock/timer";
+import { GameClock } from "../../src/games/engines/clock/GameClock";
+import type { TimerState } from "../../src/games/engines/clock/timer";
 
 it("carries a pause across phase boundaries and clears both clock fields", () => {
   let now = 100;

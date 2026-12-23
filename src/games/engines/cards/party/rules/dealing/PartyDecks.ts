@@ -1,6 +1,6 @@
 import { Deck } from "../../../Deck";
 import { Hand } from "../../../Hand";
-import type { Player } from "../../../../../shared/players";
+import type { Player } from "../../../../../../shared/players";
 import type {
   RoundSettings,
   CardState,

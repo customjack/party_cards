@@ -1,4 +1,4 @@
-import type { Player } from "../../../../../shared/players";
+import type { Player } from "../../../../../../shared/players";
 import type { GameRuntime, RoundSettings } from "../../types";
 import { Deck } from "../../../Deck";
 import { Hand } from "../../../Hand";

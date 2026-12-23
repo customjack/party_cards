@@ -3,7 +3,7 @@ import { partyPhases } from "./phases/partyPhases";
 import type { PartyPhaseContext } from "./phases/PartyGamePhase";
 import type { PartyPhase } from "./types";
 import { roleChangeError } from "./rules/seating";
-import type { Player } from "../../../shared/players";
+import type { Player } from "../../../../shared/players";
 import { GameClock } from "../../clock/GameClock";
 import { CardGameEngine } from "../CardGameEngine";
 

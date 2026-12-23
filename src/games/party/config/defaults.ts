@@ -2,7 +2,7 @@ import defaultSettingsResource from "./default-settings.json";
 import type {
   GameSettings,
   RoundSettings,
-} from "../../../engines/cards/party/config/settings";
+} from "../../engines/cards/party/config/settings";
 const clone = <T>(value: T): T => structuredClone(value);
 export const defaultGameTemplate = clone(
   defaultSettingsResource,

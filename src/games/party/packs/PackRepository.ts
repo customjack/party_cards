@@ -5,7 +5,7 @@ import {
   databaseDelete,
 } from "../../../services/storage/database";
 import { builtInPacks, isBuiltInPack } from "./builtIns";
-import { type CardPack } from "../../../engines/cards/party/types";
+import { type CardPack } from "../../engines/cards/party/types";
 import { read, PACK_KEY } from "../../../services/storage/browserStorage";
 import { normalizePack } from "./packNormalization";
 

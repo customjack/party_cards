@@ -1,5 +1,5 @@
 import type { CardPresentation } from "../../presentation";
-import { type LobbySnapshot } from "../../../../../engines/cards/party/types";
+import { type LobbySnapshot } from "../../../../engines/cards/party/types";
 import type { GameViewProps } from "../GameScreenProps";
 import { useCountdown } from "./useCountdown";
 import { useCardDensity } from "./useCardDensity";

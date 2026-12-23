@@ -1,4 +1,4 @@
-import type { EngineState } from "../../../../engines/GameEngine";
+import type { EngineState } from "../../../../games/engines/GameEngine";
 import { devClientsEnabled } from "../../../devMode";
 import {
   cachedImage,

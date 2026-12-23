@@ -1,10 +1,10 @@
-import { judgeSelectors } from "../../../../engines/cards/party/rules/judges/judgeSelectors";
+import { judgeSelectors } from "../../../engines/cards/party/rules/judges/judgeSelectors";
 import { Copy, Trash2 } from "lucide-react";
 import {
   REACTIONS,
   type CardPack,
   type RoundSettings,
-} from "../../../../engines/cards/party/types";
+} from "../../../engines/cards/party/types";
 import { PackSelector } from "./PackSelector";
 import { ReactionIcon } from "../game/reactions/ReactionIcon";
 import { NumberField, NumberInput, Toggle, ReactionLimitField } from "./Fields";

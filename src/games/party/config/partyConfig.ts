@@ -1,8 +1,5 @@
 import type { GameConfig } from "../../GameConfig";
-import type {
-  CardPack,
-  GameSettings,
-} from "../../../engines/cards/party/types";
+import type { CardPack, GameSettings } from "../../engines/cards/party/types";
 import { createGameSettings, defaultGameTemplate } from "./defaults";
 import { normalizeSettings } from "./normalize";
 import { SettingsValidator } from "./validation";
