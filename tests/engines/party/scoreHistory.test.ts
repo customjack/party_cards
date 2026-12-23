@@ -24,7 +24,7 @@ const players: Player[] = [
 function setup() {
   const settings = structuredClone(defaultGameTemplate);
   settings.rounds[0].hands = 3;
-  const game = rules.createStage(settings.rounds[0], players, [starterPack]);
+  const game = rules.stages.create(settings.rounds[0], players, [starterPack]);
   return {
     settings,
     game,
@@ -90,16 +90,12 @@ describe("score history", () => {
     expect(game.scoreHistory[1].scores.host).toBe(-2);
     recordScores(game, players);
     expect(game.scoreHistory).toHaveLength(2);
-    const next = rules.createStage(
+    const next = rules.stages.create(
       settings.rounds[0],
       players,
       [starterPack],
-      game.scores,
-      1,
-      game.reactionTotals,
-      game.scoreHistory,
+      { previous: game, roundIndex: 1 },
     );
-    next.roundIndex = 1;
     next.scores.late = 3;
     recordScores(next, [
       ...players,

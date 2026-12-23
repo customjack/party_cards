@@ -24,7 +24,7 @@ const players: Player[] = ["one", "two", "three"].map((id) => ({
 
 const setup = () => {
   const settings = structuredClone(defaultGameTemplate);
-  const game = rules.createStage(settings.rounds[0], players, [starterPack]);
+  const game = rules.stages.create(settings.rounds[0], players, [starterPack]);
   return { settings, game };
 };
 

@@ -83,7 +83,11 @@ export class PartyCardGameEngine extends CardGameEngine<
     )
       return;
     this.winRule = createWinRule(this.state.settings);
-    this.state.game = this.rules.createStage(round, this.state.players, packs);
+    this.state.game = this.rules.stages.create(
+      round,
+      this.state.players,
+      packs,
+    );
     this.phases.enter("answering");
     this.broadcast();
   }
@@ -112,25 +116,23 @@ export class PartyCardGameEngine extends CardGameEngine<
   private prepareNextHand() {
     const round = this.currentRound();
     this.activateWaitingPlayers();
-    this.rules.prepareNextHand(this.state.game!, round, this.state.players);
+    this.rules.stages.prepareNextHand(
+      this.state.game!,
+      round,
+      this.state.players,
+    );
   }
   private beginNextStage() {
     const previous = this.state.game!,
       index = nextStageIndex(this.state.settings, previous.roundIndex),
       round = this.state.settings.rounds[index];
     this.activateWaitingPlayers();
-    this.state.game = this.rules.createStage(
+    this.state.game = this.rules.stages.create(
       round,
       this.state.players,
       this.activePacks(),
-      previous.scores,
-      previous.totalHandIndex + 1,
-      previous.reactionTotals,
-      previous.scoreHistory,
-      previous,
-      previous.cycleIndex + (index === 0 ? 1 : 0),
+      { previous, roundIndex: index },
     );
-    this.state.game.roundIndex = index;
   }
   currentRound() {
     return this.state.settings.rounds[this.state.game!.roundIndex];

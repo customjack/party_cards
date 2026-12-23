@@ -113,7 +113,7 @@ describe("image packs", () => {
         isHost: true,
       },
     ];
-    const game = rules.createStage(defaultGameTemplate.rounds[0], players, [
+    const game = rules.stages.create(defaultGameTemplate.rounds[0], players, [
       pack,
     ]);
     expect(rules.submit(game, "host", [game.hands.host[0].id])).toBe(true);

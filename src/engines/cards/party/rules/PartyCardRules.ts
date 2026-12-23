@@ -1,133 +1,21 @@
+import { StageDealer } from "./dealing/StageDealer";
+import { PartyDecks } from "./dealing/PartyDecks";
 import { remainingDiscards } from "./discards";
 import { Deck } from "../../Deck";
 import { Hand } from "../../Hand";
 import type { Player } from "../../../../shared/players";
 import type {
-  BlackCard,
-  CardPack,
   GameRuntime,
   ReactionId,
   ReactionLimit,
   RoundSettings,
-  WhiteCard,
 } from "../types";
 
 export class PartyCardRules {
-  createStage(
-    round: RoundSettings,
-    players: Player[],
-    packs: CardPack[],
-    previousScores: Record<string, number> = {},
-    totalHandIndex = 0,
-    previousReactionTotals: GameRuntime["reactionTotals"] = {},
-    previousScoreHistory: GameRuntime["scoreHistory"] = [],
-    previousGame?: GameRuntime,
-    cycleIndex = 0,
-  ): GameRuntime {
-    const active = players.filter((player) => !player.spectator),
-      allowedPacks = packs.filter(
-        (pack) => round.useAllPacks || round.packIds.includes(pack.id),
-      ),
-      blackPool = this.mergePackCards(
-        allowedPacks,
-        (pack) => pack.blackCards,
-        (card) => `${this.cardTextKey(card.text)}|${card.imageId ?? ""}`,
-      ),
-      whitePool = this.mergePackCards(
-        allowedPacks,
-        (pack) => pack.whiteCards,
-        (card) =>
-          card.blank
-            ? "__blank_response__"
-            : `${this.cardTextKey(card.text)}|${card.imageId ?? ""}`,
-      ),
-      retainedHands =
-        round.keepHandFromPreviousStage && previousGame
-          ? Object.fromEntries(
-              players.map((player) => [
-                player.id,
-                structuredClone(
-                  (previousGame.hands[player.id] ?? []).filter(
-                    (card) =>
-                      !(previousGame.submissions[player.id] ?? []).some(
-                        (played) => played.id === card.id,
-                      ),
-                  ),
-                ),
-              ]),
-            )
-          : {},
-      retainedIds = new Set(
-        Object.values(retainedHands)
-          .flat()
-          .map((card) => card.id),
-      ),
-      allowedWhiteCards = whitePool.filter(
-        (card) => round.allowBlankCards || !card.blank,
-      ),
-      blackDeck = Deck.shuffled(blackPool),
-      whiteDeck = Deck.shuffled(
-        allowedWhiteCards.filter((card) => !retainedIds.has(card.id)),
-      ),
-      game: GameRuntime = {
-        scoreHistory: structuredClone(previousScoreHistory),
-        cycleIndex,
-        allowedWhiteCardIds: allowedWhiteCards.map((card) => card.id),
-        roundIndex: 0,
-        handIndex: 0,
-        totalHandIndex,
-        judgeId:
-          active[totalHandIndex % Math.max(1, active.length)]?.id ?? "host",
-        blackCard: blackDeck.pop() ?? this.fallbackBlack(),
-        hands: {
-          ...Object.fromEntries(active.map((player) => [player.id, []])),
-          ...retainedHands,
-        },
-        submissions: {},
-        lockedPlayerIds: [],
-        discardsThisTurn: {},
-        discardsThisStage: {},
-        revealOrder: [],
-        scores: {
-          ...previousScores,
-          ...Object.fromEntries(
-            active.map((player) => [player.id, previousScores[player.id] ?? 0]),
-          ),
-        },
-        reactions: {},
-        reactionTotals: {
-          ...structuredClone(previousReactionTotals),
-          ...Object.fromEntries(
-            active.map((player) => [
-              player.id,
-              structuredClone(previousReactionTotals[player.id] ?? {}),
-            ]),
-          ),
-        },
-        whiteDeck,
-        blackDeck,
-        whiteDiscard: [],
-        blackDiscard: [],
-      };
-    active.forEach((player) => {
-      this.refillHand(
-        game,
-        player.id,
-        Math.max(round.handSize, game.blackCard.pick),
-      );
-    });
-    if (!game.scoreHistory.length)
-      game.scoreHistory.push({
-        turn: totalHandIndex,
-        cycleIndex,
-        roundIndex: 0,
-        roundStartTurn: totalHandIndex + 1,
-        scores: { ...game.scores },
-        names: Object.fromEntries(players.map((p) => [p.id, p.name])),
-      });
-    return game;
+  readonly stages: StageDealer;
+  constructor(stages = new StageDealer()) {
+    this.stages = stages;
   }
-
   submit(
     game: GameRuntime,
     playerId: string,
@@ -166,7 +54,7 @@ export class PartyCardRules {
       game.lockedPlayerIds.includes(playerId) ||
       cardIds.length > remainingDiscards(game, round, playerId) ||
       hand.size - cardIds.length < game.blackCard.pick ||
-      !hand.discard(cardIds, this.responses(game))
+      !hand.discard(cardIds, new PartyDecks(game).responses)
     )
       return false;
     game.discardsThisTurn[playerId] =
@@ -255,92 +143,5 @@ export class PartyCardRules {
     totals[reaction] = (totals[reaction] ?? 0) + 1;
     game.scores[targetPlayerId] = (game.scores[targetPlayerId] ?? 0) + points;
     return true;
-  }
-
-  prepareNextHand(game: GameRuntime, round: RoundSettings, players: Player[]) {
-    const previousJudge = game.judgeId,
-      previousWinner = game.winnerId,
-      active = players.filter((player) => !player.spectator),
-      ids = active.map((player) => player.id);
-    const responses = this.responses(game);
-    for (const [playerId, cards] of Object.entries(game.submissions)) {
-      new Hand(game.hands[playerId] ?? []).discard(
-        cards.map((card) => card.id),
-        responses,
-      );
-    }
-    const prompts = new Deck(game.blackDeck, game.blackDiscard);
-    prompts.discard([game.blackCard]);
-    game.handIndex += 1;
-    game.totalHandIndex += 1;
-    if (
-      round.judgeStrategy === "previous-winner" &&
-      previousWinner &&
-      ids.includes(previousWinner)
-    )
-      game.judgeId = previousWinner;
-    else if (round.judgeStrategy === "random") {
-      const choices = ids.filter((id) => id !== previousJudge);
-      game.judgeId =
-        choices[Math.floor(Math.random() * choices.length)] ?? ids[0] ?? "host";
-    } else {
-      const index = Math.max(0, ids.indexOf(previousJudge));
-      game.judgeId = ids[(index + 1) % Math.max(1, ids.length)] ?? "host";
-    }
-    game.blackCard = prompts.draw() ?? this.fallbackBlack();
-    game.submissions = {};
-    game.lockedPlayerIds = [];
-    game.revealOrder = [];
-    game.winnerId = undefined;
-    game.reactions = {};
-    game.discardsThisTurn = {};
-    active.forEach((player) => {
-      game.scores[player.id] ??= 0;
-      game.reactionTotals[player.id] ??= {};
-      this.refillHand(
-        game,
-        player.id,
-        Math.max(round.handSize, game.blackCard.pick),
-      );
-    });
-  }
-
-  private refillHand(game: GameRuntime, playerId: string, size: number) {
-    new Hand((game.hands[playerId] ??= [])).refill(this.responses(game), size);
-  }
-
-  private responses(game: GameRuntime) {
-    return new Deck(game.whiteDeck, game.whiteDiscard, (card) =>
-      game.allowedWhiteCardIds.includes(card.id),
-    );
-  }
-
-  private fallbackBlack(): BlackCard {
-    return { id: crypto.randomUUID(), text: "The answer is ____.", pick: 1 };
-  }
-
-  private mergePackCards<T extends { id: string; imageId?: string }>(
-    packs: CardPack[],
-    cardsForPack: (pack: CardPack) => T[],
-    duplicateKey: (card: T) => string,
-  ): T[] {
-    const priorPackKeys = new Set<string>();
-    return packs.flatMap((pack) => {
-      const keysBeforeThisPack = new Set(priorPackKeys);
-      // Use original pack positions so card identities survive pool/filter changes.
-      const cards = cardsForPack(pack)
-        .map((card, index) => ({
-          ...card,
-          id: `${pack.id}:${card.id}:${index}`,
-          ...(card.imageId ? { imageId: `${pack.id}:${card.imageId}` } : {}),
-        }))
-        .filter((card) => !keysBeforeThisPack.has(duplicateKey(card)));
-      cards.forEach((card) => priorPackKeys.add(duplicateKey(card)));
-      return cards;
-    });
-  }
-
-  private cardTextKey(text: string) {
-    return text.trim().replace(/\s+/g, " ").toLowerCase();
   }
 }
