@@ -1,4 +1,4 @@
-import { partyGame } from "./engines/cards/party/definition";
+import { partyGame } from "./games/party/definition";
 import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";

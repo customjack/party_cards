@@ -1,14 +1,14 @@
 import {
-  EngineRegistry,
-  type EngineDefinition,
-} from "../../src/engines/EngineRegistry";
+  GameRegistry,
+  type GameDefinition,
+} from "../../src/games/GameDefinition";
 import { GameServer } from "../../src/server/GameServer";
 import {
   commands,
   GameplayCommand,
   type CommandContext,
 } from "../../src/protocol/commands";
-import { partyCommands } from "../../src/engines/cards/party/commands/partyCommands";
+import { partyCommands } from "../../src/games/party/commands/partyCommands";
 import { it, expect, vi } from "vitest";
 import { GameEngine } from "../../src/engines/GameEngine";
 import type { RoomSettings, RoomState } from "../../src/engines/state";
@@ -21,7 +21,7 @@ type Puzzle = RoomState<
 
 const defaults: Puzzle["settings"] = {
   schemaVersion: 1,
-  engineId: "puzzle",
+  gameId: "puzzle",
   id: "test",
   name: "test",
   moves: 5,
@@ -90,7 +90,7 @@ class Move extends GameplayCommand {
 
 it("hosts a different runtime and command set through the same server", () => {
   const move = new Move();
-  const puzzle: EngineDefinition<Puzzle, never> = {
+  const puzzle: GameDefinition<Puzzle, never> = {
     config: {
       id: "puzzle",
       defaults,
@@ -100,9 +100,10 @@ it("hosts a different runtime and command set through the same server", () => {
       validate: () => [],
     },
     commands: [move],
-    create: (state, _, broadcast) => new ClocklessPuzzle(state, broadcast),
+    createEngine: (state, _, broadcast) =>
+      new ClocklessPuzzle(state, broadcast),
   };
-  const registry = new EngineRegistry<Puzzle, never>().register(puzzle);
+  const registry = new GameRegistry<Puzzle, never>().register(puzzle);
   expect(() => registry.get("missing")).toThrow(/Unknown/);
   const definition = registry.get("puzzle");
   const host = {
@@ -120,7 +121,7 @@ it("hosts a different runtime and command set through the same server", () => {
     resources: [],
     onError,
   });
-  server.admin.updateSettings({ ...defaults, engineId: "party" });
+  server.admin.updateSettings({ ...defaults, gameId: "party" });
   expect(onError).toHaveBeenCalledOnce();
   const send = vi.fn();
   const remote = server.connect({ send, close: vi.fn() });

@@ -1,6 +1,6 @@
 import type { ProfilePayload } from "../shared/players";
 import type { EngineState } from "../engines/GameEngine";
-import type { EngineDefinition } from "../engines/EngineRegistry";
+import type { GameDefinition } from "../games/GameDefinition";
 import {
   createCommandRegistry,
   type CommandContext,
@@ -22,7 +22,7 @@ interface Seat {
 }
 
 export interface ServerOptions<S extends EngineState, R> {
-  definition: EngineDefinition<S, R>;
+  definition: GameDefinition<S, R>;
   code: string;
   host: ProfilePayload;
   settings: S["settings"];
@@ -33,7 +33,7 @@ export interface ServerOptions<S extends EngineState, R> {
 }
 
 export class GameServer<S extends EngineState, R> {
-  private readonly engineId: string;
+  private readonly gameId: string;
   private readonly room: GameRoom<S>;
   private readonly seats = new SeatRegistry();
   private readonly clients = new Map<ServerChannel<S>, Seat | undefined>();
@@ -46,14 +46,14 @@ export class GameServer<S extends EngineState, R> {
     this.commands = (options.commands ?? createCommandRegistry()).withCommands(
       definition.commands,
     );
-    this.engineId = definition.config.id;
-    if (settings.engineId && settings.engineId !== this.engineId)
-      throw new Error("Settings do not match the room engine.");
+    this.gameId = definition.config.id;
+    if (settings.gameId && settings.gameId !== this.gameId)
+      throw new Error("Settings do not match the room game.");
     this.onSnapshot = options.onSnapshot;
     this.onError = options.onError;
     const lobby = {
       roomCode: code,
-      settings: { ...structuredClone(settings), engineId: this.engineId },
+      settings: { ...structuredClone(settings), gameId: this.gameId },
       phase: "lobby" as const,
       serverTime: Date.now(),
       players: [
@@ -71,7 +71,7 @@ export class GameServer<S extends EngineState, R> {
     };
     const broadcast = () => this.broadcast();
     this.room = new GameRoom(
-      definition.create(lobby, options.resources, broadcast),
+      definition.createEngine(lobby, options.resources, broadcast),
       broadcast,
       (reason) => this.onError?.(reason),
     );
@@ -214,11 +214,11 @@ export class GameServer<S extends EngineState, R> {
   // Administrative capabilities are deliberately absent from the wire protocol.
   readonly admin = {
     updateSettings: (settings: S["settings"], ids: string[] = []) => {
-      if (settings.engineId && settings.engineId !== this.engineId) {
-        this.onError?.("Cannot switch engines in an open room.");
+      if (settings.gameId && settings.gameId !== this.gameId) {
+        this.onError?.("Cannot switch games in an open room.");
         return;
       }
-      this.room.updateSettings({ ...settings, engineId: this.engineId }, ids);
+      this.room.updateSettings({ ...settings, gameId: this.gameId }, ids);
     },
     setPlayerSpectator: (id: string, spectator: boolean) =>
       this.room.setPlayerSpectator(id, spectator),

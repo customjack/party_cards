@@ -1,7 +1,7 @@
-import type { Player } from "../../../../shared/players";
-import type { GameRuntime } from "../types";
-import type { PartyCardGameEngine } from "../PartyCardGameEngine";
-import { isRecord } from "../../../../protocol/commands/validation";
+import type { Player } from "../../../shared/players";
+import type { GameRuntime } from "../../../engines/cards/party/types";
+import type { PartyCardGameEngine } from "../../../engines/cards/party/PartyCardGameEngine";
+import { isRecord } from "../../../protocol/commands/validation";
 import { PartyCommand } from "./PartyCommand";
 
 type Winner = { playerId: string };

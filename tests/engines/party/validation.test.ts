@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
-import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
-import { SettingsValidator } from "../../../src/engines/cards/party/config/validation";
+import { starterPack } from "../../../src/games/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
+import { SettingsValidator } from "../../../src/games/party/config/validation";
 
 describe("stage pack pools", () => {
   it("names every stage without enabled packs, including room-disabled selections", () => {

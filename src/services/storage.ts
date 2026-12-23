@@ -3,5 +3,5 @@ export { Repository } from "./storage/repositories/Repository";
 export { PackRepository } from "./storage/repositories/packs/PackRepository";
 export { SettingsRepository } from "./storage/repositories/settings/SettingsRepository";
 export { normalizePack } from "./storage/repositories/packs/packNormalization";
-export { normalizeSettings } from "../engines/cards/party/config/normalize";
+export { normalizeSettings } from "../games/party/config/normalize";
 export { downloadJson, readJson } from "./storage/jsonFiles";

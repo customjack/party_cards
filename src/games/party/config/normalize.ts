@@ -1,16 +1,15 @@
-import { isTargetType } from "../rules/win/winCondition";
+import { isTargetType } from "../../../engines/cards/party/rules/win/winCondition";
 import { defaultGameTemplate } from "./defaults";
 import {
   REACTIONS,
   type GameSettings,
   type ReactionId,
   type RoundSettings,
-} from "../types";
-import { text } from "../../../../shared/text";
+} from "../../../engines/cards/party/types";
+import { text } from "../../../shared/text";
 
 export const normalizeSettings = (
-  value: Partial<GameSettings> &
-    Partial<
+  value: Partial<GameSettings> & { engineId?: string } & Partial<
       Pick<
         RoundSettings,
         | "reactionPoints"
@@ -28,6 +27,7 @@ export const normalizeSettings = (
     maxReactionsPerPlayer,
     maxReactionsPerTarget,
     allowReactionsAfterReveal,
+    engineId: _legacyEngineId,
     ...current
   } = value;
   const limit = (
@@ -42,7 +42,7 @@ export const normalizeSettings = (
   return {
     ...structuredClone(defaultGameTemplate),
     ...current,
-    engineId: defaultGameTemplate.engineId,
+    gameId: defaultGameTemplate.gameId,
     schemaVersion: 1,
     id: text(value.id, 100) || crypto.randomUUID(),
     name: text(value.name, 60) || "Custom game",

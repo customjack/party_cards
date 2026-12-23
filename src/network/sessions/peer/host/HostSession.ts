@@ -1,4 +1,4 @@
-import { engineFor } from "../../../../engines/cards/party/definition";
+import { gameFor } from "../../../../games/party/definition";
 import type { LobbySnapshot } from "../../../../engines/cards/party/types";
 import type { DataConnection } from "peerjs";
 import type { ProfilePayload } from "../../../../shared/players";
@@ -40,7 +40,7 @@ export class HostSession extends PeerSession {
       code,
       host,
       settings,
-      definition: engineFor(settings),
+      definition: gameFor(settings),
       resources: packs,
       commands,
       onSnapshot: (snapshot) => this.emit(snapshot),

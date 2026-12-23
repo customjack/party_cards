@@ -1,7 +1,7 @@
-import type { Player } from "../../../../shared/players";
-import type { GameRuntime } from "../types";
-import type { PartyCardGameEngine } from "../PartyCardGameEngine";
-import { noPayload } from "../../../../protocol/commands/validation";
+import type { Player } from "../../../shared/players";
+import type { GameRuntime } from "../../../engines/cards/party/types";
+import type { PartyCardGameEngine } from "../../../engines/cards/party/PartyCardGameEngine";
+import { noPayload } from "../../../protocol/commands/validation";
 import { PartyCommand } from "./PartyCommand";
 
 export class UnlockCards extends PartyCommand {

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "engineId": "party",
+  "gameId": "party",
   "id": "default-game",
   "name": "Default game",
   "maxPlayers": 12,

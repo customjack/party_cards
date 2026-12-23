@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate } from "../../src/engines/cards/party/config/defaults";
-import { SettingsValidator } from "../../src/engines/cards/party/config/validation";
+import { defaultGameTemplate } from "../../src/games/party/config/defaults";
+import { SettingsValidator } from "../../src/games/party/config/validation";
 import { normalizeSettings } from "../../src/services/storage";
 
 describe("discard settings compatibility", () => {
@@ -119,6 +119,6 @@ it("defaults older stages to keeping hands and preserves an explicit fresh-hand 
 });
 
 it("keeps legacy and imported party presets bound to their settings schema", () => {
-  expect(normalizeSettings({}).engineId).toBe("party");
-  expect(normalizeSettings({ engineId: "unknown" }).engineId).toBe("party");
+  expect(normalizeSettings({}).gameId).toBe("party");
+  expect(normalizeSettings({ gameId: "unknown" }).gameId).toBe("party");
 });

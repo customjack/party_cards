@@ -3,7 +3,7 @@ import { databaseRead, databaseWrite, databaseDelete } from "../../database";
 import {
   builtInPacks,
   isBuiltInPack,
-} from "../../../../engines/cards/party/packs/builtIns";
+} from "../../../../games/party/packs/builtIns";
 import { type CardPack } from "../../../../engines/cards/party/types";
 import { read, PACK_KEY } from "../../browserStorage";
 import { normalizePack } from "./packNormalization";

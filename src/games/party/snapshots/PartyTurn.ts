@@ -1,6 +1,10 @@
-import type { Player } from "../../../../shared/players";
-import type { LobbySnapshot, GameRuntime, RoundSettings } from "../types";
-import type { PartyCardRules } from "../rules/PartyCardRules";
+import type { Player } from "../../../shared/players";
+import type {
+  LobbySnapshot,
+  GameRuntime,
+  RoundSettings,
+} from "../../../engines/cards/party/types";
+import type { PartyCardRules } from "../../../engines/cards/party/rules/PartyCardRules";
 
 // Read-only queries for a projected snapshot. Commands always recheck the host's state.
 export class PartyTurn {

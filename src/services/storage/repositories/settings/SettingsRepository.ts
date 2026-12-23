@@ -1,4 +1,4 @@
-import type { SettingsSchema } from "../../../../engines/EngineConfig";
+import type { SettingsSchema } from "../../../../games/GameConfig";
 import { Repository } from "../Repository";
 import { read, write } from "../../browserStorage";
 

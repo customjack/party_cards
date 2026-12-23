@@ -6,7 +6,7 @@ import { roleChangeError } from "./rules/seating";
 import type { Player } from "../../../shared/players";
 import { GameClock } from "../../clock/GameClock";
 import { CardGameEngine } from "../CardGameEngine";
-import { partyConfig } from "./config/partyConfig";
+
 import { PartyCardRules } from "./rules/PartyCardRules";
 import { recordScores } from "./rules/scoreHistory";
 import { createWinRule, nextStageIndex } from "./rules/win/winCondition";
@@ -14,12 +14,14 @@ import type { WinRule } from "./rules/win/WinRule";
 import type { CardPack, LobbySnapshot } from "./types";
 import { PartyVisibility } from "./snapshots/PartyVisibility";
 
+type StartPolicy = (state: LobbySnapshot, packs: CardPack[]) => boolean;
+
 export class PartyCardGameEngine extends CardGameEngine<
   LobbySnapshot,
   CardPack
 > {
   readonly phases: PhaseManager<PartyPhase, PartyPhaseContext>;
-  private readonly config: typeof partyConfig;
+  private readonly canStart: StartPolicy;
   readonly rules: PartyCardRules;
   private readonly visibility: PartyVisibility;
   private winRule: WinRule;
@@ -28,13 +30,13 @@ export class PartyCardGameEngine extends CardGameEngine<
     state: LobbySnapshot,
     packs: CardPack[],
     broadcast: () => void,
-    config = partyConfig,
+    canStart: StartPolicy,
     rules = new PartyCardRules(),
     phases = partyPhases(),
   ) {
     super(state, packs, broadcast, new GameClock(state));
     this.visibility = new PartyVisibility(state);
-    this.config = config;
+    this.canStart = canStart;
     this.rules = rules;
     this.winRule = createWinRule(state.settings);
     this.phases = new PhaseManager(
@@ -67,13 +69,7 @@ export class PartyCardGameEngine extends CardGameEngine<
       packs = this.activePacks();
     if (
       !this.state.players.some((player) => !player.spectator) ||
-      this.config
-        .validate(
-          this.state.settings,
-          this.state.players.filter((player) => !player.spectator).length,
-          packs,
-        )
-        .some((issue) => issue.level === "error")
+      !this.canStart(this.state, packs)
     )
       return;
     this.winRule = createWinRule(this.state.settings);

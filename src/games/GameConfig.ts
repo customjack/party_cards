@@ -1,4 +1,4 @@
-import type { RoomSettings } from "./state";
+import type { RoomSettings } from "../engines/state";
 
 export type ValidationIssue = { level: "error" | "warning"; message: string };
 
@@ -8,7 +8,7 @@ export interface SettingsSchema<S extends { id: string }> {
   normalize(value: Partial<S>): S;
 }
 
-export interface EngineConfig<S extends RoomSettings, Resource>
+export interface GameConfig<S extends RoomSettings, Resource>
   extends SettingsSchema<S> {
   readonly id: string;
   create(name?: string): S;

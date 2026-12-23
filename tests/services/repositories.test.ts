@@ -1,4 +1,4 @@
-import { partyConfig } from "../../src/engines/cards/party/config/partyConfig";
+import { partyConfig } from "../../src/games/party/config/partyConfig";
 import "fake-indexeddb/auto";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PackRepository, SettingsRepository } from "../../src/services/storage";

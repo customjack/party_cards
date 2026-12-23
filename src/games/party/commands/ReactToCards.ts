@@ -1,7 +1,11 @@
-import { type Player } from "../../../../shared/players";
-import { REACTIONS, type GameRuntime, type Reaction } from "../types";
-import type { PartyCardGameEngine } from "../PartyCardGameEngine";
-import { isRecord } from "../../../../protocol/commands/validation";
+import { type Player } from "../../../shared/players";
+import {
+  REACTIONS,
+  type GameRuntime,
+  type Reaction,
+} from "../../../engines/cards/party/types";
+import type { PartyCardGameEngine } from "../../../engines/cards/party/PartyCardGameEngine";
+import { isRecord } from "../../../protocol/commands/validation";
 import { PartyCommand } from "./PartyCommand";
 
 export class ReactToCards extends PartyCommand<Reaction> {

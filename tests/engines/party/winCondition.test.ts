@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
-import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
+import { starterPack } from "../../../src/games/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
 import { PartyCardRules } from "../../../src/engines/cards/party/rules/PartyCardRules";
 import type { Player } from "../../../src/shared/players";
 import type { GameSettings } from "../../../src/engines/cards/party/types";

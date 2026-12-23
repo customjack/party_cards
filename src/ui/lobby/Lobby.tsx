@@ -1,4 +1,4 @@
-import { cardEngines, engineFor } from "../../engines/cards/party/definition";
+import { cardGames, gameFor } from "../../games/party/definition";
 import { TopBar } from "../layout/TopBar";
 import { createWinRule } from "../../engines/cards/party/rules/win/winCondition";
 import { CinematicViewport } from "../game/viewport/CinematicViewport";
@@ -58,10 +58,10 @@ export function Lobby({
     };
   }, [session]);
 
-  const engineId = snapshot?.settings.engineId;
+  const gameId = snapshot?.settings.gameId;
   const unsupported =
-    engineId !== undefined &&
-    (!cardEngines.has(engineId) || !cardPresentations.has(engineId));
+    gameId !== undefined &&
+    (!cardGames.has(gameId) || !cardPresentations.has(gameId));
   if (error || unsupported)
     return (
       <main className="center-page">
@@ -118,7 +118,7 @@ export function Lobby({
   const { SettingsForm, minimumLobbyPlayers } = presentationFor(
     snapshot.settings,
   );
-  const issues = engineFor(snapshot.settings).config.validate(
+  const issues = gameFor(snapshot.settings).config.validate(
     snapshot.settings,
     players.length,
     selectedPacks,

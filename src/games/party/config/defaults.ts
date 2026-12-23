@@ -1,9 +1,12 @@
 import defaultSettingsResource from "./default-settings.json";
-import type { GameSettings, RoundSettings } from "./settings";
+import type {
+  GameSettings,
+  RoundSettings,
+} from "../../../engines/cards/party/config/settings";
 const clone = <T>(value: T): T => structuredClone(value);
 export const defaultGameTemplate = clone(
   defaultSettingsResource,
-) as GameSettings & { engineId: string };
+) as GameSettings & { gameId: string };
 export const createRound = (name = "Card rounds"): RoundSettings => ({
   ...clone(defaultGameTemplate.rounds[0]),
   id: crypto.randomUUID(),

@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import type { PartyTurn } from "../../engines/cards/party/snapshots/PartyTurn";
+import type { PartyTurn } from "../../games/party/snapshots/PartyTurn";
 import { Avatar } from "../profile/Avatar";
 
 export function PlayerProgress({ turn }: { turn: PartyTurn }) {

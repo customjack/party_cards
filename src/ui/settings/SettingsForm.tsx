@@ -3,7 +3,7 @@ import {
   winConditions,
 } from "../../engines/cards/party/rules/win/winCondition";
 import { Plus } from "lucide-react";
-import { createRound } from "../../engines/cards/party/config/defaults";
+import { createRound } from "../../games/party/config/defaults";
 import {
   type CardPack,
   type GameSettings,

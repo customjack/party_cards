@@ -1,6 +1,6 @@
-import defaultPackResource from "../../../../resources/default-pack.json";
-import type { CardPack } from "../types";
-import { cardsToPick } from "../rules/cardRules";
+import defaultPackResource from "../../../resources/default-pack.json";
+import type { CardPack } from "../../../engines/cards/party/types";
+import { cardsToPick } from "../../../engines/cards/party/rules/cardRules";
 
 const clone = <T>(value: T): T => structuredClone(value);
 const prepareBuiltInPack = (resource: unknown): CardPack => {
@@ -20,7 +20,7 @@ const prepareBuiltInPack = (resource: unknown): CardPack => {
 export const starterPack = prepareBuiltInPack(defaultPackResource);
 
 const expansionModules = import.meta.glob(
-  "../../../../resources/default-expansions/*.cards.json",
+  "../../../resources/default-expansions/*.cards.json",
   { eager: true, import: "default" },
 ) as Record<string, unknown>;
 

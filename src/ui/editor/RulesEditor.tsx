@@ -1,4 +1,4 @@
-import { engineFor } from "../../engines/cards/party/definition";
+import { gameFor } from "../../games/party/definition";
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
 import type { CardPack, GameSettings } from "../../engines/cards/party/types";
@@ -23,7 +23,7 @@ export function RulesEditor({
     [draft, setDraft] = useState<GameSettings>(() => structuredClone(items[0])),
     [dirty, setDirty] = useState(false),
     file = useRef<HTMLInputElement>(null),
-    config = engineFor(draft).config,
+    config = gameFor(draft).config,
     { SettingsForm } = presentationFor(draft),
     locked = draft.id === config.defaults.id;
   const select = (settings: GameSettings) => {

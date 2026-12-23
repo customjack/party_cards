@@ -1,9 +1,9 @@
 import { it, expect } from "vitest";
-import { PartyTurn } from "../../../src/engines/cards/party/snapshots/PartyTurn";
+import { PartyTurn } from "../../../src/games/party/snapshots/PartyTurn";
 import { PartyCardRules } from "../../../src/engines/cards/party/rules/PartyCardRules";
 import { PartyVisibility } from "../../../src/engines/cards/party/snapshots/PartyVisibility";
-import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
-import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
+import { starterPack } from "../../../src/games/party/packs/builtIns";
 import type { LobbySnapshot } from "../../../src/engines/cards/party/types";
 
 function setup() {

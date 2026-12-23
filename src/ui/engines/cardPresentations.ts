@@ -1,8 +1,8 @@
 import { PartyCardRules } from "../../engines/cards/party/rules/PartyCardRules";
-import { PartyTurn } from "../../engines/cards/party/snapshots/PartyTurn";
+import { PartyTurn } from "../../games/party/snapshots/PartyTurn";
 import type { ComponentType } from "react";
 import { Registry } from "../../engines/Registry";
-import { partyConfig } from "../../engines/cards/party/config/partyConfig";
+import { partyConfig } from "../../games/party/config/partyConfig";
 import type {
   GameSettings,
   LobbySnapshot,
@@ -75,5 +75,5 @@ export const cardPresentations = new Registry<
   CardPresentation
 >().register(partyPresentation);
 export function presentationFor(settings: GameSettings) {
-  return cardPresentations.get(settings.engineId ?? partyConfig.id);
+  return cardPresentations.get(settings.gameId ?? partyConfig.id);
 }

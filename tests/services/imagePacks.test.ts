@@ -5,8 +5,8 @@ import {
   databaseDelete,
   databaseRead,
 } from "../../src/services/storage/database";
-import { starterPack } from "../../src/engines/cards/party/packs/builtIns";
-import { defaultGameTemplate } from "../../src/engines/cards/party/config/defaults";
+import { starterPack } from "../../src/games/party/packs/builtIns";
+import { defaultGameTemplate } from "../../src/games/party/config/defaults";
 import { PartyCardRules } from "../../src/engines/cards/party/rules/PartyCardRules";
 import type { CardPack } from "../../src/engines/cards/party/types";
 import { validImageData } from "../../src/services/images";
