@@ -1,0 +1,163 @@
+:root[data-party-theme] body {
+  background: none;
+  isolation: isolate;
+}
+.party-landscape,
+.theme-swatch {
+  display: block;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--sky);
+}
+.party-landscape {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+.theme-sun {
+  position: absolute;
+  width: clamp(90px, 14vmin, 180px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--sun);
+  left: 77%;
+  top: 15%;
+  transform: translateX(-50%);
+  box-shadow: 0 0 64px color-mix(in srgb, var(--sun) 28%, transparent);
+}
+.theme-horizon {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 36%;
+}
+.party-landscape .theme-horizon {
+  opacity: 0.64;
+}
+@media (max-aspect-ratio: 1/1) {
+  .party-landscape .theme-horizon {
+    width: 175%;
+    left: -42%;
+    height: 27%;
+  }
+}
+:is(.party-landscape, .theme-swatch)[data-party-theme="retro"] .theme-sun {
+  top: 44%;
+  width: 35vmin;
+  mask-image:
+    linear-gradient(#000 0 40%, transparent 40%),
+    repeating-linear-gradient(#000 0 6%, transparent 6% 8%);
+}
+:is(.party-landscape, .theme-swatch)[data-party-theme="dark"] .theme-sun {
+  background: transparent;
+  box-shadow: inset -2.5vmin -1.2vmin var(--sun);
+  transform: translateX(-50%) rotate(26deg);
+}
+:is(.party-landscape, .theme-swatch)[data-party-theme="dark"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #ffffff60 1px, transparent 1.5px) 0 0/89px 101px,
+    radial-gradient(circle, #ffffff40 1px, transparent 1.5px) 0 0/63px 51px;
+}
+.theme-particles i {
+  position: absolute;
+  top: -30px;
+  width: 5px;
+  height: 5px;
+  background: #fff;
+  border-radius: 50%;
+  opacity: 0.75;
+  animation: drift linear infinite;
+}
+[data-party-theme="dark"] .theme-particles i {
+  width: 3px;
+  height: 3px;
+  box-shadow: 0 0 6px #cde1ff;
+  animation-name: glimmer;
+  scale: var(--size);
+  animation-direction: alternate;
+}
+[data-party-theme="fall"] .theme-particles i {
+  width: 22px;
+  height: 23px;
+  background: #d35d1d;
+  clip-path: polygon(
+    50% 0,
+    62% 26%,
+    74% 19%,
+    71% 49%,
+    95% 32%,
+    92% 54%,
+    100% 61%,
+    71% 81%,
+    76% 89%,
+    54% 84%,
+    51% 100%,
+    47% 100%,
+    47% 84%,
+    24% 89%,
+    29% 81%,
+    0 61%,
+    8% 54%,
+    5% 32%,
+    29% 49%,
+    26% 19%,
+    38% 26%
+  );
+}
+[data-party-theme="fall"] .theme-particles i:nth-child(3n) {
+  background: #e49a2c;
+}
+[data-party-theme="fall"] .theme-particles i:nth-child(3n + 1) {
+  background: #9b3929;
+}
+[data-party-theme="zen"] .theme-particles i {
+  width: 10px;
+  height: 17px;
+  border-radius: 90% 10% 90% 20%;
+  background: #ed9893;
+}
+@keyframes drift {
+  0% {
+    transform: translate(0, 0) rotate(0);
+  }
+  35% {
+    transform: translate(32px, 38vh) rotate(170deg) scale(var(--size));
+  }
+  68% {
+    transform: translate(-24px, 74vh) rotate(240deg) scale(var(--size));
+  }
+  100% {
+    transform: translate(12px, 110vh) rotate(460deg) scale(var(--size));
+  }
+}
+@keyframes glimmer {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0.86;
+  }
+}
+@keyframes grid-scroll {
+  to {
+    transform: translateY(-85px) scaleY(1.5);
+  }
+}
+.party-landscape[data-motion="true"] .grid-lines {
+  animation: grid-scroll 3s linear infinite;
+}
+.party-landscape[data-motion="false"] .theme-particles {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-particles {
+    display: none;
+  }
+  .party-landscape[data-motion="true"] .grid-lines {
+    animation: none;
+  }
+}

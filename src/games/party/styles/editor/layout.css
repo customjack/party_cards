@@ -1,0 +1,19 @@
+.editor-heading,
+.setup-heading {
+  padding: 46px 42px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 30px;
+}
+.editor-heading h1,
+.setup-heading h1 {
+  font-size: 46px;
+  letter-spacing: -0.045em;
+  margin: 8px 0;
+}
+.editor-heading p,
+.setup-heading p {
+  color: #6d6874;
+  margin: 0;
+}

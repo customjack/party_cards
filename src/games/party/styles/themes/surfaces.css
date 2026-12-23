@@ -1,0 +1,273 @@
+/* Black prompts, white responses and player colors keep their game meaning. */
+:root[data-party-theme] {
+  &
+    :is(
+      .cards-home,
+      .cards-game-page,
+      .join-page,
+      .finish-page,
+      .scoreboard-page
+    ) {
+    background: none;
+    color: var(--foreground);
+  }
+  & .hero-art {
+    background: transparent;
+    border: 0;
+  }
+  & .hero-art::after {
+    display: none;
+  }
+  & .demo-white {
+    color: var(--ink);
+  }
+  & .topbar {
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+  }
+  & .game-header {
+    background: var(--ink);
+  }
+  &
+    :is(
+      .personal-settings-trigger,
+      .icon-button,
+      .button.secondary,
+      .editor-tabs button:not(.active),
+      .score-history,
+      .host-player-menu-popover,
+      .host-player-menu-popover button,
+      .judge-confirmation,
+      .topbar .sound-button,
+      .play-card,
+      .rules-editor,
+      .hand-density,
+      dialog
+    ) {
+    color: var(--foreground);
+  }
+  &
+    :is(
+      .personal-settings-trigger:hover,
+      .image-zoom:hover,
+      .status-pill,
+      .lobby-issues,
+      .ready-card,
+      .validation.warning,
+      .leaderboard > div:first-child,
+      .leaderboard .winner,
+      .rules-mark,
+      .game-started .burst,
+      .inferred-pick,
+      .blank-card-note
+    ) {
+    color: var(--ink);
+  }
+  & .scoreboard-trigger {
+    color: white;
+  }
+  &
+    :is(
+      .field input,
+      .field textarea,
+      .field select,
+      .mini-field input,
+      .mini-field select,
+      .admin-score input,
+      .hand-density select,
+      .rule-jump,
+      .preset-select select,
+      .pack-studio select,
+      .pack-dialog select,
+      .deck-pages input,
+      .deck-search,
+      .score-chart-legend button,
+      .scoreboard-dialog,
+      .reaction-picker-options button,
+      .rule-group .pack-selector-row
+    ) {
+    color: var(--foreground);
+    background: var(--field);
+    border-color: var(--line);
+  }
+  & .deck-search input {
+    background: none;
+  }
+  &
+    :is(
+      .hero-copy > p,
+      .editor-heading p,
+      .join-card > p,
+      .rule-directory h3,
+      .rule-group p,
+      .rule-group small,
+      .stage-sections button,
+      .rules-bar p,
+      .field small,
+      .toggle-row small,
+      .deck-entry span,
+      .deck-summary,
+      .deck-empty p,
+      .pack-dialog p,
+      .pack-dialog .image-upload small,
+      .waiting,
+      .player-card > div:nth-child(2) span,
+      .round-preview small,
+      .game-summary dt,
+      .result-list small,
+      .scoreboard-card > p
+    ) {
+    color: var(--subtle);
+  }
+  &
+    :is(
+      .eyebrow,
+      .text-button,
+      .deck-entry:hover b,
+      .deck-empty svg,
+      .rule-group h3,
+      .stage-sections button[aria-pressed="false"]:hover,
+      .rule-menu .stage-add,
+      .host-badge,
+      .winner-burst,
+      .result-list strong,
+      .leaderboard strong,
+      .judge-wait > svg
+    ) {
+    color: var(--accent-text);
+  }
+  & .room-hero .eyebrow,
+  & .room-hero p,
+  & .game-started p {
+    color: white;
+  }
+  &
+    :is(
+      .pack-bar,
+      .rule-menu,
+      .rule-children,
+      .stage-sections,
+      .rules-close,
+      .deck-entry small,
+      .pack-tabs span,
+      .rule-directory h3 span
+    ) {
+    background: var(--field);
+    color: var(--foreground);
+  }
+  & :is(.deck-row, .pack-bar, .rule-menu, .rule-menu .stage-add, .rules-close) {
+    border-color: var(--line);
+  }
+  &
+    :is(
+      .deck-row:hover,
+      .deck-row:has(:checked),
+      .pack-tabs button:hover,
+      .rule-menu button:hover,
+      .rule-menu .stage-add,
+      .rule-icon:hover,
+      .stage-tools button:hover,
+      .pack-selector-row:has(input:checked),
+      .rule-group .pack-selector-row:has(input:checked),
+      .admin-dialog .button:hover:not(:disabled)
+    ) {
+    background: var(--tint);
+  }
+  &
+    :is(
+      .rule-menu button[aria-current],
+      .pack-tabs button[aria-pressed="true"],
+      .stage-sections button[aria-pressed="true"]
+    ) {
+    color: white;
+    background: var(--purple);
+  }
+  & .pack-tabs button[aria-pressed="true"] span {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  & :is(.pack-studio .danger, .pack-dialog [role="alert"], .admin-stop) {
+    color: var(--coral);
+  }
+  & .admin-dialog .button.primary:hover:not(:disabled) {
+    background: var(--purple);
+  }
+  & .score-chart-scroll text {
+    fill: var(--foreground);
+  }
+  &
+    :is(
+      .submission-stack,
+      .reaction-summary,
+      .final-reactions,
+      .reaction-menu,
+      .reaction-trigger,
+      .leaderboard > div:first-child strong
+    ) {
+    color: var(--ink);
+  }
+  & .reaction-trigger:hover,
+  & .reaction-trigger[aria-expanded="true"] {
+    color: white;
+  }
+  & .judge-wait {
+    background: var(--paper);
+  }
+  &
+    :is(
+      .reaction-picker-options button:hover,
+      .reaction-picker-options button:focus-visible
+    ) {
+    background: var(--yellow);
+    color: var(--ink);
+  }
+  & .hand-heading,
+  & .hand-density,
+  & .discard-help,
+  & .phase-label,
+  & .finish-page .score-progress {
+    background: var(--paper);
+    border-radius: 12px;
+    padding: 10px 14px;
+  }
+  & .toggle-row input:checked {
+    background: var(--purple);
+    outline: 1px solid var(--accent-text);
+  }
+  & :focus-visible {
+    outline-color: var(--accent-text);
+  }
+}
+:root[data-party-theme="retro"] :is(.hero-copy h1, .brand, .editor-heading h1) {
+  text-shadow:
+    3px 3px #9038bc,
+    -1px -1px #69efff;
+}
+:root[data-party-theme="zen"]
+  :is(.panel, .action-card, .button, .pack-studio, .rules-editor) {
+  box-shadow: 0 4px 14px #163d3724;
+}
+:root[data-party-theme] .deck-search input::placeholder {
+  color: var(--subtle);
+}
+:root[data-party-theme]
+  .profile-panel
+  input:not([type="checkbox"], [type="color"]) {
+  background: var(--field);
+  color: var(--foreground);
+}
+:root[data-party-theme] .discard-help {
+  max-width: 1080px;
+  margin-inline: auto;
+  color: var(--subtle);
+}
+:root[data-party-theme] .hand-density {
+  padding-block: 4px;
+}
+:root[data-party-theme] .rule-menu button[aria-current]:hover,
+:root[data-party-theme] .pack-tabs button[aria-pressed="true"]:hover {
+  background: var(--purple);
+}
+:root[data-party-theme] .action-icon:not(.host-action .action-icon) {
+  background: var(--paper);
+  color: var(--accent-text);
+}

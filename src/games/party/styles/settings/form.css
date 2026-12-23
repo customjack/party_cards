@@ -1,0 +1,65 @@
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.mini-field {
+  margin: 0;
+}
+.toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+}
+.toggle-row b,
+.toggle-row small {
+  display: block;
+}
+.toggle-row small {
+  color: #888;
+  margin-top: 2px;
+}
+.toggle-row input {
+  appearance: none;
+  width: 40px;
+  height: 22px;
+  flex: none;
+  border-radius: 20px;
+  background: #ccc;
+  position: relative;
+  transition: 0.2s;
+}
+.toggle-row input::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+  left: 3px;
+  top: 3px;
+  transition: 0.2s;
+}
+.toggle-row input:checked {
+  background: var(--purple);
+}
+.toggle-row input:checked::after {
+  left: 21px;
+}
+.validation {
+  margin-top: 12px;
+  border-radius: 8px;
+  padding: 11px 13px;
+  font-size: 13px;
+}
+.validation.warning {
+  background: #fff2c3;
+}
+.validation.error {
+  background: #ffe0da;
+  color: #842d24;
+}

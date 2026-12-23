@@ -1,0 +1,20 @@
+.card-select-hit,
+.submission-select-hit {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 12px;
+}
+.card-select-hit:focus-visible,
+.submission-select-hit:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
+}
+.submission-choice {
+  position: relative;
+}

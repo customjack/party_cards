@@ -1,0 +1,213 @@
+.home-hero {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  max-width: 1420px;
+  width: 100%;
+  margin: auto;
+}
+.hero-copy {
+  padding: clamp(55px, 8vw, 110px) clamp(30px, 7vw, 105px);
+}
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--purple);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+}
+.eyebrow svg {
+  width: 15px;
+}
+.hero-copy h1 {
+  font-size: clamp(55px, 6vw, 88px);
+  line-height: 0.98;
+  letter-spacing: -0.065em;
+  margin: 24px 0;
+}
+.hero-copy h1 em {
+  font-style: normal;
+  color: var(--coral);
+  position: relative;
+}
+.hero-copy h1 em::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  right: -5px;
+  bottom: -9px;
+  height: 8px;
+  border-top: 4px solid var(--yellow);
+  border-radius: 50%;
+  transform: rotate(-1deg);
+}
+.hero-copy > p {
+  color: #625f6d;
+  max-width: 570px;
+  line-height: 1.65;
+  font-size: 17px;
+}
+.home-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 38px;
+  max-width: 575px;
+}
+.action-card {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 54px 1fr 24px;
+  align-items: center;
+  gap: 16px;
+  padding: 17px 20px;
+  text-align: left;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: var(--paper);
+  box-shadow: 3px 4px 0 var(--ink);
+  transition:
+    0.15s transform,
+    0.15s box-shadow;
+}
+.action-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: 6px 7px 0 var(--ink);
+}
+.action-card.host-action {
+  background: var(--purple);
+  color: white;
+}
+.action-card b {
+  display: block;
+  font-family: "Space Grotesk";
+  font-size: 18px;
+}
+.action-card small {
+  opacity: 0.72;
+}
+.action-card > svg {
+  width: 19px;
+}
+.action-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: #f0eaff;
+  color: var(--purple);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+}
+.host-action .action-icon {
+  background: var(--yellow);
+  color: var(--ink);
+}
+.hero-art {
+  position: relative;
+  min-height: 600px;
+  background: var(--yellow);
+  border-left: 2px solid var(--ink);
+  overflow: hidden;
+}
+.hero-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    135deg,
+    transparent 49.6%,
+    rgba(23, 22, 42, 0.08) 50%,
+    transparent 50.4%
+  );
+  background-size: 40px 40px;
+}
+.shape {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  z-index: 1;
+  font-family: "Space Grotesk";
+  font-weight: 800;
+  border: 3px solid var(--ink);
+  box-shadow: 5px 6px 0 var(--ink);
+}
+.shape-one {
+  background: var(--purple);
+  color: white;
+  font-size: 95px;
+  width: 170px;
+  height: 170px;
+  border-radius: 48% 52% 40% 60%;
+  left: 18%;
+  top: 13%;
+  transform: rotate(-10deg);
+}
+.shape-two {
+  background: var(--coral);
+  color: white;
+  font-size: 80px;
+  width: 140px;
+  height: 140px;
+  border-radius: 50%;
+  right: 12%;
+  bottom: 16%;
+  transform: rotate(9deg);
+}
+.shape-three {
+  background: #80dfc1;
+  font-size: 55px;
+  width: 105px;
+  height: 105px;
+  border-radius: 30px;
+  right: 14%;
+  top: 8%;
+  transform: rotate(12deg);
+}
+.quip-card {
+  position: absolute;
+  z-index: 2;
+  width: 280px;
+  padding: 24px;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  box-shadow: 7px 8px 0 var(--ink);
+  font: 700 21px/1.25 "Space Grotesk";
+}
+.card-one {
+  left: 11%;
+  top: 47%;
+  transform: rotate(5deg);
+}
+.card-two {
+  right: 8%;
+  top: 39%;
+  transform: rotate(-7deg);
+}
+.doodle {
+  position: absolute;
+  left: 42%;
+  bottom: 8%;
+  font-size: 100px;
+  transform: rotate(-20deg);
+}
+footer {
+  min-height: 52px;
+  background: var(--ink);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  font-weight: 800;
+}
+footer i {
+  width: 4px;
+  height: 4px;
+  background: var(--yellow);
+  border-radius: 50%;
+}

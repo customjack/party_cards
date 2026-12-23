@@ -1,0 +1,85 @@
+:root:where([data-party-theme]) {
+  --foreground: var(--ink);
+  --accent-text: var(--purple);
+  --subtle: color-mix(in srgb, var(--ink) 76%, var(--paper));
+  --field: var(--paper);
+  --muted: var(--subtle);
+  background: var(--paper);
+  color: var(--foreground);
+}
+/* The picker uses the same palette and illustration as the full viewport. */
+[data-party-theme="light"] {
+  --sky: radial-gradient(#fff 1px, transparent 1px) 0 0/9px 9px, #f5efe4;
+  --sun: #ffc83d;
+}
+[data-party-theme="dark"] {
+  --sky:
+    radial-gradient(ellipse at 80% 20%, #32385c, transparent 48%),
+    linear-gradient(#111428, #1b1c32);
+  --sun: #d6deff;
+  --ink: #090b18;
+  --paper: #25283e;
+  --line: #494e68;
+  --purple: #7051e4;
+  --accent-text: #bcadff;
+  --coral: #ff9281;
+  --tint: #39345a;
+  --field: #191b30;
+}
+[data-party-theme="retro"] {
+  --sky: linear-gradient(#130d31, #35145b 49%, #8f3687 76%, #331449);
+  --sun: linear-gradient(#ffef7c, #ff7d77 48%, #ff35ae);
+  --ink: #100724;
+  --paper: #2b1747;
+  --line: #79519c;
+  --purple: #9832af;
+  --accent-text: #6af4fa;
+  --coral: #ff7bc8;
+  --yellow: #72f3ec;
+  --tint: #512550;
+  --field: #1e1039;
+}
+[data-party-theme="fall"] {
+  --sky: linear-gradient(#fff5d9, #ffe1b6 63%, #f9b269);
+  --sun: #ffb838;
+  --ink: #45231d;
+  --paper: #fffbef;
+  --line: #d9b699;
+  --purple: #a13a1f;
+  --coral: #bc4120;
+  --yellow: #ffc257;
+  --tint: #ffe4c7;
+}
+[data-party-theme="winter"] {
+  --sky: linear-gradient(155deg, #0d1c38, #184260 62%, #6a92b9);
+  --sun: #effaff;
+  --ink: #081829;
+  --paper: #18324a;
+  --line: #44647d;
+  --purple: #24699f;
+  --accent-text: #94e5ff;
+  --coral: #9ae8fa;
+  --yellow: #bcefff;
+  --tint: #264b69;
+  --field: #10273c;
+}
+[data-party-theme="zen"] {
+  --sky: linear-gradient(#e1edda, #fcf2da 64%, #b4d8c6);
+  --sun: #f29269;
+  --ink: #163d37;
+  --paper: #fffef5;
+  --line: #afc8b5;
+  --purple: #226454;
+  --coral: #b9472e;
+  --yellow: #ffce88;
+  --tint: #dbefde;
+}
+:root:is(
+  [data-party-theme="dark"],
+  [data-party-theme="retro"],
+  [data-party-theme="winter"]
+) {
+  color-scheme: dark;
+  --foreground: #f7f7ff;
+  --subtle: #c8cde1;
+}

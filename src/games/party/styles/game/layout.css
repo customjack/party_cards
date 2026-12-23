@@ -1,0 +1,175 @@
+.game-page {
+  min-height: 100vh;
+  background: var(--purple);
+  padding-bottom: 50px;
+}
+.game-header {
+  min-height: 64px;
+  flex-wrap: wrap;
+  padding: 10px 30px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: white;
+  border-bottom: 2px solid var(--ink);
+  background: #201d38;
+}
+.game-header b {
+  font: 800 20px "Space Grotesk";
+  margin-right: auto;
+}
+.game-header > span {
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+}
+.game-header .game-connection {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.game-connection i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #40bb75;
+}
+.game-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+@media (max-width: 1000px) {
+  .game-header {
+    gap: 8px;
+    padding: 8px 12px;
+  }
+  .game-actions .scoreboard-trigger {
+    width: 44px;
+    min-height: 44px;
+    padding: 0;
+  }
+  .game-actions .scoreboard-trigger span {
+    display: none;
+  }
+}
+@media (max-width: 700px) {
+  .game-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .game-header > b,
+  .game-header .stage-name,
+  .game-header .timer.paused span {
+    display: none;
+  }
+  .game-header .timer {
+    grid-area: 1 / 1;
+  }
+  .game-actions {
+    grid-area: 1 / 2;
+  }
+  .game-connection {
+    grid-area: 2 / 1;
+  }
+  .game-room {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+}
+.play-card {
+  width: min(820px, calc(100% - 30px));
+  margin: 50px auto;
+  padding: clamp(24px, 5vw, 55px);
+  background: var(--paper);
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 10px 0 var(--ink);
+  text-align: center;
+}
+.play-card h1 {
+  font-size: clamp(32px, 5vw, 52px);
+  letter-spacing: -0.045em;
+  margin: 15px 0;
+}
+.play-card > .eyebrow {
+  justify-content: center;
+}
+.answer-box {
+  text-align: left;
+  border-top: 1.5px solid var(--line);
+  padding-top: 20px;
+  margin-top: 25px;
+}
+.answer-box h2 {
+  font-size: 24px;
+}
+.answer-box textarea {
+  display: block;
+  width: 100%;
+  min-height: 110px;
+  resize: vertical;
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.submitted {
+  text-align: left;
+  color: #277d58;
+  background: #e8fff5;
+  padding: 14px;
+  border-radius: 9px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+.answer-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 15px;
+  margin-top: 30px;
+}
+.answer-options > article {
+  position: relative;
+  min-height: 145px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 3px 4px 0 var(--ink);
+  overflow: hidden;
+}
+.answer-choice {
+  width: 100%;
+  min-height: 141px;
+  padding: 22px;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  font-weight: 700;
+}
+.matchup-answers .answer-choice:disabled {
+  cursor: default;
+  opacity: 1;
+}
+.matchup-page:not(.showing-results):not(.showing-reveal)
+  .answer-options
+  > article:hover {
+  background: var(--yellow);
+  transform: translateY(-2px);
+}
+.answer-options small {
+  display: block;
+  margin-top: 12px;
+  color: #777;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.wait-message {
+  padding: 20px;
+  background: #eee9ff;
+  border-radius: 10px;
+  color: #5447a1;
+  font-weight: 700;
+}

@@ -1,0 +1,21 @@
+.scoreboard-page {
+  background: linear-gradient(135deg, #ffc83d, #ff8e6f);
+}
+.scoreboard-card .leaderboard > div {
+  opacity: 0;
+  animation: score-rise 0.45s forwards;
+}
+.scoreboard-card > p {
+  margin-bottom: 0;
+  color: #777;
+}
+@keyframes score-rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

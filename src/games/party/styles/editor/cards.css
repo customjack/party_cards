@@ -1,0 +1,35 @@
+.mini-avatar-picker {
+  flex-wrap: wrap;
+  max-height: 116px;
+  overflow-y: auto;
+  padding: 3px 3px 6px 0;
+}
+.compact-color-field {
+  display: grid;
+  grid-template-columns: 1fr 54px;
+  align-items: center;
+  gap: 12px;
+  margin-top: 13px;
+  font-size: 12px;
+  font-weight: 800;
+}
+.compact-color-field input[type="color"] {
+  min-height: 34px;
+}
+.inferred-pick {
+  display: inline-block;
+  padding: 7px 10px;
+  border-radius: 99px;
+  color: #57515e;
+  background: #eee9ff;
+  font-size: 12px;
+  font-weight: 800;
+}
+.color-field input[type="color"] {
+  width: 100%;
+  min-height: 46px;
+  padding: 4px;
+}
+.profile-panel .compact-color-field input[type="color"] {
+  min-height: 34px;
+}

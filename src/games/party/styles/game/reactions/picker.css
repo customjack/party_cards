@@ -1,0 +1,36 @@
+.reaction-picker-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.reaction-picker-heading h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.reaction-picker-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.reaction-picker-options button {
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.reaction-picker-options button:hover,
+.reaction-picker-options button:focus-visible {
+  background: var(--yellow);
+  border-color: var(--ink);
+}

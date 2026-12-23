@@ -1,0 +1,81 @@
+@keyframes cardDeal {
+  from {
+    opacity: 0;
+    transform: translateY(45px) rotate(4deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 600px) {
+  .card-hand {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .white-card {
+    min-height: 150px;
+    padding: 14px;
+    font-size: 15px;
+  }
+  .submission-grid {
+    grid-template-columns: 1fr;
+  }
+  .card-hero {
+    display: none;
+  }
+}
+@keyframes answerReveal {
+  from {
+    opacity: 0;
+    transform: scale(0.65) rotate(-4deg);
+    filter: blur(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes resultMetadata {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes bonusFlash {
+  to {
+    color: var(--coral);
+    transform: scale(1.12) rotate(-2deg);
+  }
+}
+@keyframes winnerBurst {
+  to {
+    transform: scale(1.12) rotate(2deg);
+  }
+}
+@keyframes winnerBounce {
+  from {
+    opacity: 0;
+    transform: scale(0.75) rotate(-2deg);
+  }
+}
+@keyframes stageIn {
+  from {
+    opacity: 0;
+    transform: scale(0.94) rotate(-1deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes resultPop {
+  from {
+    opacity: 0;
+    transform: translateX(-35px) rotate(-2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

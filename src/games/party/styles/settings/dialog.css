@@ -1,0 +1,191 @@
+body:has(.rules-dialog[open]) {
+  overflow: hidden;
+}
+.rules-dialog,
+.rules-editor {
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 5px 6px 0 var(--ink);
+  padding: 0;
+  container-type: inline-size;
+  overflow: hidden;
+}
+.rules-dialog {
+  width: min(990px, 94vw);
+  max-width: none;
+  height: min(720px, 91dvh);
+  max-height: none;
+}
+.rules-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.rules-dialog::backdrop {
+  background: #17162ab8;
+  backdrop-filter: blur(5px);
+}
+.rules-editor {
+  margin: 0 42px 40px;
+}
+.rules-editor .rule-browser {
+  height: clamp(560px, 70dvh, 800px);
+}
+.rules-bar {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 20px 26px;
+  border-bottom: 2px solid var(--ink);
+  flex: none;
+  flex-wrap: wrap;
+}
+.rules-bar h1 {
+  margin: 0 0 3px;
+  font-size: 25px;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+.rules-bar p {
+  font-size: 13px;
+  color: #615e6d;
+  margin: 0;
+}
+.rules-mark,
+.stage-index {
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  box-shadow: 2px 2px var(--ink);
+}
+.rules-presets,
+.preset-select {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.rules-presets {
+  margin-left: auto;
+}
+.preset-select span {
+  font-size: 13px;
+  font-weight: 700;
+}
+.preset-select select,
+.rule-jump {
+  border: 1.5px solid #c9c4bc;
+  border-radius: 8px;
+  padding: 9px;
+  font-size: 14px;
+  font-weight: 700;
+  min-width: 0;
+  background: white;
+  max-width: 245px;
+}
+.rules-bar .button svg {
+  width: 17px;
+  height: 17px;
+}
+.rule-icon,
+.stage-tools button {
+  background: transparent;
+  display: grid;
+  place-items: center;
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  width: 38px;
+  height: 38px;
+}
+.rule-icon svg,
+.stage-tools svg {
+  height: 18px;
+  width: 18px;
+}
+.rules-close {
+  border-color: var(--ink);
+  background: #f5f2eb;
+}
+.rules-close svg {
+  width: 21px;
+  height: 21px;
+}
+.rule-icon:hover,
+.stage-tools button:hover {
+  background: #eee9ff;
+}
+.stage-tools button:last-child:hover {
+  background: #ffe0da;
+}
+@media (max-width: 900px) {
+  .rules-editor {
+    margin: 0 14px 32px;
+  }
+}
+@media (max-width: 620px) {
+  .rules-dialog {
+    border-radius: 0;
+    border: 0;
+    width: 100vw;
+    height: 100dvh;
+    box-shadow: none;
+  }
+}
+@container (max-width:780px) {
+  .rules-bar {
+    padding: 14px 17px;
+    gap: 10px;
+  }
+  .rules-mark {
+    display: none;
+  }
+  .rules-close {
+    margin-left: auto;
+  }
+  .rules-bar h1 {
+    font-size: 21px;
+  }
+  .rules-presets {
+    order: 3;
+    width: 100%;
+  }
+  .preset-select {
+    flex: 1;
+  }
+  .preset-select select {
+    max-width: 100%;
+    flex: 1;
+    width: 0;
+  }
+  .rules-editor .rules-bar p {
+    width: 100%;
+  }
+}
+@container (max-width:490px) {
+  .rules-bar {
+    padding: 12px;
+    gap: 8px;
+  }
+  .rules-dialog .rules-bar > div:first-of-type {
+    flex: 1;
+  }
+  .rules-bar p {
+    font-size: 12px;
+  }
+  .preset-select span {
+    display: none;
+  }
+  .preset-select select {
+    font-size: 16px;
+  }
+  .rules-editor .preset-select {
+    flex: 1 0 100%;
+  }
+}

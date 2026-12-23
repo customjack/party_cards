@@ -1,0 +1,31 @@
+/* Party Cards game surface */
+.cards-home {
+  background: #f5efe4;
+}
+.card-hero .demo-black,
+.card-hero .demo-white {
+  position: absolute;
+  width: min(250px, 65%);
+  min-height: 310px;
+  padding: 28px;
+  border: 3px solid var(--ink);
+  border-radius: 18px;
+  box-shadow: 8px 10px 0 var(--ink);
+  font:
+    800 25px/1.25 "Space Grotesk",
+    sans-serif;
+}
+.card-hero .demo-black {
+  z-index: 2;
+  top: 8%;
+  left: 7%;
+  color: white;
+  background: #1d1b1a;
+  transform: rotate(-8deg);
+}
+.card-hero .demo-white {
+  right: 5%;
+  bottom: 6%;
+  background: white;
+  transform: rotate(8deg);
+}

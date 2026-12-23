@@ -1,0 +1,51 @@
+@media (max-width: 900px) {
+  .home-hero {
+    grid-template-columns: 1fr;
+  }
+  .hero-art {
+    display: none;
+  }
+  .hero-copy {
+    padding: 55px 25px;
+  }
+  .home-hero {
+    align-items: center;
+  }
+}
+@media (max-width: 560px) {
+  nav {
+    padding: 0 20px;
+  }
+  .hero-copy h1 {
+    font-size: 51px;
+  }
+  .action-card {
+    grid-template-columns: 45px 1fr 18px;
+  }
+  .action-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+  .topbar .status-pill {
+    display: none;
+  }
+  .join-card {
+    padding: 27px 22px;
+  }
+  .connection {
+    font-size: 9px;
+  }
+}
+@media (max-width: 700px) {
+  .topbar {
+    gap: 10px;
+    padding: 0 12px;
+    height: 64px;
+  }
+  .topbar .brand {
+    font-size: 19px;
+  }
+}

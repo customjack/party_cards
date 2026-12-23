@@ -1,173 +1,169 @@
+import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
-import { Editor } from "./components/Editor";
-import { JoinCard, Lobby } from "./components/Lobby";
-import type { Avatar } from "./domain/types";
-import { ClientSession, HostSession } from "./network/session";
-import { PackRepository, SettingsRepository } from "./services/storage";
-import "./styles.css";
-type Screen = "home" | "join" | "editor" | "lobby";
-export default function App() {
-  const packs = useMemo(() => new PackRepository(), []),
-    settings = useMemo(() => new SettingsRepository(), []),
-    [screen, setScreen] = useState<Screen>("home"),
-    [session, setSession] = useState<HostSession | ClientSession>(),
-    [isHost, setIsHost] = useState(false),
-    [packsReady, setPacksReady] = useState(false),
-    [storageError, setStorageError] = useState("");
+import { useEffect, useState, type ComponentType } from "react";
+import { JoinCard } from "./ui/lobby/JoinCard";
+import { ClientSession } from "./network/session";
+import type { GameCatalog } from "./ui/application/GameCatalog";
+import type { BackProps } from "./games/GamePlugin";
+import type { ActiveRoom } from "./ui/application/RoomScreen";
+
+export default function App({ catalog }: { catalog: GameCatalog }) {
+  const installed = catalog.all();
+  const [id, setId] = useState(installed[0]?.id);
+  const [room, setRoom] = useState<ActiveRoom>();
+  const [Editor, setEditor] = useState<ComponentType<BackProps>>();
+  const [joining, setJoining] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   useEffect(() => {
-    let active = true;
-    packs
-      .load()
-      .then(() => {
-        if (active) setPacksReady(true);
-      })
-      .catch(() => {
-        if (active)
-          setStorageError(
-            "Card storage could not be opened. Allow browser storage for this site, then reload.",
-          );
-      });
-    return () => {
-      active = false;
-    };
-  }, [packs]);
-  useEffect(() => {
-    if (!(session instanceof HostSession)) return;
-    const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
+    if (!room?.hosted) return;
+    const warn = (event: BeforeUnloadEvent) => {
       event.preventDefault();
-      // Older browsers need returnValue; the browser supplies the dialog text.
       event.returnValue = "";
     };
-    window.addEventListener("beforeunload", warnBeforeLeaving);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeaving);
-  }, [session]);
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [room]);
+  if (!id) return <p>No games installed.</p>;
+  const game = catalog.get(id);
+  const { Heading, Artwork } = game;
+  const open = async (target: "host" | "editor") => {
+    setBusy(true);
+    setError("");
+    try {
+      if (target === "host")
+        setRoom(
+          await game.host({
+            name: "Host",
+            avatar: "✦",
+            avatarColor: "#ffc83d",
+            spectator: false,
+          }),
+        );
+      else if (game.editor) {
+        const Screen = await game.editor.open();
+        setEditor(() => Screen);
+      }
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "Unable to load the game.",
+      );
+    } finally {
+      setBusy(false);
+    }
+  };
   const leave = () => {
     if (
-      session instanceof HostSession &&
+      room?.hosted &&
       !confirm(
         "Close this room and leave? You are the host, so everyone will lose their connection to this game.",
       )
     )
       return;
-    if (session instanceof ClientSession) session.leave();
-    else session?.destroy();
-    setSession(undefined);
-    setScreen("home");
+    room?.leave();
+    setRoom(undefined);
+    setJoining(false);
   };
-  const host = () => {
-    const next = new HostSession(
-      { name: "Host", avatar: "✦", avatarColor: "#ffc83d", spectator: false },
-      structuredClone(settings.all()[0]),
-      packs.all(),
-    );
-    setSession(next);
-    setIsHost(true);
-    setScreen("lobby");
-  };
-  const join = (
-    code: string,
-    name: string,
-    avatar: Avatar,
-    avatarColor: string,
-    spectator: boolean,
-  ) => {
-    const next = new ClientSession(code, {
-      name,
-      avatar,
-      avatarColor,
-      spectator,
-    });
-    setSession(next);
-    setIsHost(false);
-    setScreen("lobby");
-  };
-  if (!packsReady)
+  if (room && !room.hosted) return <room.Screen onLeave={leave} />;
+  if (room || Editor || joining)
     return (
-      <main className="center-page">
-        <p>{storageError || "Loading card packs…"}</p>
-        {storageError && (
-          <button
-            className="button secondary"
-            onClick={() => location.reload()}
-          >
-            Reload
-          </button>
+      <game.Frame>
+        {room ? (
+          <room.Screen onLeave={leave} />
+        ) : Editor ? (
+          <Editor onBack={() => setEditor(undefined)} />
+        ) : (
+          <JoinCard
+            onBack={() => setJoining(false)}
+            onJoin={(code, name, avatar, avatarColor, spectator, devClient) => {
+              const client = new ClientSession(
+                code,
+                { name, avatar, avatarColor, spectator },
+                { devClient },
+              );
+              setRoom(catalog.join(client, game.Frame));
+            }}
+          />
         )}
-      </main>
-    );
-  if (screen === "editor")
-    return (
-      <Editor
-        packsRepo={packs}
-        settingsRepo={settings}
-        onBack={() => setScreen("home")}
-      />
-    );
-  if (screen === "join")
-    return <JoinCard onBack={() => setScreen("home")} onJoin={join} />;
-  if (screen === "lobby" && session)
-    return (
-      <Lobby
-        session={session}
-        isHost={isHost}
-        packs={packs.all()}
-        settingsRepo={settings}
-        onLeave={leave}
-      />
+      </game.Frame>
     );
   return (
-    <main className="home-page cards-home">
-      <nav>
-        <a className="brand">PARTY CARDS</a>
-      </nav>
-      <section className="home-hero">
-        <div className="hero-copy">
-          <h1>
-            PARTY
-            <br />
-            <em>CARDS</em>
-          </h1>
-          <div className="home-actions">
-            <button className="action-card host-action" onClick={host}>
-              <span className="action-icon">
-                <Radio />
-              </span>
-              <span>
-                <b>Host a game</b>
-                <small>Create a room and tune it in the lobby.</small>
-              </span>
-              <ArrowRight />
-            </button>
-            <button className="action-card" onClick={() => setScreen("join")}>
-              <span className="action-icon">
-                <Gamepad2 />
-              </span>
-              <span>
-                <b>Join a game</b>
-                <small>Enter a six-character room code.</small>
-              </span>
-              <ArrowRight />
-            </button>
-            <button className="action-card" onClick={() => setScreen("editor")}>
-              <span className="action-icon">
-                <PackagePlus />
-              </span>
-              <span>
-                <b>Editor</b>
-                <small>Manage card packs and saved game rules.</small>
-              </span>
-              <ArrowRight />
-            </button>
+    <game.Frame>
+      <main className={["home-page", game.homeClass].filter(Boolean).join(" ")}>
+        <TopBar />
+        <section className="home-hero">
+          <div className="hero-copy">
+            {Heading ? <Heading /> : <h1>{game.title}</h1>}
+            {installed.length > 1 && (
+              <label className="field">
+                Game
+                <select
+                  disabled={busy}
+                  value={id}
+                  onChange={(e) => {
+                    setId(e.target.value);
+                    setError("");
+                  }}
+                >
+                  {installed.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {error && <p role="alert">{error}</p>}
+            <div className="home-actions">
+              <button
+                className="action-card host-action"
+                disabled={busy}
+                onClick={() => open("host")}
+              >
+                <span className="action-icon">
+                  <Radio />
+                </span>
+                <span>
+                  <b>Host a game</b>
+                  <small>Create a room and tune it in the lobby.</small>
+                </span>
+                <ArrowRight />
+              </button>
+              <button
+                className="action-card"
+                disabled={busy}
+                onClick={() => setJoining(true)}
+              >
+                <span className="action-icon">
+                  <Gamepad2 />
+                </span>
+                <span>
+                  <b>Join a game</b>
+                  <small>Enter a six-character room code.</small>
+                </span>
+                <ArrowRight />
+              </button>
+              {game.editor && (
+                <button
+                  className="action-card"
+                  disabled={busy}
+                  onClick={() => open("editor")}
+                >
+                  <span className="action-icon">
+                    <PackagePlus />
+                  </span>
+                  <span>
+                    <b>Editor</b>
+                    <small>{game.editor.description}</small>
+                  </span>
+                  <ArrowRight />
+                </button>
+              )}
+            </div>
           </div>
-        </div>
-        <div className="hero-art card-hero" aria-hidden="true">
-          <div className="demo-black">My foolproof plan begins with ____.</div>
-          <div className="demo-white">
-            three raccoons with a business license
-          </div>
-        </div>
-      </section>
-    </main>
+          {Artwork && <Artwork />}
+        </section>
+      </main>
+    </game.Frame>
   );
 }

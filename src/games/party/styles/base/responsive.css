@@ -1,0 +1,63 @@
+@media (max-width: 900px) {
+  .editor-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .lobby-grid {
+    grid-template-columns: 1fr;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+  .settings-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .room-hero {
+    margin: 20px;
+    align-items: flex-start;
+    gap: 20px;
+    flex-direction: column;
+  }
+  .room-stats {
+    width: 100%;
+  }
+  .room-stats > div {
+    flex: 1;
+  }
+  .player-grid {
+    grid-template-columns: 1fr;
+  }
+  .lobby-sidebar {
+    margin-top: 15px;
+  }
+}
+@media (max-width: 560px) {
+  .editor-heading {
+    padding: 32px 20px 20px;
+  }
+  .editor-heading h1 {
+    font-size: 38px;
+  }
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+  .room-code {
+    font-size: 40px;
+  }
+  .room-stats {
+    flex-direction: column;
+  }
+  .lobby-grid {
+    padding: 0 14px 40px;
+  }
+  .room-hero {
+    margin: 15px 14px;
+  }
+}
+@media (max-width: 440px) {
+  .lobby-page .topbar .brand {
+    display: none;
+  }
+  .lobby-page .connection {
+    margin-right: auto;
+  }
+}

@@ -1,4 +1,4 @@
-import { databaseRead, databaseWrite } from "./database";
+import { databaseRead, databaseWrite } from "./storage/database";
 
 // Only embedded raster images are accepted in imports and network messages.
 export function validImageData(value: unknown): value is string {

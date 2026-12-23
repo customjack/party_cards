@@ -1,0 +1,37 @@
+.personal-settings-trigger {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+.personal-settings-trigger:hover {
+  background: var(--yellow);
+}
+.personal-settings-dialog .toggle-row {
+  margin-bottom: 20px;
+}
+.game-header .personal-settings-trigger {
+  width: 44px;
+  padding: 0;
+}
+.game-header .personal-settings-trigger span {
+  display: none;
+}
+@media (max-width: 700px) {
+  .personal-settings-trigger {
+    width: 44px;
+    padding: 0;
+  }
+  .personal-settings-trigger span {
+    display: none;
+  }
+}

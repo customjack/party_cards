@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "gameId": "party",
+  "id": "default-game",
+  "name": "Default game",
+  "maxPlayers": 12,
+  "allowSpectators": true,
+  "lateJoin": true,
+  "takeoverDisconnectedPlayers": true,
+  "fullRoomFallback": "spectator",
+  "winCondition": {
+    "type": "score-target",
+    "target": 7
+  },
+  "scoreboardTimeSeconds": 8,
+  "showScoreboardAfterEachHand": true,
+  "rounds": [
+    {
+      "id": "standard-rounds",
+      "name": "Main game",
+      "hands": 100,
+      "handSize": 10,
+      "keepHandFromPreviousStage": true,
+      "maxDiscardsPerTurn": 1,
+      "maxDiscardsPerStage": "unlimited",
+      "winnerPoints": 1,
+      "judgeStrategy": "rotate",
+      "answerTimeSeconds": 75,
+      "judgeTimeSeconds": 45,
+      "resultsTimeSeconds": 8,
+      "revealStyle": "one-at-a-time",
+      "revealTimeSeconds": 1,
+      "endAnsweringWhenAllPlayed": true,
+      "anonymousSubmissions": true,
+      "allowJudgeToSubmit": false,
+      "allowBlankCards": true,
+      "packIds": [],
+      "allowReactionsAfterReveal": false,
+      "maxReactionsPerPlayer": "unlimited",
+      "maxReactionsPerTarget": 1,
+      "reactionPoints": {
+        "brilliant": 0,
+        "great-move": 0,
+        "best-move": 0,
+        "excellent": 0,
+        "good": 0,
+        "book": 0,
+        "inaccuracy": 0,
+        "mistake": 0,
+        "miss": 0,
+        "blunder": 0
+      },
+      "useAllPacks": true
+    }
+  ],
+  "maxSpectators": 64,
+  "allowSpectatorReactions": true
+}

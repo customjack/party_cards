@@ -1,0 +1,25 @@
+.quip-card small {
+  display: block;
+  color: var(--purple);
+  font: 800 10px "DM Sans";
+  letter-spacing: 0.14em;
+  margin-bottom: 8px;
+}
+.card-two {
+  background: #eafff6;
+}
+.safety-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 8px;
+}
+.safety-input {
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  margin-bottom: 7px;
+}

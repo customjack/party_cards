@@ -1,0 +1,84 @@
+.timer {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--yellow);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  font: 800 20px "Space Grotesk";
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.timer.urgent {
+  background: var(--coral);
+  color: white;
+  animation: timerPulse 0.75s infinite alternate;
+}
+@keyframes timerPulse {
+  to {
+    transform: scale(1.08);
+  }
+}
+.player-progress {
+  max-width: 1080px;
+  margin: 18px auto -20px;
+  padding: 0 15px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.player-status {
+  min-width: 155px;
+  max-width: 210px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 10px;
+  border: 1px solid #ffffff77;
+  border-radius: 9px;
+  color: #ddd9ff;
+  background: #201d38cc;
+}
+.player-status.done {
+  color: #163f30;
+  background: #9ae3cb;
+  border-color: var(--ink);
+}
+.player-status > .avatar {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-width: 1.5px;
+  border-radius: 7px;
+  font-size: 18px;
+}
+.player-status-copy {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.15;
+}
+.player-status-copy b,
+.player-status-copy small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.player-status-copy b {
+  font-size: 12px;
+}
+.player-status-copy small {
+  margin-top: 3px;
+  color: #aaa4c9;
+  font-size: 10px;
+}
+.player-status.done .player-status-copy small {
+  color: #376655;
+}
+.player-status > svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
