@@ -7,7 +7,16 @@ import {
 } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 
-type Preferences = { cinematic: boolean; cardSize: string };
+import { ThemePicker } from "./themes/ThemePicker";
+import { ThemeBackground } from "./themes/Landscape";
+import { readTheme, type Theme } from "./themes/catalog";
+
+type Preferences = {
+  theme: Theme;
+  motion: boolean;
+  cinematic: boolean;
+  cardSize: string;
+};
 const Context = createContext<{
   preferences: Preferences;
   openSettings: () => void;
@@ -27,18 +36,33 @@ export function PersonalSettingsProvider({
     try {
       const size = localStorage.getItem("party-cards-hand-density");
       return {
+        theme: readTheme(localStorage.getItem("party-cards-theme")),
+        motion:
+          localStorage.getItem("party-cards-background-motion") !== "false",
         cinematic: localStorage.getItem("party-cards-cinematic") === "true",
         cardSize: ["compact", "standard", "large"].includes(size ?? "")
           ? size!
           : fallback,
       };
     } catch {
-      return { cinematic: false, cardSize: fallback };
+      return {
+        theme: "light",
+        motion: true,
+        cinematic: false,
+        cardSize: fallback,
+      };
     }
   });
   const update = (change: Partial<Preferences>) => {
     setPreferences((current) => ({ ...current, ...change }));
     try {
+      if (change.theme !== undefined)
+        localStorage.setItem("party-cards-theme", change.theme);
+      if (change.motion !== undefined)
+        localStorage.setItem(
+          "party-cards-background-motion",
+          String(change.motion),
+        );
       if (change.cinematic !== undefined)
         localStorage.setItem("party-cards-cinematic", String(change.cinematic));
       if (change.cardSize !== undefined)
@@ -50,6 +74,7 @@ export function PersonalSettingsProvider({
   const openSettings = () => dialog.current?.showModal();
   return (
     <Context.Provider value={{ preferences, update, openSettings }}>
+      <ThemeBackground theme={preferences.theme} motion={preferences.motion} />
       {children}
       <dialog
         ref={dialog}
@@ -68,6 +93,12 @@ export function PersonalSettingsProvider({
           </button>
         </div>
         <p>Only affects your view on this device.</p>
+        <ThemePicker
+          theme={preferences.theme}
+          motion={preferences.motion}
+          onTheme={(theme) => update({ theme })}
+          onMotion={(motion) => update({ motion })}
+        />
         <label className="toggle-row">
           <span>
             <b>Cinematic mode</b>
