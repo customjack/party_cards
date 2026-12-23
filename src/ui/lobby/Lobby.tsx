@@ -1,5 +1,5 @@
 import { partyActions } from "../../games/party/commands/PlayerActions";
-import { cardGames, gameFor } from "../../games/party/definition";
+import { gameFor } from "../../games/party/definition";
 import { TopBar } from "../layout/TopBar";
 import { createWinRule } from "../../engines/cards/party/rules/win/winCondition";
 import { CinematicViewport } from "../game/viewport/CinematicViewport";
@@ -8,7 +8,7 @@ import { AvatarGlyph } from "../profile/AvatarGlyph";
 import { CardImageSource } from "../cards/CardImage";
 import { roleChangeError } from "../../engines/cards/party/rules/seating";
 import { PackSelector } from "../settings/PackSelector";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Check, Copy, Crown, Eye, Settings2, Users, X } from "lucide-react";
 import { type Player } from "../../shared/players";
 import {
@@ -16,86 +16,30 @@ import {
   type GameSettings,
   type LobbySnapshot,
 } from "../../engines/cards/party/types";
-import { type GameSession, type ConnectionState } from "../../network/session";
+import type { RoomProps } from "../application/RoomScreen";
 import type { SettingsRepository } from "../../services/storage";
 import { Avatar as PlayerAvatar } from "../profile/Avatar";
 import { GameView } from "../game/GameView";
-import {
-  cardPresentations,
-  presentationFor,
-} from "../engines/cardPresentations";
+import { presentationFor } from "../engines/cardPresentations";
 import { LobbyProfileEditor } from "./LobbyProfileEditor";
 
 export function Lobby({
   session,
+  snapshot,
+  connectionState,
   packs,
   settingsRepo,
   onLeave,
-}: {
-  session: GameSession<LobbySnapshot>;
+}: RoomProps<LobbySnapshot> & {
   packs: CardPack[];
-  settingsRepo: SettingsRepository<GameSettings>;
+  settingsRepo?: SettingsRepository<GameSettings>;
   onLeave: () => void;
 }) {
   const { admin } = session;
   const { preferences } = usePersonalSettings();
-  const [snapshot, setSnapshot] = useState<LobbySnapshot | null>(
-    () => session.snapshot ?? null,
-  );
-  const [error, setError] = useState("");
-  const [connectionState, setConnectionState] =
-    useState<ConnectionState>("connecting");
   const [showSettings, setShowSettings] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  useEffect(() => {
-    const offSnapshot = session.onSnapshot(setSnapshot);
-    const offError = session.onError(setError);
-    const offStatus = session.onStatus(setConnectionState);
-    return () => {
-      offSnapshot();
-      offError();
-      offStatus();
-    };
-  }, [session]);
-
-  const gameId = snapshot?.settings.gameId;
-  const unsupported =
-    gameId !== undefined &&
-    (!cardGames.has(gameId) || !cardPresentations.has(gameId));
-  if (error || unsupported)
-    return (
-      <main className="center-page">
-        <TopBar />
-        <div className="center-content">
-          <section className="join-card panel">
-            <h1>Connection problem</h1>
-            <p>
-              {error ||
-                "This version of the app does not support the room’s game mode."}
-            </p>
-            <button className="button primary" onClick={onLeave}>
-              Back home
-            </button>
-          </section>
-        </div>
-      </main>
-    );
-  if (!snapshot)
-    return (
-      <main className="center-page">
-        <TopBar />
-        <div className="center-content">
-          <div className="spinner" />
-          <h1>Connecting…</h1>
-          <p>
-            {connectionState === "reconnecting"
-              ? "Trying the room again."
-              : "Finding the host."}
-          </p>
-        </div>
-      </main>
-    );
   if (snapshot.phase !== "lobby")
     return (
       <CardImageSource.Provider value={session}>
@@ -119,11 +63,13 @@ export function Lobby({
   const { SettingsForm, minimumLobbyPlayers } = presentationFor(
     snapshot.settings,
   );
-  const issues = gameFor(snapshot.settings).config.validate(
-    snapshot.settings,
-    players.length,
-    selectedPacks,
-  );
+  const issues = admin
+    ? gameFor(snapshot.settings).config.validate(
+        snapshot.settings,
+        players.length,
+        selectedPacks,
+      )
+    : [];
   const canStart =
     players.length >= minimumLobbyPlayers &&
     !issues.some((issue) => issue.level === "error");
@@ -326,7 +272,7 @@ export function Lobby({
                 </div>
                 <div>
                   <dt>Packs</dt>
-                  <dd>{selectedPacks.length}</dd>
+                  <dd>{snapshot.selectedPackIds.length}</dd>
                 </div>
               </dl>
             </section>
@@ -364,7 +310,7 @@ export function Lobby({
           </aside>
         </div>
       </CinematicViewport>
-      {showSettings && admin && (
+      {showSettings && admin && settingsRepo && (
         <div className="modal-backdrop rules-modal">
           <section className="panel lobby-settings shared-rules-modal">
             <button
@@ -423,5 +369,3 @@ export function Lobby({
     </main>
   );
 }
-
-export { JoinCard } from "./JoinCard";

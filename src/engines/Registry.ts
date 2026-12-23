@@ -9,6 +9,10 @@ export class Registry<Id extends string, Entry extends { readonly id: Id }> {
     return this;
   }
 
+  all() {
+    return Array.from(this.entries.values());
+  }
+
   has(id: Id) {
     return this.entries.has(id);
   }

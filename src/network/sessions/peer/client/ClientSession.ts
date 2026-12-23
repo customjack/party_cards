@@ -13,9 +13,7 @@ import { isProfile } from "../../../../protocol/commands/validation";
 import { PeerSession } from "../PeerSession";
 import { PREFIX, getResumeToken, makeClientId } from "../../../identity";
 
-export class ClientSession<
-  S extends EngineState = EngineState,
-> extends PeerSession<S> {
+export class ClientSession extends PeerSession<EngineState> {
   private imageLoads = new Map<string, Promise<string | undefined>>();
   private pendingImages = new Map<
     string,
@@ -77,6 +75,7 @@ export class ClientSession<
     else this.scheduleReconnect();
   }
   private playerId: string;
+  private gameId?: string;
   constructor(
     code: string,
     profile: ProfilePayload,
@@ -143,7 +142,7 @@ export class ClientSession<
     connection.on("data", (data) => {
       if (connection !== this.connection || this.explicitlyLeft) return;
       this.lastHostSeen = Date.now();
-      const event = data as HostEvent<S>;
+      const event = data as HostEvent<EngineState>;
       if (event.type === "PONG") return;
       if (event.type === "IMAGE") {
         const pending = this.pendingImages.get(event.payload.imageId);
@@ -155,6 +154,19 @@ export class ClientSession<
           void cacheImage(event.payload.imageId, event.payload.data);
         } else pending.reject(new Error("Image unavailable. Try again."));
       } else if (event.type === "SNAPSHOT") {
+        const settings = event.payload?.settings;
+        const id = settings?.gameId ?? settings?.engineId ?? "";
+        if (
+          typeof id !== "string" ||
+          (this.gameId !== undefined && this.gameId !== id)
+        ) {
+          this.explicitlyLeft = true;
+          this.setStatus("disconnected");
+          this.fail("The room changed games. Leave and rejoin to continue.");
+          connection.close();
+          return;
+        }
+        this.gameId = id;
         this.setStatus("connected");
         this.emit(event.payload);
       } else if (event.type === "ASSIGNED_PLAYER")

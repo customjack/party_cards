@@ -1,12 +1,12 @@
 import type { CardPresentation } from "../../engines/cardPresentations";
 import { type LobbySnapshot } from "../../../engines/cards/party/types";
-import type { GameSession } from "../../../network/session";
+import type { GameViewProps } from "../GameScreenProps";
 import { useCountdown } from "./useCountdown";
 import { useCardDensity } from "./useCardDensity";
 
 export function useGameScreen(
   snapshot: LobbySnapshot,
-  session: GameSession<LobbySnapshot>,
+  session: GameViewProps["session"],
   presentation: CardPresentation,
 ) {
   const { handDensity, changeDensity } = useCardDensity();

@@ -1,6 +1,8 @@
 import { ArrowLeft } from "lucide-react";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { PersonalSettingsButton } from "../personal/PersonalSettings";
+
+export const GameTitle = createContext("Games");
 
 export function TopBar({
   onBack,
@@ -11,6 +13,7 @@ export function TopBar({
   children?: ReactNode;
   onHome?: () => void;
 }) {
+  const title = useContext(GameTitle).toUpperCase();
   return (
     <header className="topbar">
       {onBack && (
@@ -25,10 +28,10 @@ export function TopBar({
       )}
       {onHome ? (
         <button type="button" className="brand" onClick={onHome}>
-          PARTY CARDS
+          {title}
         </button>
       ) : (
-        <span className="brand">PARTY CARDS</span>
+        <span className="brand">{title}</span>
       )}
       {children}
       <PersonalSettingsButton />

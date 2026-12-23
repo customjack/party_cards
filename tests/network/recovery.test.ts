@@ -303,3 +303,18 @@ it("ignores late peer callbacks after leaving", () => {
   expect(error).not.toHaveBeenCalled();
   expect(mock.connections).toHaveLength(1);
 });
+
+it("keeps a joined client on the same game across snapshots", () => {
+  const client = create();
+  const c = open();
+  const receive = c.events.get("data");
+  const seen = vi.fn(),
+    error = vi.fn();
+  client.onSnapshot(seen);
+  client.onError(error);
+  receive({ type: "SNAPSHOT", payload: { settings: { gameId: "puzzle" } } });
+  receive({ type: "SNAPSHOT", payload: { settings: { gameId: "party" } } });
+  expect(seen).toHaveBeenCalledOnce();
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("changed games"));
+  expect(c.close).toHaveBeenCalled();
+});

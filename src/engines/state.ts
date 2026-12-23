@@ -3,6 +3,8 @@ import type { TimerState } from "./clock/timer";
 
 export type RoomSettings = {
   gameId?: string;
+  /** Older hosts used this field for the game identifier. */
+  engineId?: string;
   schemaVersion: 1;
   id: string;
   name: string;
