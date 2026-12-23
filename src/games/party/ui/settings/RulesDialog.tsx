@@ -20,7 +20,7 @@ export function RulesDialog({
   onChange: (settings: GameSettings) => void;
   onClose: () => void;
 }) {
-  const { SettingsForm, config } = useCardPresentation();
+  const { SettingsForm, config, ruleSections } = useCardPresentation();
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     const node = dialog.current!;
@@ -79,6 +79,7 @@ export function RulesDialog({
       </header>
       <SettingsForm
         key={settings.id}
+        sections={ruleSections}
         stageTemplate={config.defaults.rounds[0]}
         settings={settings}
         packs={packs}

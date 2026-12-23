@@ -138,6 +138,7 @@
   gap: 6px;
 }
 .stage-sections {
+  flex-wrap: wrap;
   display: flex;
   gap: 4px;
   background: #f1eee7;
@@ -146,7 +147,8 @@
   margin-bottom: 22px;
 }
 .stage-sections button {
-  flex: 1;
+  overflow-wrap: anywhere;
+  flex: 1 auto;
   min-width: 0;
   font-weight: 700;
   color: #5d586b;
@@ -234,5 +236,13 @@
   .stage-tools button {
     height: 36px;
     width: 36px;
+  }
+}
+@container (max-width: 360px) {
+  .rule-menu .stage-add span {
+    display: none;
+  }
+  .rule-menu .stage-add {
+    padding: 10px;
   }
 }

@@ -3,9 +3,15 @@ import { createRound } from "../../config/defaults";
 import type { CardPack, GameSettings, RoundSettings } from "../../engine/types";
 import { RuleMenu } from "./RuleMenu";
 import { StageForm } from "./StageForm";
-import { roomSections, type PackAccess, type Setter } from "./sections";
+import {
+  defaultRuleSections,
+  type RuleSections,
+  type PackAccess,
+  type Setter,
+} from "./sections";
 
 export function SettingsForm({
+  sections: { room: roomSections, stage: stageSections } = defaultRuleSections,
   stageTemplate,
   settings,
   packs,
@@ -13,6 +19,7 @@ export function SettingsForm({
   onChange,
   locked = false,
 }: {
+  sections?: RuleSections;
   stageTemplate: RoundSettings;
   settings: GameSettings;
   packs: CardPack[];
@@ -20,16 +27,20 @@ export function SettingsForm({
   onChange: (settings: GameSettings) => void;
   locked?: boolean;
 }) {
-  const [selection, select] = useState(roomSections[0].id);
+  const [selection, select] = useState<string>();
   const { rounds } = settings;
   const sections = roomSections.filter(
     (section) => !section.requiresRoomPacks || roomPacks,
   );
+  if (!sections.length || !stageSections.length)
+    throw new Error(
+      "Rules need at least one available room and stage section.",
+    );
   const room =
     sections.find((section) => section.id === selection) ?? sections[0];
   const index = rounds.findIndex((round) => "stage/" + round.id === selection);
   const stage = rounds[index];
-  const selected = stage ? selection : room.id;
+  const selected = stage ? "stage/" + stage.id : room.id;
   const set: Setter<GameSettings> = (key, value) =>
     onChange({ ...settings, [key]: value });
   const insert = (at: number, round: RoundSettings) => {
@@ -61,6 +72,7 @@ export function SettingsForm({
       <div key={selected} className="rule-pane">
         {stage ? (
           <StageForm
+            sections={stageSections}
             round={stage}
             index={index}
             packs={packs}

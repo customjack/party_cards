@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Copy, Trash2 } from "lucide-react";
-import { stageSections, type StageFields } from "./sections";
+import type { StageSection, StageFields } from "./sections";
 
 export function StageForm({
+  sections,
   round,
   index,
   packs,
@@ -11,14 +12,15 @@ export function StageForm({
   onDuplicate,
   onRemove,
 }: Omit<StageFields, "set"> & {
+  sections: readonly StageSection[];
   index: number;
   locked: boolean;
   onDuplicate: () => void;
   onRemove: () => void;
 }) {
-  const [current, select] = useState(stageSections[0].id);
-  const { Panel, label } =
-    stageSections.find((section) => section.id === current) ?? stageSections[0];
+  const [current, select] = useState(sections[0].id);
+  const { Panel, label, id } =
+    sections.find((section) => section.id === current) ?? sections[0];
   const set: StageFields["set"] = (key, value) =>
     onChange({ ...round, [key]: value });
   return (
@@ -48,18 +50,18 @@ export function StageForm({
         )}
       </div>
       <div className="stage-sections" role="group" aria-label="Stage settings">
-        {stageSections.map((section) => (
+        {sections.map((section) => (
           <button
             type="button"
             key={section.id}
-            aria-pressed={current === section.id}
+            aria-pressed={id === section.id}
             onClick={() => select(section.id)}
           >
             {section.label}
           </button>
         ))}
       </div>
-      <fieldset key={current} disabled={locked} aria-label={label}>
+      <fieldset key={id} disabled={locked} aria-label={label}>
         <Panel {...{ round, packs, set, onChange }} />
       </fieldset>
     </>

@@ -23,7 +23,7 @@ export function RulesEditor({
     [draft, setDraft] = useState<GameSettings>(() => structuredClone(items[0])),
     [dirty, setDirty] = useState(false),
     file = useRef<HTMLInputElement>(null),
-    { config, SettingsForm } = useCardPresentation(),
+    { config, SettingsForm, ruleSections } = useCardPresentation(),
     locked = draft.id === config.defaults.id;
   const select = (settings: GameSettings) => {
     if (dirty && !confirm("Discard your unsaved changes?")) return;
@@ -92,6 +92,7 @@ export function RulesEditor({
         </header>
         <SettingsForm
           key={draft.id}
+          sections={ruleSections}
           stageTemplate={config.defaults.rounds[0]}
           settings={draft}
           packs={packs}

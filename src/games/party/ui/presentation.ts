@@ -8,6 +8,7 @@ import type { GameScreenProps } from "./game/GameScreenProps";
 import { AnsweringView } from "./game/views/AnsweringView";
 import { JudgingView } from "./game/views/JudgingView";
 import { GameResultsView } from "./game/views/GameResultsView";
+import { defaultRuleSections, type RuleSections } from "./settings/sections";
 import { SettingsForm } from "./settings/SettingsForm";
 
 type PhaseView = {
@@ -19,6 +20,7 @@ type PhaseView = {
 
 export interface CardPresentation {
   config: PartyGame["config"];
+  ruleSections: RuleSections;
   SettingsForm: typeof SettingsForm;
   turnFor(snapshot: LobbySnapshot, playerId: string): PartyTurn;
   minimumLobbyPlayers: number;
@@ -34,6 +36,7 @@ export function createPresentation(game: PartyGame): CardPresentation {
   return {
     config: game.config,
     turnFor: (snapshot, id) => new PartyTurn(snapshot, id, rules),
+    ruleSections: defaultRuleSections,
     SettingsForm,
     minimumLobbyPlayers: 3,
     phases: {

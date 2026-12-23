@@ -128,6 +128,8 @@ games.register(quick)
 
 The [card variant test](../tests/ui/partyApplication.test.tsx) exercises this setup. [createPartyGame](../src/games/party/definition.ts) also accepts a rules factory. The engine and the client presentation construct separate rule objects from that factory. [createCardApplication](../src/games/party/application.tsx) supports a custom settings form, lobby start threshold, turn queries and individual phase overrides. The default card interface shares packs and device preferences between variants.
 
+The lobby and preset editor share a [typed settings menu](../src/games/party/ui/settings/sections.ts). A variant can pass `views.ruleSections` to `createCardApplication`. Spread `defaultRuleSections` and override either the `room` or `stage` array to reorder, add or replace panels. Each entry has a stable unique ID within its list, a label and a React panel. Room entries also supply an icon. Reserve the `stage/` prefix for generated stage links. Mark lobby-only entries with `requiresRoomPacks` and keep at least one room and one stage entry available in the editor. Panels edit the existing settings through typed callbacks. Menu state stays local to the browser.
+
 ### Supply an unrelated runtime
 
 1. Define `RoomState<Settings, Runtime, Phase>` and implement [GameEngine](../src/engines/GameEngine.ts). Supply `start`, `advancePhase` and `viewFor`. Keep snapshots serializable. Pass a clock only if the game needs deadlines.

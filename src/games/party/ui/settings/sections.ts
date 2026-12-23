@@ -37,21 +37,29 @@ export type RoomSection = Section<RoomFields> & {
   icon: LucideIcon;
   requiresRoomPacks?: boolean;
 };
-export const roomSections: RoomSection[] = [
-  { id: "access", label: "Players & access", icon: Users, Panel: Access },
-  { id: "scoring", label: "Win & scoreboard", icon: Trophy, Panel: Scoring },
-  {
-    id: "packs",
-    label: "Room packs",
-    icon: Layers,
-    Panel: RoomPacks,
-    requiresRoomPacks: true,
-  },
-];
-export const stageSections: Section<StageFields>[] = [
-  { id: "cards", label: "Cards", Panel: Cards },
-  { id: "judging", label: "Judging", Panel: Judging },
-  { id: "timing", label: "Timing", Panel: Timing },
-  { id: "reactions", label: "Reactions", Panel: Reactions },
-  { id: "packs", label: "Packs", Panel: StagePacks },
-];
+export type StageSection = Section<StageFields>;
+export type RuleSections = {
+  room: readonly RoomSection[];
+  stage: readonly StageSection[];
+};
+
+export const defaultRuleSections: RuleSections = {
+  room: [
+    { id: "access", label: "Players & access", icon: Users, Panel: Access },
+    { id: "scoring", label: "Win & scoreboard", icon: Trophy, Panel: Scoring },
+    {
+      id: "packs",
+      label: "Room packs",
+      icon: Layers,
+      Panel: RoomPacks,
+      requiresRoomPacks: true,
+    },
+  ],
+  stage: [
+    { id: "cards", label: "Cards", Panel: Cards },
+    { id: "judging", label: "Judging", Panel: Judging },
+    { id: "timing", label: "Timing", Panel: Timing },
+    { id: "reactions", label: "Reactions", Panel: Reactions },
+    { id: "packs", label: "Packs", Panel: StagePacks },
+  ],
+};
