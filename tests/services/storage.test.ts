@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultGameTemplate } from "../../src/domain/defaults";
-import { SettingsValidator } from "../../src/domain/validation";
+import { SettingsValidator } from "../../src/domain/rules/validation";
 import { normalizeSettings } from "../../src/services/storage";
 
 describe("discard settings compatibility", () => {

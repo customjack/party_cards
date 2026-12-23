@@ -1,17 +1,21 @@
+import { TopBar } from "./ui/layout/TopBar";
 import { ArrowRight, Gamepad2, PackagePlus, Radio } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Editor } from "./components/Editor";
-import { JoinCard, Lobby } from "./components/Lobby";
+import { Editor } from "./ui/editor/Editor";
+import { JoinCard, Lobby } from "./ui/lobby/Lobby";
 import type { Avatar } from "./domain/types";
-import { ClientSession, HostSession } from "./network/session";
+import {
+  ClientSession,
+  type GameSession,
+  HostSession,
+} from "./network/session";
 import { PackRepository, SettingsRepository } from "./services/storage";
 type Screen = "home" | "join" | "editor" | "lobby";
 export default function App() {
   const packs = useMemo(() => new PackRepository(), []),
     settings = useMemo(() => new SettingsRepository(), []),
     [screen, setScreen] = useState<Screen>("home"),
-    [session, setSession] = useState<HostSession | ClientSession>(),
-    [isHost, setIsHost] = useState(false),
+    [session, setSession] = useState<GameSession>(),
     [packsReady, setPacksReady] = useState(false),
     [storageError, setStorageError] = useState("");
   useEffect(() => {
@@ -32,7 +36,7 @@ export default function App() {
     };
   }, [packs]);
   useEffect(() => {
-    if (!(session instanceof HostSession)) return;
+    if (!session?.admin) return;
     const warnBeforeLeaving = (event: BeforeUnloadEvent) => {
       event.preventDefault();
       // Older browsers need returnValue; the browser supplies the dialog text.
@@ -43,14 +47,13 @@ export default function App() {
   }, [session]);
   const leave = () => {
     if (
-      session instanceof HostSession &&
+      session?.admin &&
       !confirm(
         "Close this room and leave? You are the host, so everyone will lose their connection to this game.",
       )
     )
       return;
-    if (session instanceof ClientSession) session.leave();
-    else session?.destroy();
+    session?.leave();
     setSession(undefined);
     setScreen("home");
   };
@@ -61,7 +64,6 @@ export default function App() {
       packs.all(),
     );
     setSession(next);
-    setIsHost(true);
     setScreen("lobby");
   };
   const join = (
@@ -83,21 +85,23 @@ export default function App() {
       { devClient },
     );
     setSession(next);
-    setIsHost(false);
     setScreen("lobby");
   };
   if (!packsReady)
     return (
       <main className="center-page">
-        <p>{storageError || "Loading card packs…"}</p>
-        {storageError && (
-          <button
-            className="button secondary"
-            onClick={() => location.reload()}
-          >
-            Reload
-          </button>
-        )}
+        <TopBar />
+        <div className="center-content">
+          <p>{storageError || "Loading card packs…"}</p>
+          {storageError && (
+            <button
+              className="button secondary"
+              onClick={() => location.reload()}
+            >
+              Reload
+            </button>
+          )}
+        </div>
       </main>
     );
   if (screen === "editor")
@@ -114,7 +118,6 @@ export default function App() {
     return (
       <Lobby
         session={session}
-        isHost={isHost}
         packs={packs.all()}
         settingsRepo={settings}
         onLeave={leave}
@@ -122,9 +125,7 @@ export default function App() {
     );
   return (
     <main className="home-page cards-home">
-      <nav>
-        <a className="brand">PARTY CARDS</a>
-      </nav>
+      <TopBar />
       <section className="home-hero">
         <div className="hero-copy">
           <h1>

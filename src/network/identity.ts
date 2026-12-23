@@ -1,5 +1,4 @@
-export const PREFIX = "party-cards-",
-  RECONNECT_GRACE_MS = 60_000;
+export const PREFIX = "party-cards-";
 
 export const makeCode = () =>
   Array.from(

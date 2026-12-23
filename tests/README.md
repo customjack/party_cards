@@ -1,7 +1,9 @@
 # Tests
 
+- `ui/` covers viewport sizing for the game screen.
 - `domain/`: rules, validation, scoring history, stages, and reactions.
-- `network/`: authoritative host behavior, simulated connection recovery, and image transfer.
+- `server/` covers admission, command validation, authority and room-specific extensions without a network.
+- `network/` covers host integration, simulated connection recovery and image transfer.
 - `services/`: import compatibility, pack persistence/migration, and image packs.
 
 Run all tests with `npm test`, or a group with `npx vitest run tests/network`.

@@ -1,0 +1,54 @@
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: #17162acc;
+  backdrop-filter: blur(5px);
+}
+.lobby-settings {
+  width: min(850px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  padding: 26px;
+}
+.lobby-settings h3 {
+  margin: 24px 0 10px;
+}
+.compact-round {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  margin-top: 8px;
+}
+.compact-round summary {
+  cursor: pointer;
+  padding: 13px;
+  font-weight: 700;
+}
+.compact-round > div {
+  border-top: 1px solid var(--line);
+  padding: 13px;
+}
+.compact-round > .text-button {
+  margin: 0 15px;
+}
+.compact-round h4 {
+  margin: 16px 15px 8px;
+}
+.compact-round h4 small {
+  color: #888;
+  font-weight: 500;
+}
+.compact-round > .toggles,
+.compact-round > .check-grid {
+  margin-left: 15px;
+  margin-right: 15px;
+}
+.compact-round > .check-grid {
+  margin-bottom: 15px;
+}
+.round-manager-title {
+  margin-top: 18px;
+}

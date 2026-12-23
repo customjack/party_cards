@@ -1,9 +1,9 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { PackRepository, normalizePack } from "../../src/services/storage";
-import { databaseDelete, databaseRead } from "../../src/services/database";
+import { databaseDelete, databaseRead } from "../../src/services/storage/database";
 import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/gameEngine";
+import { CardGameEngine } from "../../src/domain/game/gameEngine";
 import type { CardPack } from "../../src/domain/types";
 import { validImageData } from "../../src/services/images";
 

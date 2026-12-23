@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { SettingsValidator } from "../../src/domain/validation";
+import { SettingsValidator } from "../../src/domain/rules/validation";
 
 describe("stage pack pools", () => {
   it("names every stage without enabled packs, including room-disabled selections", () => {

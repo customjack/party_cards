@@ -1,0 +1,41 @@
+.form-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+}
+.field,
+.mini-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-bottom: 16px;
+}
+.field > span,
+.mini-field > span {
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+}
+.field small {
+  font-weight: 500;
+  color: #888;
+}
+.field input,
+.field textarea,
+.mini-field input,
+.mini-field select,
+section.panel > select {
+  width: 100%;
+  border: 1.5px solid var(--line);
+  background: white;
+  border-radius: 8px;
+  padding: 11px 12px;
+  outline: none;
+}
+.field input:focus,
+.field textarea:focus,
+.mini-field input:focus,
+.mini-field select:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #6c4cf51c;
+}

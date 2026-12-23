@@ -1,0 +1,48 @@
+.avatar-picker {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.avatar {
+  width: 48px;
+  height: 48px;
+  border: 2px solid var(--ink);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-size: 29px;
+  background: #eee;
+  line-height: 1;
+  text-align: center;
+  padding: 0;
+}
+.avatar-glyph {
+  display: block;
+  line-height: 1;
+  transform: translateY(-0.03em);
+}
+.avatar-picker .avatar {
+  box-shadow: 2px 2px 0 var(--ink);
+}
+.avatar-picker .selected {
+  transform: translateY(-3px);
+  box-shadow: 3px 5px 0 var(--ink);
+}
+.avatar-spark {
+  background: #ffc83d;
+}
+.avatar-ghost {
+  background: #cfc3ff;
+}
+.avatar-bolt {
+  background: #ff8d7e;
+}
+.avatar-flower {
+  background: #9ae3cb;
+}
+.avatar-moon {
+  background: #aecaff;
+}
+.avatar-planet {
+  background: #ffc3e2;
+}

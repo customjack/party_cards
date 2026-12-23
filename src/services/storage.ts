@@ -1,6 +1,7 @@
 // Public storage API; repositories own persistence, normalizers own compatibility.
-export { PackRepository } from "./storage/PackRepository";
-export { SettingsRepository } from "./storage/SettingsRepository";
-export { normalizePack } from "./storage/packNormalization";
-export { normalizeSettings } from "./storage/settingsNormalization";
+export { Repository } from "./storage/repositories/Repository";
+export { PackRepository } from "./storage/repositories/packs/PackRepository";
+export { SettingsRepository } from "./storage/repositories/settings/SettingsRepository";
+export { normalizePack } from "./storage/repositories/packs/packNormalization";
+export { normalizeSettings } from "./storage/repositories/settings/settingsNormalization";
 export { downloadJson, readJson } from "./storage/jsonFiles";

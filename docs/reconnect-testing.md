@@ -30,6 +30,6 @@ Record browser/OS versions, whether the host was foregrounded, the network trans
 
 ## Multiple local test clients
 
-Set `VITE_DEV_CLIENTS=true` in the gitignored `.env.local` file and restart Vite. The join form shows a **Dev client** checkbox, checked by default. Each dev join gets an independent in-memory recovery token, including joins from duplicated tabs, without replacing the normal room token in browser storage. Automatic connection retries retain that identity; a reload/new join starts a new test seat.
+Both `npm run dev` and `npm run dev:full` use `.env.local-peer`, which enables `VITE_DEV_CLIENTS=true`. The join form shows a **Dev client** checkbox, checked by default. Each dev join gets an independent in-memory recovery token, including joins from duplicated tabs, without replacing the normal room token in browser storage. Automatic connection retries retain that identity; a reload/new join starts a new test seat.
 
 Uncheck **Dev client** to exercise normal persistent seat recovery across reloads or tabs. With the environment flag absent or false, the checkbox is hidden and only normal recovery is used.

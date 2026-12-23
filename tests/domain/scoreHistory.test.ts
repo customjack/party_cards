@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/gameEngine";
-import { gameProgress, recordScores } from "../../src/domain/scoreHistory";
+import { CardGameEngine } from "../../src/domain/game/gameEngine";
+import { gameProgress, recordScores } from "../../src/domain/game/scoreHistory";
 import type { LobbySnapshot, Player } from "../../src/domain/types";
 
 const players: Player[] = [

@@ -1,63 +1,79 @@
 # Code organization
 
-## UI
+Group modules by feature. Put an abstract class in the folder it describes, with specialized implementations one level below. Introduce a layer when implementations share behavior or need to satisfy the same contract. Keep pure transformations as functions and UI state in React components and hooks.
 
-`App.tsx` selects the application screen. Components own presentation and local interaction state; game rules belong in `domain`, not in UI components.
+## Authority and transport
 
-- `components/Editor.tsx` selects the pack or rules editor. `components/editor/` contains pack editing, card editing, saved-rule editing, and editor actions.
-- `components/GameView.tsx` routes game phases to `game/AnsweringView`, `JudgingView`, and `GameResultsView`. Hand selection belongs to AnsweringView; winner selection and reaction menus belong to JudgingView. The shared shell keeps the header and its open dialogs mounted across phases. Shared hooks provide card-size preferences, server-adjusted countdowns, and common game-screen context.
-- `components/game/` also owns the header, black-card rendering, player progress, leaderboard, and reaction breakdown.
-- `components/Lobby.tsx` owns the room lobby. Join/profile forms live in `components/lobby/`.
-- `components/SettingsForm.tsx` owns game-wide configuration. `components/settings/StageForm.tsx` owns stage settings, and `Fields.tsx` owns reusable controls and unfinished number-entry state.
+The game server runs in the host's browser. PeerJS handles connections. The signaling service has no game state.
 
-Use small React components and hooks for UI responsibilities. Classes are reserved for objects with lifetimes or owned mutable state; pure transformations remain functions.
+```text
+host UI   → PlayerActions → HostSession   → GameServer.executeLocal ┐
+guest UI  → PlayerActions → ClientSession → PeerJS → channel.receive ┴→ CommandRegistry
+                                                                           ↓
+                                                            GameRoom, GameFlow, domain rules
+                                                                           ↓
+                                                       projected snapshots for each seat
+```
 
-## Network and recovery
+- `server/GameServer.ts` owns one room and its command registry. It binds remote channels to seats, delivers snapshots and exposes the local `admin` object. A transport calls `connect({ send, close })` once per channel, passes incoming data to the returned `receive` callback and calls `disconnect` on loss.
+- `server/room/GameRoom.ts` owns room state, admission, roles, moderation and image visibility. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. `projectSnapshot` removes decks and other players' hands before delivery.
+- `server/GameFlow.ts` starts games, advances phases and stages, and manages deadlines. The transport drives `server.tick()`. Timer expiry and manual advancement share the same transition logic.
+- `network/session.ts` exports the session API. `GameSession` owns subscriptions and the shared `player` actions. `PeerSession` handles PeerJS lifecycle. `HostSession` adapts connections to server channels and drives the clock. `ClientSession` manages reconnects, heartbeats and image requests.
+- Use `session.player` to play from either side. Use `session.admin` for local host controls such as changing scores and stopping the game. Those operations have no built-in remote commands.
 
-`network/session.ts` is the stable public entry point, re-exporting the dedicated session implementations.
+## Extending commands
 
-- `GameSession` owns subscriptions and the shared session contract.
-- `HostSession` owns authoritative room state and coordinates game progression and incoming commands with the domain engine.
-- `ClientSession` owns the remote connection, reconnect lifecycle, wake listeners, heartbeat checks, and pending image requests.
-- `SeatRegistry` owns the private recovery-token-to-seat mapping, including revocation during host reassignment.
-- `identity.ts` owns room/connection identifiers and browser persistence of recovery tokens.
-- `projectSnapshot` creates client-safe state views and removes private hands/deck contents. Never send raw host state to a player.
+Import the command API from `src/protocol/commands.ts`. The sender calls a definition's `create` method to build a plain message. The receiver looks up its own definition by type, validates the payload and supplies the caller from the room's channel binding. The same registry processes local and remote actions.
 
-Keep transport connection IDs, public seat IDs, and private recovery tokens distinct. Replacing a connection must not replace the seat's game state. Preserve the regression tests when changing recovery or command routing.
+Choose the narrowest base that fits the operation.
 
-## Domain and storage
+- `Command<T>` can run before admission. Use it for connection setup and heartbeat messages.
+- `PlayerCommand<T>` requires a connected seat, including spectators. Its `run` method receives the server-selected player.
+- `GameplayCommand<T>` also requires game state. Its `play` method checks phase, role and action-specific rules. Return true to publish the changed state. See [ChooseWinner](../src/protocol/commands/player/gameplay/ChooseWinner.ts) for a judge-only example.
 
-`domain/` contains game rules, scoring, stage progression, validation, and shared data types.
+To add a built-in, register its stateless definition in `protocol/commands/builtins.ts`. For a room-specific extension, create a fresh registry and pass it into the host. For example, given a shared `ReadyCommand` class that accepts a boolean payload, the host setup and player action would look like this.
 
-`services/storage.ts` remains the public persistence API. Its implementations live under `services/storage/`:
+```ts
+const registry = createCommandRegistry().register(new ReadyCommand());
+const host = new HostSession(profile, settings, packs, registry);
 
-- `PackRepository` owns asynchronous pack persistence and migration to IndexedDB.
-- `SettingsRepository` owns saved game settings.
-- Pack/settings normalizers own validation and compatibility defaults for imported/older data.
-- Browser storage helpers and JSON file import/export have separate modules.
+// A client that knows this message can send it through its own session.
+session.sendCommand(new ReadyCommand().create(true));
+```
 
-`services/database.ts` owns IndexedDB operations; `services/images.ts` owns image compression and caching.
+Duplicate registrations throw. Unknown message types and invalid payloads are ignored. Clients cannot register handlers by sending a message. Host-installed code has access to authoritative state and must be trusted. There is no plugin sandbox or automatic code loading. [GameServer tests](../tests/server/GameServer.test.ts) exercise a custom command in two independent rooms without a browser or PeerJS.
 
-## Styles
+## Game rules
 
-`main.tsx` imports `styles/index.css` once. The index imports smaller CSS files covering foundation, home/lobby, forms, game cards, reactions, host controls, scores, images, previews, and card sizing.
+`domain/game/` contains the engine, timer and score history. `domain/rules/` contains card, seating, reaction and validation rules. Shared serializable data lives in `domain/types.ts`.
 
-Import order is deliberate: this refactor retains the original cascade, including later responsive and feature overrides. Put new rules beside their feature and check specificity before reordering imports. Some shared responsive rules remain grouped to preserve existing behavior.
+`domain/winCondition.ts` exposes `createWinRule(settings)`. The factory translates saved settings into behavior. Store the plain settings in snapshots and create rule objects locally.
 
-## Tests
+- `rules/win/WinRule.ts` defines completion, a lobby summary and an in-game description.
+- `AllStagesRule` checks the last hand of the last stage.
+- `targets/TargetRule` shares target storage and summary formatting between `RoundCountRule` and `ScoreTargetRule`.
 
-All tests live in `tests/`, grouped by domain, network, and services. `vitest.config.ts` discovers only tests in that tree. `tsconfig.tests.json` keeps test code type-checked during `npm run build`, even though tests no longer live under `src`.
+When adding a condition, update the `WinCondition` union, factory, settings form, normalization, validation and tests. The factory currently selects built-in rules. There is no runtime plugin loader.
 
-- `npm test`: all regression tests.
-- `npm run build`: application/test type checking and production build.
-- `docs/reconnect-testing.md`: recovery coverage and physical-device verification.
+## Storage
 
-Tests should exercise observable behavior through public APIs. Keep simulated transport tests for deterministic failure/race coverage; use physical devices to verify browser suspension and real WebRTC behavior.
+Use `services/storage.ts` as the public entry point. Under `services/storage/repositories/`, `Repository<T>` combines cloned built-ins with saved items and gives imports fresh IDs before normalization. Each backend owns its write timing and checks built-in IDs before saving or removing.
 
-## Personal display settings
+- `packs/` contains `PackRepository` and pack normalization. Await `load()` before reading persisted packs. Migration clears legacy storage only after all IndexedDB writes commit.
+- `settings/` contains `SettingsRepository` and settings normalization. Its local storage operations are synchronous.
 
-`components/personal/PersonalSettings.tsx` owns local display preferences and the personal settings dialog. It is mounted once in `main.tsx`; these preferences never enter room settings or network commands. Card sizing retains its existing storage key. Cinematic mode is off by default and is saved on the device.
+`services/storage/` also contains the browser storage, IndexedDB and JSON file helpers. `services/images.ts` handles image compression and caching.
 
-`game/CinematicViewport.tsx` observes the viewport and content dimensions, then uniformly fits the lobby/game content without cropping. `viewportFit.ts` contains the tested sizing calculation. The game header and personal settings button stay outside the scaled content. Cinematic layout overrides live in `styles/personal-and-cinematic.css`; dialogs can still scroll on constrained screens, while the main game fits into one viewport.
+## UI and styles
 
-`game/ReactionPicker.tsx` renders a native modal dialog through a body portal. It is independent of card position, card transforms, and cinematic scaling. Preserve that separation when changing reaction controls so menus cannot be clipped by cards at viewport edges.
+`App.tsx` selects the screen and holds the active session. Under `src/ui/`, the editor, lobby, settings, profile and card controls each have their own directory.
+
+- `game/GameView.tsx` keeps the header and dialogs mounted as phases change. Phase views live in `game/views/` and shared hooks live in `game/hooks/`. Scores, reactions and viewport fitting each have a feature folder.
+- `layout/TopBar.tsx` and the in-game header each render a personal settings button. The provider keeps one dialog outside the scaled content across screen changes. `personal/PersonalSettings.tsx` stores device preferences locally. They never enter room settings or commands. `game/viewport/CinematicViewport.tsx` fits content without scaling the header or personal settings button.
+- `game/reactions/ReactionPicker.tsx` uses a native dialog through a body portal to avoid clipping by card transforms and cinematic scaling.
+
+`main.tsx` imports `styles/index.css` once. Look in `styles/base/` for shared layout, fields, dialogs and responsive rules. Other directories follow the UI features. For example, hand and judging sizes live in `styles/game/cards/`, and cinematic overrides live in `styles/game/viewport/`. The index establishes cascade order across features. Keep that order when moving rules.
+
+## Verification
+
+Run `npm test` for regression tests and `npm run build` for application and test type checking plus the production build. Vitest discovers tests under `tests/`. See [reconnect testing](reconnect-testing.md) for simulated transport coverage and physical-device checks.

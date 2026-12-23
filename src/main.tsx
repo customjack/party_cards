@@ -1,4 +1,4 @@
-import { PersonalSettingsProvider } from "./components/personal/PersonalSettings";
+import { PersonalSettingsProvider } from "./ui/personal/PersonalSettings";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";

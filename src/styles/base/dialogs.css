@@ -1,0 +1,17 @@
+/* Viewport-level dialogs stay clear of card transforms and screen edges. */
+.reaction-picker,
+.personal-settings-dialog {
+  width: min(440px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  padding: 16px;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  color: var(--ink);
+  background: var(--paper);
+}
+.reaction-picker::backdrop,
+.personal-settings-dialog::backdrop {
+  background: #17162aaa;
+}

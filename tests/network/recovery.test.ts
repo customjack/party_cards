@@ -10,7 +10,9 @@ vi.mock("../../src/network/devMode", () => ({
     return mock.devEnabled;
   },
 }));
-vi.mock("../../src/network/peerConfig", () => ({ getPeerOptions: () => ({}) }));
+vi.mock("../../src/network/sessions/peer/peerConfig", () => ({
+  getPeerOptions: () => ({}),
+}));
 vi.mock("peerjs", () => ({
   default: class {
     events = new Map<string, (...args: any[]) => void>();
@@ -267,4 +269,36 @@ it("ignores dev-client requests when the local environment flag is disabled", ()
   create("ABCDEF", true);
   const requested = open();
   expect(token(requested)).toBe(token(normal));
+});
+
+it("sends local player actions without putting the seat ID in the command", () => {
+  const client = create();
+  const connection = open();
+  ready(connection);
+  connection.send.mockClear();
+  client.player.submitCards(["card"], { card: "answer" });
+  client.player.chooseWinner("winner");
+  expect(connection.send.mock.calls).toEqual([
+    [
+      {
+        type: "SUBMIT_CARDS",
+        payload: { cardIds: ["card"], blankAnswers: { card: "answer" } },
+      },
+    ],
+    [{ type: "CHOOSE_WINNER", payload: { playerId: "winner" } }],
+  ]);
+});
+
+it("ignores late peer callbacks after leaving", () => {
+  const client = create();
+  const peer = mock.peers[0];
+  const error = vi.fn();
+  client.onError(error);
+  client.leave();
+  peer.events.get("open")();
+  peer.events.get("error")({ type: "invalid-id", message: "late error" });
+  peer.events.get("disconnected")();
+  vi.advanceTimersByTime(5000);
+  expect(error).not.toHaveBeenCalled();
+  expect(mock.connections).toHaveLength(1);
 });

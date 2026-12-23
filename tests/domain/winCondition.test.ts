@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
-import { CardGameEngine } from "../../src/domain/gameEngine";
+import { CardGameEngine } from "../../src/domain/game/gameEngine";
 import type { GameSettings, Player } from "../../src/domain/types";
-import { isGameComplete, nextStageIndex } from "../../src/domain/winCondition";
+import {
+  createWinRule,
+  isGameComplete,
+  nextStageIndex,
+} from "../../src/domain/winCondition";
 
 const players: Player[] = ["one", "two", "three"].map((id) => ({
   id,
@@ -59,5 +63,24 @@ describe("game win conditions", () => {
     };
     expect(nextStageIndex(settings, 0)).toBe(1);
     expect(nextStageIndex(settings, 1)).toBe(0);
+  });
+});
+
+it("uses each configured rule for both lobby and in-game labels", () => {
+  const { settings } = setup();
+  settings.winCondition = { type: "round-count", target: 8 };
+  expect(createWinRule(settings)).toMatchObject({
+    summary: "8 rounds",
+    description: "Highest score after 8 hands",
+  });
+  settings.winCondition = { type: "score-target", target: 10 };
+  expect(createWinRule(settings)).toMatchObject({
+    summary: "10 points",
+    description: "First to 10 points",
+  });
+  settings.winCondition = { type: "all-stages" };
+  expect(createWinRule(settings)).toMatchObject({
+    summary: "All stages",
+    description: "Highest score after all stages",
   });
 });

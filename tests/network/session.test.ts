@@ -1,5 +1,5 @@
 import { pack, unpack } from "peerjs-js-binarypack";
-import { isTimerPaused, timerSeconds } from "../../src/domain/timer";
+import { isTimerPaused, timerSeconds } from "../../src/domain/game/timer";
 import type { LobbySnapshot } from "../../src/domain/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";
@@ -18,7 +18,9 @@ vi.mock("peerjs", () => ({
     destroy() {}
   },
 }));
-vi.mock("../../src/network/peerConfig", () => ({ getPeerOptions: () => ({}) }));
+vi.mock("../../src/network/sessions/peer/peerConfig", () => ({
+  getPeerOptions: () => ({}),
+}));
 
 let session: HostSession | undefined;
 
@@ -62,22 +64,21 @@ function startGame(useSavedRules: boolean) {
     settings.id = "first-to-15";
     const repository = new SettingsRepository();
     repository.save(settings);
-    session.updateSettings(
+    session.admin.updateSettings(
       repository.all().find((item) => item.id === settings.id)!,
       [starterPack.id],
     );
   } else {
     // Lobby edits keep the built-in preset ID; they must still take effect.
-    session.updateSettings(settings, [starterPack.id]);
+    session.admin.updateSettings(settings, [starterPack.id]);
   }
-  session.start();
+  session.admin.start();
   return session;
 }
 
 function submitHand(host: HostSession) {
   const game = host.snapshot.game!;
-  host.submitCards(
-    "host",
+  host.player.submitCards(
     game.hands.host.slice(0, game.blackCard.pick).map((card) => card.id),
   );
   vi.advanceTimersByTime(1000);
@@ -96,9 +97,9 @@ describe("host scoring with a 15-point target and 2 points per win", () => {
       expect(host.snapshot.settings.rounds[0].winnerPoints).toBe(2);
       for (let wins = 1; wins <= 8; wins += 1) {
         submitHand(host);
-        host.chooseWinner("host", "host");
+        host.player.chooseWinner("host");
         // A duplicate click or message must not award the win again.
-        host.chooseWinner("host", "host");
+        host.player.chooseWinner("host");
         expect(host.snapshot.phase).toBe("results");
         expect(host.snapshot.game!.scores.host).toBe(wins * 2);
         expect(
@@ -127,19 +128,18 @@ describe("stopping a game", () => {
       const host = startGame(false);
       if (phase !== "answering") {
         const game = host.snapshot.game!;
-        host.submitCards(
-          "host",
+        host.player.submitCards(
           game.hands.host.slice(0, game.blackCard.pick).map((card) => card.id),
         );
       }
       if (phase === "judging" || phase === "results")
         vi.advanceTimersByTime(1000);
-      if (phase === "results") host.chooseWinner("host", "host");
+      if (phase === "results") host.player.chooseWinner("host");
       expect(host.snapshot.phase).toBe(phase);
       const before = host.snapshot;
       const listener = vi.fn();
       host.onSnapshot(listener);
-      host.stopGame();
+      host.admin.stopGame();
       expect(listener).toHaveBeenCalledWith(
         expect.objectContaining({
           phase: "lobby",
@@ -153,7 +153,7 @@ describe("stopping a game", () => {
       expect(host.snapshot.selectedPackIds).toEqual(before.selectedPackIds);
       vi.advanceTimersByTime(120_000);
       expect(host.snapshot.phase).toBe("lobby");
-      host.start();
+      host.admin.start();
       expect(host.snapshot.phase).toBe("answering");
       expect(host.snapshot.game!.scores.host).toBe(0);
       expect(host.snapshot.game!.totalHandIndex).toBe(0);
@@ -201,14 +201,14 @@ describe("host admin controls", () => {
     const host = startGame(false);
     vi.advanceTimersByTime(5000);
     const remaining = host.snapshot.phaseEndsAt! - Date.now();
-    host.pauseTimer();
+    host.admin.pauseTimer();
     expect(host.snapshot.pausedTimeRemainingMs).toBe(remaining);
     expect(host.snapshot.phaseEndsAt).toBeUndefined();
     vi.advanceTimersByTime(120_000);
     expect(host.snapshot.phase).toBe("answering");
-    host.addTime();
+    host.admin.addTime();
     expect(host.snapshot.pausedTimeRemainingMs).toBe(remaining + 30_000);
-    host.resumeTimer();
+    host.admin.resumeTimer();
     expect(host.snapshot.phaseEndsAt).toBe(Date.now() + remaining + 30_000);
     expect(host.snapshot.pausedTimeRemainingMs).toBeUndefined();
     vi.advanceTimersByTime(remaining + 30_000);
@@ -217,38 +217,37 @@ describe("host admin controls", () => {
 
   it("holds early auto-reveal while paused and preserves pause through manual advancement", () => {
     const host = startGame(false);
-    host.pauseTimer();
+    host.admin.pauseTimer();
     const game = host.snapshot.game!;
-    host.submitCards(
-      "host",
+    host.player.submitCards(
       game.hands.host.slice(0, game.blackCard.pick).map((card) => card.id),
     );
     expect(host.snapshot.phase).toBe("answering");
-    host.advancePhase();
+    host.admin.advancePhase();
     expect(host.snapshot.phase).toBe("reveal");
     expect(host.snapshot.pausedTimeRemainingMs).toBe(1000);
     vi.advanceTimersByTime(5000);
     expect(host.snapshot.phase).toBe("reveal");
-    host.advancePhase();
-    host.chooseWinner("host", "host");
+    host.admin.advancePhase();
+    host.player.chooseWinner("host");
     expect(host.snapshot.phase).toBe("results");
     expect(host.snapshot.pausedTimeRemainingMs).toBe(1000);
-    host.stopGame();
+    host.admin.stopGame();
     expect(host.snapshot.pausedTimeRemainingMs).toBeUndefined();
-    host.start();
+    host.admin.start();
     expect(host.snapshot.phaseEndsAt).toBeDefined();
   });
 
   it("sets scores, validates edits and keeps administrative actions host-only", () => {
     const host = startGame(false);
     const peer = connectPlayer("viewer", undefined, true);
-    host.setPlayerScore("host", 12);
+    host.admin.setPlayerScore("host", 12);
     expect(peer.snapshot().game.scores.host).toBe(12);
-    host.setPlayerScore("host", -2);
+    host.admin.setPlayerScore("host", -2);
     expect(host.snapshot.game!.scores.host).toBe(-2);
     for (const invalid of [NaN, Infinity, Number.MAX_VALUE])
-      expect(host.setPlayerScore("host", invalid)).toBe(false);
-    expect(host.setPlayerScore("missing", 5)).toBe(false);
+      expect(host.admin.setPlayerScore("host", invalid)).toBe(false);
+    expect(host.admin.setPlayerScore("missing", 5)).toBe(false);
     peer.command({
       type: "SET_SCORE",
       payload: { playerId: "host", score: 999 },
@@ -262,17 +261,17 @@ describe("host admin controls", () => {
 
   it("transfers a connection into the existing seat and prevents the old owner reclaiming it", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const original = connectPlayer("original");
     const replacement = connectPlayer("replacement");
     const targetId = original.assigned();
     const sourceId = replacement.assigned();
-    host.start();
-    host.setPlayerScore(targetId, 9);
-    host.setPlayerScore(sourceId, 3);
+    host.admin.start();
+    host.admin.setPlayerScore(targetId, 9);
+    host.admin.setPlayerScore(sourceId, 3);
     const hand = original.snapshot().game.hands[targetId];
     original.connection.close();
-    expect(host.reassignPlayer(sourceId, targetId)).toBe(true);
+    expect(host.admin.reassignPlayer(sourceId, targetId)).toBe(true);
     expect(replacement.assigned()).toBe(targetId);
     expect(replacement.snapshot().game.hands[targetId]).toEqual(hand);
     expect(replacement.snapshot().game.scores[targetId]).toBe(9);
@@ -296,27 +295,27 @@ describe("host admin controls", () => {
     const reconnected = connectPlayer("replacement");
     expect(reconnected.assigned()).toBe(targetId);
     expect(reconnected.snapshot().game.scores[targetId]).toBe(9);
-    expect(host.reassignPlayer("host", sourceId)).toBe(false);
-    expect(host.reassignPlayer(targetId, "host")).toBe(false);
-    expect(host.reassignPlayer(sourceId, targetId)).toBe(false);
+    expect(host.admin.reassignPlayer("host", sourceId)).toBe(false);
+    expect(host.admin.reassignPlayer(targetId, "host")).toBe(false);
+    expect(host.admin.reassignPlayer(sourceId, targetId)).toBe(false);
   });
 
   it("allows a spectator to take over a disconnected judge without replacing their role", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const original = connectPlayer("judge");
     const targetId = original.assigned();
-    host.start();
+    host.admin.start();
     // Finish the first hand; rotation makes the disconnected seat the next judge.
-    host.advancePhase();
-    host.advancePhase();
-    host.advancePhase();
-    host.advancePhase();
+    host.admin.advancePhase();
+    host.admin.advancePhase();
+    host.admin.advancePhase();
+    host.admin.advancePhase();
     expect(host.snapshot.game!.judgeId).toBe(targetId);
     original.connection.close();
     const spectator = connectPlayer("spectator", undefined, true);
     const previousId = spectator.assigned();
-    expect(host.reassignPlayer(previousId, targetId)).toBe(true);
+    expect(host.admin.reassignPlayer(previousId, targetId)).toBe(true);
     expect(host.snapshot.game!.judgeId).toBe(targetId);
     expect(host.snapshot.players.some((p) => p.id === previousId)).toBe(false);
     expect(spectator.assigned()).toBe(targetId);
@@ -328,22 +327,22 @@ it("resumes the client countdown after PeerJS serializes the cleared pause state
   const peer = connectPlayer("timer-viewer", undefined, true);
   const received = async () =>
     unpack((await pack(peer.snapshot())) as ArrayBuffer) as LobbySnapshot;
-  host.pauseTimer();
+  host.admin.pauseTimer();
   const paused = await received();
   expect(isTimerPaused(paused)).toBe(true);
   const remaining = timerSeconds(paused, Date.now());
   vi.advanceTimersByTime(5000);
   expect(timerSeconds(paused, Date.now())).toBe(remaining);
-  host.resumeTimer();
+  host.admin.resumeTimer();
   const resumed = await received();
   expect(resumed.pausedTimeRemainingMs).toBeNull();
   expect(isTimerPaused(resumed)).toBe(false);
   expect(timerSeconds(resumed, Date.now())).toBe(remaining);
   vi.advanceTimersByTime(2000);
   expect(timerSeconds(resumed, Date.now())).toBe(remaining! - 2);
-  host.pauseTimer();
+  host.admin.pauseTimer();
   expect(isTimerPaused(await received())).toBe(true);
-  host.stopGame();
+  host.admin.stopGame();
   const stopped = await received();
   expect(isTimerPaused(stopped)).toBe(false);
   expect(timerSeconds(stopped, Date.now())).toBeNull();
@@ -358,8 +357,8 @@ describe("player and spectator roles", () => {
   });
   const lobby = (maxPlayers = 2, maxSpectators = 1) => {
     const host = startGame(false);
-    host.stopGame();
-    host.updateSettings(
+    host.admin.stopGame();
+    host.admin.updateSettings(
       { ...host.snapshot.settings, maxPlayers, maxSpectators },
       [starterPack.id],
     );
@@ -369,20 +368,20 @@ describe("player and spectator roles", () => {
   it("lets host and clients change lobby roles while enforcing both capacities", () => {
     const host = lobby();
     const peer = connectPlayer("player");
-    host.updateHost(profile(true));
+    host.player.updateProfile(profile(true));
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(true);
     peer.command({ type: "UPDATE_PROFILE", payload: profile(true) });
     expect(
       host.snapshot.players.find((p) => p.id === peer.assigned())?.spectator,
     ).toBe(false);
     connectPlayer("second-player");
-    host.updateHost(profile(false));
+    host.player.updateProfile(profile(false));
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(true);
-    host.updateSettings({ ...host.snapshot.settings, maxSpectators: 2 }, [
+    host.admin.updateSettings({ ...host.snapshot.settings, maxSpectators: 2 }, [
       starterPack.id,
     ]);
     peer.command({ type: "UPDATE_PROFILE", payload: profile(true) });
-    host.updateHost(profile(false));
+    host.player.updateProfile(profile(false));
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(false);
     peer.command({ type: "UPDATE_PROFILE", payload: profile(false) });
     expect(
@@ -411,9 +410,9 @@ describe("player and spectator roles", () => {
 
   it("starts with a spectator host who is neither dealt cards nor selected as judge", () => {
     const host = lobby();
-    host.updateHost(profile(true));
+    host.player.updateProfile(profile(true));
     const peer = connectPlayer("player");
-    host.start();
+    host.admin.start();
     expect(host.snapshot.phase).toBe("answering");
     expect(host.snapshot.game!.judgeId).toBe(peer.assigned());
     expect(host.snapshot.game!.hands.host).toBeUndefined();
@@ -427,7 +426,7 @@ describe("player and spectator roles", () => {
         blankAnswers: {},
       },
     });
-    host.react("host", peer.assigned(), "brilliant");
+    host.player.react(peer.assigned(), "brilliant");
     expect(host.snapshot.game!.reactionTotals[peer.assigned()].brilliant).toBe(
       1,
     );
@@ -437,18 +436,18 @@ describe("player and spectator roles", () => {
     const host = lobby(2, 3);
     const first = connectPlayer("first-watcher", undefined, true);
     const second = connectPlayer("second-watcher", undefined, true);
-    host.start();
-    expect(host.setPlayerSpectator(first.assigned(), false)).toBe(true);
-    expect(host.setPlayerSpectator(second.assigned(), false)).toBe(false);
+    host.admin.start();
+    expect(host.admin.setPlayerSpectator(first.assigned(), false)).toBe(true);
+    expect(host.admin.setPlayerSpectator(second.assigned(), false)).toBe(false);
     expect(
       host.snapshot.players.find((p) => p.id === first.assigned())
         ?.waitingForNextHand,
     ).toBe(true);
     expect(first.snapshot().game.hands[first.assigned()]).toBeUndefined();
-    host.advancePhase();
-    host.advancePhase();
-    host.advancePhase();
-    host.advancePhase();
+    host.admin.advancePhase();
+    host.admin.advancePhase();
+    host.admin.advancePhase();
+    host.admin.advancePhase();
     expect(host.snapshot.phase).toBe("answering");
     expect(
       host.snapshot.players.find((p) => p.id === first.assigned())?.spectator,
@@ -456,14 +455,14 @@ describe("player and spectator roles", () => {
     expect(first.snapshot().game.hands[first.assigned()]).toHaveLength(
       host.snapshot.settings.rounds[0].handSize,
     );
-    expect(host.setPlayerSpectator("host", true)).toBe(true);
+    expect(host.admin.setPlayerSpectator("host", true)).toBe(true);
     expect(host.snapshot.players.find((p) => p.isHost)?.spectator).toBe(true);
   });
 
   it("does not let client role commands change roles during an active game", () => {
     const host = lobby();
     const watcher = connectPlayer("watcher", undefined, true);
-    host.start();
+    host.admin.start();
     watcher.command({ type: "UPDATE_PROFILE", payload: profile(false) });
     expect(
       host.snapshot.players.find((p) => p.id === watcher.assigned())?.spectator,
@@ -480,7 +479,7 @@ describe("stage reaction scoring and spectator permissions", () => {
     "applies each stage's points and spectator reaction permission (%s)",
     (allowed) => {
       const host = startGame(false);
-      host.stopGame();
+      host.admin.stopGame();
       const settings = host.snapshot.settings;
       settings.allowSpectatorReactions = allowed;
       settings.winCondition = { type: "all-stages" };
@@ -493,22 +492,22 @@ describe("stage reaction scoring and spectator permissions", () => {
           brilliant: points,
         },
       }));
-      host.updateSettings(settings, [starterPack.id]);
+      host.admin.updateSettings(settings, [starterPack.id]);
       const watcher = connectPlayer("watcher", undefined, true);
-      host.start();
-      host.advancePhase();
+      host.admin.start();
+      host.admin.advancePhase();
       watcher.command({
         type: "REACT",
         payload: { targetPlayerId: "host", reaction: "brilliant" },
       });
       expect(host.snapshot.game!.scores.host).toBe(allowed ? 2 : 0);
-      host.advancePhase();
-      host.chooseWinner("host", "host");
-      host.advancePhase();
-      host.advancePhase();
+      host.admin.advancePhase();
+      host.player.chooseWinner("host");
+      host.admin.advancePhase();
+      host.admin.advancePhase();
       expect(host.snapshot.game!.roundIndex).toBe(1);
       const previous = host.snapshot.game!.scores.host;
-      host.advancePhase();
+      host.admin.advancePhase();
       watcher.command({
         type: "REACT",
         payload: { targetPlayerId: "host", reaction: "brilliant" },
@@ -521,23 +520,23 @@ describe("stage reaction scoring and spectator permissions", () => {
 
   it("refuses to start if a stage's pack pool is explicitly disabled", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const settings = host.snapshot.settings;
     settings.rounds[0].useAllPacks = false;
     settings.rounds[0].packIds = [];
-    host.updateSettings(settings, [starterPack.id]);
-    host.start();
+    host.admin.updateSettings(settings, [starterPack.id]);
+    host.admin.start();
     expect(host.snapshot.phase).toBe("lobby");
     settings.rounds[0].packIds = [starterPack.id];
-    host.updateSettings(settings, [starterPack.id]);
-    host.start();
+    host.admin.updateSettings(settings, [starterPack.id]);
+    host.admin.start();
     expect(host.snapshot.phase).toBe("answering");
   });
 });
 
 it("records final hand totals through stage transitions and includes result reactions", () => {
   const host = startGame(false);
-  host.stopGame();
+  host.admin.stopGame();
   const settings = host.snapshot.settings;
   settings.winCondition = { type: "all-stages" };
   settings.rounds = [0, 1].map((index) => ({
@@ -547,26 +546,26 @@ it("records final hand totals through stage transitions and includes result reac
     allowReactionsAfterReveal: true,
     reactionPoints: { ...settings.rounds[0].reactionPoints, brilliant: 3 },
   }));
-  host.updateSettings(settings, [starterPack.id]);
+  host.admin.updateSettings(settings, [starterPack.id]);
   const watcher = connectPlayer("history-watcher", undefined, true);
-  host.start();
-  host.advancePhase();
-  host.advancePhase();
-  host.chooseWinner("host", "host");
+  host.admin.start();
+  host.admin.advancePhase();
+  host.admin.advancePhase();
+  host.player.chooseWinner("host");
   watcher.command({
     type: "REACT",
     payload: { targetPlayerId: "host", reaction: "brilliant" },
   });
-  host.advancePhase();
+  host.admin.advancePhase();
   expect(host.snapshot.game!.scoreHistory[1].scores.host).toBe(5);
-  host.setPlayerScore("host", 6);
+  host.admin.setPlayerScore("host", 6);
   expect(host.snapshot.game!.scoreHistory[1].scores.host).toBe(6);
-  host.advancePhase();
+  host.admin.advancePhase();
   expect(host.snapshot.game!.roundIndex).toBe(1);
-  host.advancePhase();
-  host.advancePhase();
-  host.chooseWinner("host", "host");
-  host.advancePhase();
+  host.admin.advancePhase();
+  host.admin.advancePhase();
+  host.player.chooseWinner("host");
+  host.admin.advancePhase();
   expect(host.snapshot.phase).toBe("finished");
   expect(
     host.snapshot.game!.scoreHistory.map((point) => point.scores.host),
@@ -574,14 +573,14 @@ it("records final hand totals through stage transitions and includes result reac
   expect(watcher.snapshot().game.scoreHistory).toEqual(
     host.snapshot.game!.scoreHistory,
   );
-  host.stopGame();
-  host.start();
+  host.admin.stopGame();
+  host.admin.start();
   expect(host.snapshot.game!.scoreHistory).toHaveLength(1);
 });
 
 it("retains hands when cycling into stage one and records the cycle on the scoreboard and graph", () => {
   const host = startGame(false);
-  host.stopGame();
+  host.admin.stopGame();
   const settings = host.snapshot.settings;
   settings.winCondition = { type: "round-count", target: 3 };
   settings.rounds = [0, 1].map((index) => ({
@@ -589,14 +588,14 @@ it("retains hands when cycling into stage one and records the cycle on the score
     id: `cycle-stage-${index}`,
     hands: 1,
   }));
-  host.updateSettings(settings, [starterPack.id]);
-  host.start();
+  host.admin.updateSettings(settings, [starterPack.id]);
+  host.admin.start();
   for (let stage = 0; stage < 2; stage++) {
     const before = host.snapshot.game!;
     const kept = before.hands.host
       .slice(before.blackCard.pick)
       .map((card) => card.id);
-    for (let phase = 0; phase < 5; phase++) host.advancePhase();
+    for (let phase = 0; phase < 5; phase++) host.admin.advancePhase();
     expect(host.snapshot.phase).toBe("answering");
     expect(
       kept.every((id) =>
@@ -606,7 +605,7 @@ it("retains hands when cycling into stage one and records the cycle on the score
   }
   expect(host.snapshot.game!.roundIndex).toBe(0);
   expect(host.snapshot.game!.cycleIndex).toBe(1);
-  for (let phase = 0; phase < 4; phase++) host.advancePhase();
+  for (let phase = 0; phase < 4; phase++) host.admin.advancePhase();
   expect(host.snapshot.phase).toBe("finished");
   expect(
     host.snapshot.game!.scoreHistory.map((point) => point.cycleIndex),
@@ -631,7 +630,7 @@ it("serves visible images on demand without placing their bytes or hidden decks 
     [pack],
   );
   const viewer = connectPlayer("image-viewer", undefined, true);
-  session.start();
+  session.admin.start();
   expect(viewer.snapshot().game.blackCard.imageId).toBe("image-pack:prompt");
   expect(viewer.snapshot().game.whiteDeck).toEqual([]);
   expect(JSON.stringify(viewer.snapshot())).not.toContain("data:image/");
@@ -656,11 +655,11 @@ it("serves visible images on demand without placing their bytes or hidden decks 
 describe("seat recovery under interrupted connections", () => {
   it("replaces a still-open connection without changing any game state or leaking its token", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const original = connectPlayer("private-recovery-token");
-    host.start();
-    host.pauseTimer();
-    host.setPlayerScore(original.assigned(), 12);
+    host.admin.start();
+    host.admin.pauseTimer();
+    host.admin.setPlayerScore(original.assigned(), 12);
     const before = structuredClone(host.snapshot.game);
     const players = host.snapshot.players.length;
     const resumed = connectPlayer("private-recovery-token");
@@ -679,13 +678,13 @@ describe("seat recovery under interrupted connections", () => {
 
   it("detects silence, retains the hand, and resumes even with the legacy takeover setting disabled", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const settings = structuredClone(host.snapshot.settings);
     settings.takeoverDisconnectedPlayers = false;
-    host.updateSettings(settings, [starterPack.id]);
+    host.admin.updateSettings(settings, [starterPack.id]);
     const original = connectPlayer("sleeping-phone");
-    host.start();
-    host.pauseTimer();
+    host.admin.start();
+    host.admin.pauseTimer();
     const game = structuredClone(host.snapshot.game);
     vi.advanceTimersByTime(21_000);
     expect(
@@ -699,7 +698,7 @@ describe("seat recovery under interrupted connections", () => {
 
   it("keeps a responsive phone connected and rejects seat IDs without the recovery token", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const original = connectPlayer("owner-secret");
     for (let i = 0; i < 24; i++) {
       vi.advanceTimersByTime(5000);
@@ -714,7 +713,7 @@ describe("seat recovery under interrupted connections", () => {
 
   it("survives repeated reconnects with exactly one controlling connection", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     let current = connectPlayer("repeat-phone");
     const seat = current.assigned();
     for (let i = 0; i < 20; i++) {
@@ -732,15 +731,15 @@ describe("seat recovery under interrupted connections", () => {
 
   it("lets the host replace a connected seat, preserves game state, and revokes the old owner's access", () => {
     const host = startGame(false);
-    host.stopGame();
+    host.admin.stopGame();
     const original = connectPlayer("target-phone");
     const replacement = connectPlayer("new-phone");
-    host.start();
-    host.pauseTimer();
-    host.setPlayerScore(original.assigned(), 17);
+    host.admin.start();
+    host.admin.pauseTimer();
+    host.admin.setPlayerScore(original.assigned(), 17);
     const game = structuredClone(host.snapshot.game);
     expect(
-      host.reassignPlayer(replacement.assigned(), original.assigned()),
+      host.admin.reassignPlayer(replacement.assigned(), original.assigned()),
     ).toBe(true);
     expect(original.connection.open).toBe(false);
     expect(host.snapshot.game).toEqual(game);
@@ -756,24 +755,58 @@ describe("seat recovery under interrupted connections", () => {
 
 it("preserves submissions, discards, reactions, and score history across a reconnect", () => {
   const host = startGame(false);
-  host.stopGame();
+  host.admin.stopGame();
   const player = connectPlayer("stateful-phone");
-  host.start();
+  host.admin.start();
   const id = player.assigned();
-  host.discardCards(id, [player.snapshot().game.hands[id][0].id]);
-  host.submitCards(
-    id,
-    player
-      .snapshot()
-      .game.hands[id].slice(0, host.snapshot.game!.blackCard.pick)
-      .map((c: { id: string }) => c.id),
-  );
-  host.advancePhase();
-  host.react("host", id, "brilliant");
-  host.setPlayerScore(id, 8);
+  player.command({
+    type: "DISCARD_CARDS",
+    payload: { cardIds: [player.snapshot().game.hands[id][0].id] },
+  });
+  player.command({
+    type: "SUBMIT_CARDS",
+    payload: {
+      cardIds: player
+        .snapshot()
+        .game.hands[id].slice(0, host.snapshot.game!.blackCard.pick)
+        .map((c: { id: string }) => c.id),
+      blankAnswers: {},
+    },
+  });
+  host.admin.advancePhase();
+  host.player.react(id, "brilliant");
+  host.admin.setPlayerScore(id, 8);
   const before = structuredClone(host.snapshot.game);
   expect(before!.submissions[id].length).toBeGreaterThan(0);
   expect(before!.reactions.host.length).toBeGreaterThan(0);
   connectPlayer("stateful-phone");
   expect(host.snapshot.game).toEqual(before);
+});
+
+it("binds local player actions to the host seat", () => {
+  const host = startGame(false);
+  const game = host.snapshot.game!;
+  const ids = game.hands.host
+    .slice(0, game.blackCard.pick)
+    .map((card) => card.id);
+  host.player.submitCards(ids);
+  expect(host.snapshot.game!.submissions.host.map((card) => card.id)).toEqual(
+    ids,
+  );
+  vi.advanceTimersByTime(1000);
+  host.player.chooseWinner("host");
+  expect(host.snapshot.game!.scores.host).toBe(2);
+});
+
+it("can recover from a second signaling outage after reopening", () => {
+  const host = startGame(false);
+  const status = vi.fn();
+  host.onStatus(status);
+  peerEvents.get("open")!();
+  for (let outage = 0; outage < 2; outage++) {
+    peerEvents.get("disconnected")!();
+    expect(status).toHaveBeenLastCalledWith("reconnecting");
+    peerEvents.get("open")!();
+    expect(status).toHaveBeenLastCalledWith("connected");
+  }
 });

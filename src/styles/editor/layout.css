@@ -1,0 +1,62 @@
+.editor-heading,
+.setup-heading {
+  padding: 46px 42px 26px;
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 30px;
+}
+.editor-heading h1,
+.setup-heading h1 {
+  font-size: 46px;
+  letter-spacing: -0.045em;
+  margin: 8px 0;
+}
+.editor-heading p,
+.setup-heading p {
+  color: #6d6874;
+  margin: 0;
+}
+.editor-grid {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 22px;
+  padding: 0 42px 50px;
+}
+.library {
+  padding: 18px;
+  height: max-content;
+}
+.panel-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+}
+.panel-title h2 {
+  margin: 0;
+  font-size: 20px;
+}
+.pack-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  text-align: left;
+  border: 0;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+  background: transparent;
+}
+.pack-list-item:hover,
+.pack-list-item.active {
+  background: #eee9ff;
+}
+.pack-list-item span {
+  font-size: 11px;
+  color: #777;
+}
+.pack-form {
+  padding: 28px;
+}

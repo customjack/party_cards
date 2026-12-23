@@ -188,35 +188,3 @@ export type ProfilePayload = {
   avatarColor: string;
   spectator: boolean;
 };
-export type ClientCommand =
-  | { type: "PING" }
-  | {
-      type: "JOIN";
-      payload: {
-        profile: ProfilePayload;
-        resumeToken: string;
-        playerId?: string;
-      };
-    }
-  | { type: "UPDATE_PROFILE"; payload: ProfilePayload }
-  | { type: "LEAVE" }
-  | {
-      type: "SUBMIT_CARDS";
-      payload: { cardIds: string[]; blankAnswers: Record<string, string> };
-    }
-  | { type: "DISCARD_CARDS"; payload: { cardIds: string[] } }
-  | { type: "UNLOCK_CARDS" }
-  | { type: "CHOOSE_WINNER"; payload: { playerId: string } }
-  | {
-      type: "REACT";
-      payload: { targetPlayerId: string; reaction: ReactionId };
-    }
-  | { type: "REQUEST_IMAGE"; payload: { imageId: string } }
-  | { type: "REQUEST_SNAPSHOT" };
-export type HostEvent =
-  | { type: "PONG" }
-  | { type: "IMAGE"; payload: { imageId: string; data: string | null } }
-  | { type: "SNAPSHOT"; payload: LobbySnapshot }
-  | { type: "ASSIGNED_PLAYER"; payload: { playerId: string } }
-  | { type: "KICKED"; payload: { reason: string } }
-  | { type: "REJECTED"; payload: { reason: string } };

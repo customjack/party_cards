@@ -1,22 +1,23 @@
 import type { GameRuntime, GameSettings } from "./types";
+import type { WinRule } from "./rules/win/WinRule";
+import { AllStagesRule } from "./rules/win/AllStagesRule";
+import { RoundCountRule } from "./rules/win/targets/RoundCountRule";
+import { ScoreTargetRule } from "./rules/win/targets/ScoreTargetRule";
 
-export const isGameComplete = (
-  settings: GameSettings,
-  game: GameRuntime,
-): boolean => {
+export function createWinRule(settings: GameSettings): WinRule {
   const condition = settings.winCondition;
-  if (condition.type === "round-count")
-    return game.totalHandIndex + 1 >= condition.target;
-  if (condition.type === "score-target")
-    return Object.values(game.scores).some(
-      (score) => score >= condition.target,
-    );
-  const finalStage = settings.rounds.length - 1;
-  return (
-    game.roundIndex >= finalStage &&
-    game.handIndex + 1 >= settings.rounds[finalStage].hands
-  );
-};
+  switch (condition.type) {
+    case "all-stages":
+      return new AllStagesRule(settings.rounds);
+    case "round-count":
+      return new RoundCountRule(condition.target);
+    case "score-target":
+      return new ScoreTargetRule(condition.target);
+  }
+}
+
+export const isGameComplete = (settings: GameSettings, game: GameRuntime) =>
+  createWinRule(settings).isComplete(game);
 
 export const nextStageIndex = (settings: GameSettings, currentIndex: number) =>
   (currentIndex + 1) % settings.rounds.length;

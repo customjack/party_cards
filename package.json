@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "concurrently --kill-others --names peer,web \"npm run peer:server\" \"vite --mode local-peer\"",
     "dev:local": "vite --mode local-peer --host 0.0.0.0",
     "peer:server": "peerjs --port 9000 --path /peerjs --key peerjs",
     "dev:full": "concurrently --kill-others --names peer,web \"npm run peer:server\" \"npm run dev:local\"",

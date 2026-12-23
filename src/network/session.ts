@@ -1,4 +1,8 @@
 // Public session API. Implementations live in dedicated modules.
-export { GameSession, type ConnectionState } from "./GameSession";
-export { HostSession } from "./HostSession";
-export { ClientSession } from "./ClientSession";
+export {
+  GameSession,
+  type PlayerActions,
+  type ConnectionState,
+} from "./sessions/GameSession";
+export { HostSession } from "./sessions/peer/host/HostSession";
+export { ClientSession } from "./sessions/peer/client/ClientSession";

@@ -10,7 +10,9 @@ const state = vi.hoisted(() => ({
     send: ReturnType<typeof vi.fn>;
   }[],
 }));
-vi.mock("../../src/network/peerConfig", () => ({ getPeerOptions: () => ({}) }));
+vi.mock("../../src/network/sessions/peer/peerConfig", () => ({
+  getPeerOptions: () => ({}),
+}));
 vi.mock("peerjs", () => ({
   default: class {
     events = new Map<string, (...args: any[]) => void>();

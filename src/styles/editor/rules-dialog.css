@@ -1,0 +1,29 @@
+.rules-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.rules-fieldset:disabled {
+  opacity: 0.72;
+}
+.rules-modal .lobby-settings {
+  width: min(1400px, 96vw);
+  padding: 0;
+  background: #f7f3ea;
+  position: relative;
+}
+.shared-rules-modal {
+  max-height: 94vh;
+  overflow: auto;
+}
+.shared-rules-modal .editor-heading {
+  padding-top: 35px;
+}
+.modal-close {
+  position: sticky;
+  z-index: 5;
+  top: 14px;
+  left: calc(100% - 56px);
+  margin-bottom: -42px;
+}
