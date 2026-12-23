@@ -18,6 +18,10 @@ export abstract class CardGameEngine<
         this.images.set(`${pack.id}:${id}`, data);
   }
 
+  override selectResources(ids: string[]) {
+    this.state.selectedPackIds = [...ids];
+  }
+
   protected activePacks() {
     return this.packs.filter((pack) =>
       this.state.selectedPackIds.includes(pack.id),

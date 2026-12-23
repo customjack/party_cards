@@ -1,3 +1,9 @@
+import { partyGame } from "../../src/engines/cards/party/definition";
+import { partyCommands } from "../../src/engines/cards/party/commands/partyCommands";
+import type {
+  LobbySnapshot,
+  CardPack,
+} from "../../src/engines/cards/party/types";
 import { describe, expect, it, vi } from "vitest";
 import {
   defaultGameTemplate,
@@ -6,7 +12,7 @@ import {
 import type { Player } from "../../src/shared/players";
 import { GameServer, type ServerOptions } from "../../src/server/GameServer";
 import type { HostEvent } from "../../src/protocol/events";
-import { PlayerActions } from "../../src/protocol/PlayerActions";
+import { PlayerActions } from "../../src/engines/cards/party/PlayerActions";
 import {
   commands,
   createCommandRegistry,
@@ -21,7 +27,9 @@ const profile = {
   spectator: false,
 };
 
-function createServer(options: Partial<ServerOptions> = {}) {
+function createServer(
+  options: Partial<ServerOptions<LobbySnapshot, CardPack>> = {},
+) {
   const settings = structuredClone(defaultGameTemplate);
   Object.assign(settings.rounds[0], {
     allowBlankCards: false,
@@ -32,13 +40,14 @@ function createServer(options: Partial<ServerOptions> = {}) {
     code: "ABCDEF",
     host: { ...profile, name: "Host" },
     settings,
-    packs: [starterPack],
+    definition: partyGame,
+    resources: [starterPack],
     ...options,
   });
 }
 
-function connect(server: GameServer) {
-  const events: HostEvent[] = [];
+function connect(server: GameServer<LobbySnapshot, CardPack>) {
+  const events: HostEvent<LobbySnapshot>[] = [];
   const close = vi.fn();
   const endpoint = server.connect({
     send: (event) => events.push(event),
@@ -92,7 +101,7 @@ describe("room command boundary", () => {
       .slice(0, game.blackCard.pick)
       .map((card) => card.id);
     client.receive({
-      ...commands.submitCards.create({ cardIds: ids, blankAnswers: {} }),
+      ...partyCommands.submitCards.create({ cardIds: ids, blankAnswers: {} }),
       playerId: "host",
     });
     expect(server.snapshot.game!.lockedPlayerIds).toEqual([id]);

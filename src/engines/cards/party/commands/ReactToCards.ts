@@ -1,17 +1,13 @@
-import { canReactDuringPhase } from "../../../../engines/cards/party/rules/reactionRules";
+import { canReactDuringPhase } from "../rules/reactionRules";
 import { type Player } from "../../../../shared/players";
-import {
-  REACTIONS,
-  type GameRuntime,
-  type ReactionId,
-} from "../../../../engines/cards/party/types";
-import type { CommandContext } from "../../Command";
-import { isRecord } from "../../validation";
-import { GameplayCommand } from "./GameplayCommand";
+import { REACTIONS, type GameRuntime, type ReactionId } from "../types";
+import type { PartyCardGameEngine } from "../PartyCardGameEngine";
+import { isRecord } from "../../../../protocol/commands/validation";
+import { PartyCommand } from "./PartyCommand";
 
 type Reaction = { targetPlayerId: string; reaction: ReactionId };
 
-export class ReactToCards extends GameplayCommand<Reaction> {
+export class ReactToCards extends PartyCommand<Reaction> {
   readonly type = "REACT";
 
   protected validate(value: unknown): value is Reaction {
@@ -22,20 +18,20 @@ export class ReactToCards extends GameplayCommand<Reaction> {
     );
   }
 
-  protected play(
-    { room }: CommandContext,
+  protected apply(
+    engine: PartyCardGameEngine,
     player: Player,
     game: GameRuntime,
     { targetPlayerId, reaction }: Reaction,
   ) {
-    const round = room.engine.currentRound();
+    const round = engine.currentRound();
     if (
-      !canReactDuringPhase(room.state.phase, round) ||
-      (player.spectator && !room.state.settings.allowSpectatorReactions) ||
+      !canReactDuringPhase(engine.state.phase, round) ||
+      (player.spectator && !engine.state.settings.allowSpectatorReactions) ||
       !Object.hasOwn(game.submissions, targetPlayerId)
     )
       return false;
-    return room.engine.rules.react(
+    return engine.rules.react(
       game,
       player.id,
       targetPlayerId,

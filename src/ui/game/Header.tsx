@@ -22,7 +22,7 @@ export function Header({
   connectionState: ConnectionState;
   onKick?: (playerId: string) => void;
   onStop?: () => void;
-  admin?: RoomAdmin;
+  admin?: RoomAdmin<LobbySnapshot>;
 }) {
   const scoreboard = useRef<HTMLDialogElement>(null);
   const paused = isTimerPaused(snapshot);

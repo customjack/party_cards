@@ -2,6 +2,7 @@ import type { Player } from "../shared/players";
 import type { TimerState } from "./clock/timer";
 
 export type RoomSettings = {
+  engineId?: string;
   schemaVersion: 1;
   id: string;
   name: string;

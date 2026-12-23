@@ -1,12 +1,15 @@
 import type { Player } from "../../../../shared/players";
-import type { GameRuntime } from "../../../../engines/cards/party/types";
-import type { CommandContext } from "../../Command";
-import { isRecord, isStringList } from "../../validation";
-import { GameplayCommand } from "./GameplayCommand";
+import type { GameRuntime } from "../types";
+import type { PartyCardGameEngine } from "../PartyCardGameEngine";
+import {
+  isRecord,
+  isStringList,
+} from "../../../../protocol/commands/validation";
+import { PartyCommand } from "./PartyCommand";
 
 type Submission = { cardIds: string[]; blankAnswers: Record<string, string> };
 
-export class SubmitCards extends GameplayCommand<Submission> {
+export class SubmitCards extends PartyCommand<Submission> {
   readonly type = "SUBMIT_CARDS";
 
   protected validate(value: unknown): value is Submission {
@@ -20,13 +23,13 @@ export class SubmitCards extends GameplayCommand<Submission> {
     );
   }
 
-  protected play(
-    { room }: CommandContext,
+  protected apply(
+    engine: PartyCardGameEngine,
     player: Player,
     game: GameRuntime,
     { cardIds, blankAnswers }: Submission,
   ) {
-    const { state, engine } = room;
+    const { state } = engine;
     if (
       state.phase !== "answering" ||
       cardIds.length !== game.blackCard.pick ||
@@ -34,14 +37,14 @@ export class SubmitCards extends GameplayCommand<Submission> {
     )
       return false;
     const round = engine.currentRound();
-    const eligible = room.engine.rules.eligibleSubmitters(
+    const eligible = engine.rules.eligibleSubmitters(
       game,
       round,
       state.players,
     );
     if (
       !eligible.includes(player.id) ||
-      !room.engine.rules.submit(game, player.id, cardIds, blankAnswers)
+      !engine.rules.submit(game, player.id, cardIds, blankAnswers)
     )
       return false;
     if (

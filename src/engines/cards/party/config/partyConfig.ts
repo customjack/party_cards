@@ -5,7 +5,7 @@ import { normalizeSettings } from "./normalize";
 import { SettingsValidator } from "./validation";
 
 export const partyConfig: EngineConfig<GameSettings, CardPack> = {
-  id: "party",
+  id: defaultGameTemplate.engineId!,
   storageKey: "party-cards-settings-v1",
   defaults: defaultGameTemplate,
   create: createGameSettings,

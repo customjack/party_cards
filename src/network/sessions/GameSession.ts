@@ -1,6 +1,6 @@
 import type { LobbySnapshot } from "../../engines/cards/party/types";
 import type { CommandMessage } from "../../protocol/commands";
-import { PlayerActions } from "../../protocol/PlayerActions";
+import { PlayerActions } from "../../engines/cards/party/PlayerActions";
 import type { RoomAdmin } from "../../server/GameServer";
 
 export type { PlayerActions };
@@ -13,7 +13,7 @@ export type ConnectionState =
 
 export abstract class GameSession {
   readonly player = new PlayerActions((command) => this.sendCommand(command));
-  readonly admin?: RoomAdmin;
+  readonly admin?: RoomAdmin<LobbySnapshot>;
   get snapshot(): LobbySnapshot | undefined {
     return undefined;
   }

@@ -45,8 +45,8 @@ export class Leave extends PlayerCommand {
 export class RequestSnapshot extends PlayerCommand {
   readonly type = "REQUEST_SNAPSHOT";
   protected validate = noPayload;
-  protected run({ remote, room }: CommandContext, player: Player) {
-    remote?.send({ type: "SNAPSHOT", payload: room.engine.viewFor(player.id) });
+  protected run({ remote }: CommandContext) {
+    remote?.snapshot();
   }
 }
 

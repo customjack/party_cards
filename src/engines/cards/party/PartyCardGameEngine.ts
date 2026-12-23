@@ -19,6 +19,7 @@ export class PartyCardGameEngine extends CardGameEngine<
   CardPack
 > {
   readonly phases: PhaseManager<PartyPhase, PartyPhaseContext>;
+  private readonly config: typeof partyConfig;
   readonly rules: PartyCardRules;
   private winRule: WinRule;
 
@@ -26,10 +27,12 @@ export class PartyCardGameEngine extends CardGameEngine<
     state: LobbySnapshot,
     packs: CardPack[],
     broadcast: () => void,
+    config = partyConfig,
     rules = new PartyCardRules(),
     phases = partyPhases(),
   ) {
     super(state, packs, broadcast, new GameClock(state));
+    this.config = config;
     this.rules = rules;
     this.winRule = createWinRule(state.settings);
     this.phases = new PhaseManager(
@@ -70,7 +73,7 @@ export class PartyCardGameEngine extends CardGameEngine<
       packs = this.activePacks();
     if (
       !this.state.players.some((player) => !player.spectator) ||
-      partyConfig
+      this.config
         .validate(
           this.state.settings,
           this.state.players.filter((player) => !player.spectator).length,

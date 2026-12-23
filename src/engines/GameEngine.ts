@@ -6,7 +6,7 @@ import type { RoomSettings, RoomState } from "./state";
 export type EngineState = RoomState<RoomSettings, unknown, string>;
 
 export abstract class GameEngine<S extends EngineState> {
-  protected readonly state: S;
+  readonly state: S;
   protected readonly broadcast: () => void;
   protected readonly clock?: GameClock;
 
@@ -29,6 +29,7 @@ export abstract class GameEngine<S extends EngineState> {
   roleChangeError(id: string, spectator: boolean): string | null {
     return roleChangeError(this.state, id, spectator);
   }
+  selectResources(_ids: string[]) {}
   onPlayerRoleChanged(_player: Player) {}
   onPlayerRemoved(_id: string) {}
 

@@ -1,9 +1,6 @@
 import type { ProfilePayload } from "../shared/players";
-import type {
-  CardPack,
-  GameSettings,
-  LobbySnapshot,
-} from "../engines/cards/party/types";
+import type { EngineState } from "../engines/GameEngine";
+import type { EngineDefinition } from "../engines/EngineRegistry";
 import {
   createCommandRegistry,
   type CommandContext,
@@ -14,8 +11,8 @@ import type { HostEvent } from "../protocol/events";
 import { GameRoom } from "./room/GameRoom";
 import { SeatRegistry } from "./room/SeatRegistry";
 
-export interface ServerChannel {
-  send(event: HostEvent): void;
+export interface ServerChannel<S> {
+  send(event: HostEvent<S>): void;
   close(): void;
 }
 
@@ -24,34 +21,58 @@ interface Seat {
   token: string;
 }
 
-export interface ServerOptions {
+export interface ServerOptions<S extends EngineState, R> {
+  definition: EngineDefinition<S, R>;
   code: string;
   host: ProfilePayload;
-  settings: GameSettings;
-  packs: CardPack[];
+  settings: S["settings"];
+  resources: R[];
   commands?: CommandRegistry;
-  onSnapshot?: (snapshot: LobbySnapshot) => void;
+  onSnapshot?: (snapshot: S) => void;
   onError?: (reason: string) => void;
 }
 
-export class GameServer {
-  private readonly room: GameRoom;
+export class GameServer<S extends EngineState, R> {
+  private readonly engineId: string;
+  private readonly room: GameRoom<S>;
   private readonly seats = new SeatRegistry();
-  private readonly clients = new Map<ServerChannel, Seat | undefined>();
+  private readonly clients = new Map<ServerChannel<S>, Seat | undefined>();
   private readonly commands: CommandRegistry;
-  private readonly onSnapshot?: ServerOptions["onSnapshot"];
-  private readonly onError?: ServerOptions["onError"];
+  private readonly onSnapshot?: ServerOptions<S, R>["onSnapshot"];
+  private readonly onError?: ServerOptions<S, R>["onError"];
 
-  constructor(options: ServerOptions) {
-    this.commands = options.commands ?? createCommandRegistry();
+  constructor(options: ServerOptions<S, R>) {
+    const { definition, settings, host, code } = options;
+    this.commands = (options.commands ?? createCommandRegistry()).withCommands(
+      definition.commands,
+    );
+    this.engineId = definition.config.id;
+    if (settings.engineId && settings.engineId !== this.engineId)
+      throw new Error("Settings do not match the room engine.");
     this.onSnapshot = options.onSnapshot;
     this.onError = options.onError;
+    const lobby = {
+      roomCode: code,
+      settings: structuredClone(settings),
+      phase: "lobby" as const,
+      serverTime: Date.now(),
+      players: [
+        {
+          ...host,
+          id: "host",
+          spectator:
+            host.spectator &&
+            settings.allowSpectators &&
+            settings.maxSpectators > 0,
+          connected: true,
+          isHost: true,
+        },
+      ],
+    };
+    const broadcast = () => this.broadcast();
     this.room = new GameRoom(
-      options.code,
-      options.host,
-      options.settings,
-      options.packs,
-      () => this.broadcast(),
+      definition.create(lobby, options.resources, broadcast),
+      broadcast,
       (reason) => this.onError?.(reason),
     );
   }
@@ -77,10 +98,18 @@ export class GameServer {
     for (const channel of channels) channel.close();
   }
 
-  connect(channel: ServerChannel) {
+  connect(channel: ServerChannel<S>) {
     this.clients.set(channel, undefined);
     const remote = {
-      send: (event: HostEvent) => channel.send(event),
+      send: (event: HostEvent<S>) => channel.send(event),
+      snapshot: () => {
+        const seat = this.clients.get(channel);
+        if (seat)
+          channel.send({
+            type: "SNAPSHOT",
+            payload: this.room.engine.viewFor(seat.id),
+          });
+      },
       join: (profile: ProfilePayload, token: string) =>
         this.join(channel, profile, token),
       leave: () => this.disconnect(channel, true),
@@ -114,7 +143,11 @@ export class GameServer {
     );
   }
 
-  private join(channel: ServerChannel, profile: ProfilePayload, token: string) {
+  private join(
+    channel: ServerChannel<S>,
+    profile: ProfilePayload,
+    token: string,
+  ) {
     const current = this.clients.get(channel);
     if (current) {
       channel.send({
@@ -135,13 +168,13 @@ export class GameServer {
     this.broadcast();
   }
 
-  private assign(channel: ServerChannel, id: string, token: string) {
+  private assign(channel: ServerChannel<S>, id: string, token: string) {
     this.clients.set(channel, { id, token });
     this.seats.assign(token, id);
     channel.send({ type: "ASSIGNED_PLAYER", payload: { playerId: id } });
   }
 
-  private disconnect(channel: ServerChannel, voluntary: boolean) {
+  private disconnect(channel: ServerChannel<S>, voluntary: boolean) {
     const seat = this.clients.get(channel);
     this.clients.delete(channel);
     if (seat) this.room.depart(seat.id, voluntary);
@@ -180,8 +213,13 @@ export class GameServer {
 
   // Administrative capabilities are deliberately absent from the wire protocol.
   readonly admin = {
-    updateSettings: (settings: GameSettings, ids: string[]) =>
-      this.room.updateSettings(settings, ids),
+    updateSettings: (settings: S["settings"], ids: string[] = []) => {
+      if (settings.engineId && settings.engineId !== this.engineId) {
+        this.onError?.("Cannot switch engines in an open room.");
+        return;
+      }
+      this.room.updateSettings(settings, ids);
+    },
     setPlayerSpectator: (id: string, spectator: boolean) =>
       this.room.setPlayerSpectator(id, spectator),
     setPlayerScore: (id: string, score: number) =>
@@ -210,4 +248,4 @@ export class GameServer {
   }
 }
 
-export type RoomAdmin = GameServer["admin"];
+export type RoomAdmin<S extends EngineState> = GameServer<S, unknown>["admin"];

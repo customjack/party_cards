@@ -13,7 +13,7 @@ export function AdminControls({
   onKick,
 }: {
   snapshot: LobbySnapshot;
-  admin: RoomAdmin;
+  admin: RoomAdmin<LobbySnapshot>;
   onStop: () => void;
   onKick: (id: string) => void;
 }) {

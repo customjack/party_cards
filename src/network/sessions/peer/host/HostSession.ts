@@ -1,3 +1,5 @@
+import { engineFor } from "../../../../engines/cards/party/definition";
+import type { LobbySnapshot } from "../../../../engines/cards/party/types";
 import type { DataConnection } from "peerjs";
 import type { ProfilePayload } from "../../../../shared/players";
 import type {
@@ -13,8 +15,8 @@ import { makeCode, PREFIX } from "../../../identity";
 import { PeerSession } from "../PeerSession";
 
 export class HostSession extends PeerSession {
-  private readonly server: GameServer;
-  readonly admin: RoomAdmin;
+  private readonly server: GameServer<LobbySnapshot, CardPack>;
+  readonly admin: RoomAdmin<LobbySnapshot>;
   private readonly clock: number;
   private readonly connections = new Map<
     string,
@@ -38,7 +40,8 @@ export class HostSession extends PeerSession {
       code,
       host,
       settings,
-      packs,
+      definition: engineFor(settings),
+      resources: packs,
       commands,
       onSnapshot: (snapshot) => this.emit(snapshot),
       onError: (reason) => this.fail(reason),
@@ -105,7 +108,9 @@ export class HostSession extends PeerSession {
         connection.close();
       },
     };
-    let client: ReturnType<GameServer["connect"]> | undefined;
+    let client:
+      | ReturnType<GameServer<LobbySnapshot, CardPack>["connect"]>
+      | undefined;
     const detach = () => {
       if (this.connections.get(connection.peer) !== link) return;
       this.connections.delete(connection.peer);

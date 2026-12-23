@@ -7,12 +7,6 @@ import {
   RequestSnapshot,
 } from "./connection/ConnectionCommands";
 import { UpdateProfile } from "./player/UpdateProfile";
-import { ChooseWinner } from "./player/gameplay/ChooseWinner";
-import { DiscardCards } from "./player/gameplay/DiscardCards";
-import { ReactToCards } from "./player/gameplay/ReactToCards";
-import { SubmitCards } from "./player/gameplay/SubmitCards";
-import { UnlockCards } from "./player/gameplay/UnlockCards";
-
 // Definitions are stateless. Each room decides which definitions to install.
 export const commands = {
   join: new Join(),
@@ -21,11 +15,6 @@ export const commands = {
   requestImage: new RequestImage(),
   requestSnapshot: new RequestSnapshot(),
   updateProfile: new UpdateProfile(),
-  chooseWinner: new ChooseWinner(),
-  discardCards: new DiscardCards(),
-  react: new ReactToCards(),
-  submitCards: new SubmitCards(),
-  unlockCards: new UnlockCards(),
 };
 
 export function createCommandRegistry() {

@@ -1,3 +1,4 @@
+import type { LobbySnapshot } from "../../../../engines/cards/party/types";
 import { devClientsEnabled } from "../../../devMode";
 import {
   cachedImage,
@@ -140,7 +141,7 @@ export class ClientSession extends PeerSession {
     connection.on("data", (data) => {
       if (connection !== this.connection || this.explicitlyLeft) return;
       this.lastHostSeen = Date.now();
-      const event = data as HostEvent;
+      const event = data as HostEvent<LobbySnapshot>;
       if (event.type === "PONG") return;
       if (event.type === "IMAGE") {
         const pending = this.pendingImages.get(event.payload.imageId);

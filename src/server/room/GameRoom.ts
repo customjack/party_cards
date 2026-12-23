@@ -1,46 +1,21 @@
-import { PartyCardGameEngine } from "../../engines/cards/party/PartyCardGameEngine";
+import type { GameEngine, EngineState } from "../../engines/GameEngine";
 import { NAME_MAX_LENGTH, type ProfilePayload } from "../../shared/players";
-import {
-  type CardPack,
-  type GameSettings,
-  type LobbySnapshot,
-} from "../../engines/cards/party/types";
-export class GameRoom {
-  readonly state: LobbySnapshot;
-  readonly engine: PartyCardGameEngine;
+
+export class GameRoom<S extends EngineState> {
+  readonly state: S;
+  readonly engine: GameEngine<S>;
   private readonly broadcast: () => void;
   private readonly fail: (reason: string) => void;
 
   constructor(
-    code: string,
-    host: ProfilePayload,
-    settings: GameSettings,
-    packs: CardPack[],
+    engine: GameEngine<S>,
     broadcast: () => void,
     fail: (reason: string) => void,
   ) {
+    this.engine = engine;
+    this.state = engine.state;
     this.broadcast = broadcast;
     this.fail = fail;
-    this.state = {
-      roomCode: code,
-      settings: structuredClone(settings),
-      selectedPackIds: packs.map((pack) => pack.id),
-      phase: "lobby",
-      serverTime: Date.now(),
-      players: [
-        {
-          ...host,
-          id: "host",
-          spectator:
-            host.spectator &&
-            settings.allowSpectators &&
-            settings.maxSpectators > 0,
-          connected: true,
-          isHost: true,
-        },
-      ],
-    };
-    this.engine = new PartyCardGameEngine(this.state, packs, broadcast);
   }
 
   // Return a rejection reason before binding the connection to this seat.
@@ -93,7 +68,7 @@ export class GameRoom {
     this.broadcast();
   }
 
-  updateSettings(settings: GameSettings, selectedPackIds: string[]) {
+  updateSettings(settings: S["settings"], resourceIds: string[]) {
     if (this.state.phase !== "lobby") return;
     if (
       settings.maxPlayers <
@@ -108,7 +83,7 @@ export class GameRoom {
       return;
     }
     this.state.settings = structuredClone(settings);
-    this.state.selectedPackIds = [...selectedPackIds];
+    this.engine.selectResources(resourceIds);
     this.broadcast();
   }
   setPlayerSpectator(playerId: string, spectator: boolean) {

@@ -1,37 +1,37 @@
 import type { Player } from "../../../../shared/players";
-import type { GameRuntime } from "../../../../engines/cards/party/types";
-import type { CommandContext } from "../../Command";
-import { isRecord } from "../../validation";
-import { GameplayCommand } from "./GameplayCommand";
+import type { GameRuntime } from "../types";
+import type { PartyCardGameEngine } from "../PartyCardGameEngine";
+import { isRecord } from "../../../../protocol/commands/validation";
+import { PartyCommand } from "./PartyCommand";
 
 type Winner = { playerId: string };
 
-export class ChooseWinner extends GameplayCommand<Winner> {
+export class ChooseWinner extends PartyCommand<Winner> {
   readonly type = "CHOOSE_WINNER";
 
   protected validate(value: unknown): value is Winner {
     return isRecord(value) && typeof value.playerId === "string";
   }
 
-  protected play(
-    { room }: CommandContext,
+  protected apply(
+    engine: PartyCardGameEngine,
     player: Player,
     game: GameRuntime,
     { playerId }: Winner,
   ) {
     if (
-      room.state.phase !== "judging" ||
+      engine.state.phase !== "judging" ||
       player.spectator ||
       player.id !== game.judgeId ||
       !Object.hasOwn(game.submissions, playerId) ||
-      !room.engine.rules.chooseWinner(
+      !engine.rules.chooseWinner(
         game,
         playerId,
-        room.engine.currentRound().winnerPoints,
+        engine.currentRound().winnerPoints,
       )
     )
       return false;
-    room.engine.phases.advance();
+    engine.phases.advance();
     return true;
   }
 }
