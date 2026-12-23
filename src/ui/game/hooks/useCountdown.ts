@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { type LobbySnapshot } from "../../../domain/types";
-import { timerSeconds } from "../../../domain/game/timer";
+import { timerSeconds } from "../../../engines/clock/timer";
 
 export function useCountdown(snapshot: LobbySnapshot) {
   const [offset, setOffset] = useState(snapshot.serverTime - Date.now()),

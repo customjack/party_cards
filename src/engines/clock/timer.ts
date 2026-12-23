@@ -1,6 +1,7 @@
-import type { LobbySnapshot } from "../types";
-
-type TimerState = Pick<LobbySnapshot, "pausedTimeRemainingMs" | "phaseEndsAt">;
+export type TimerState = {
+  phaseEndsAt?: number;
+  pausedTimeRemainingMs?: number | null;
+};
 
 export function isTimerPaused(state: TimerState) {
   // PeerJS encodes undefined fields as null on remote clients.

@@ -1,5 +1,5 @@
 import { pack, unpack } from "peerjs-js-binarypack";
-import { isTimerPaused, timerSeconds } from "../../src/domain/game/timer";
+import { isTimerPaused, timerSeconds } from "../../src/engines/clock/timer";
 import type { LobbySnapshot } from "../../src/domain/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultGameTemplate, starterPack } from "../../src/domain/defaults";

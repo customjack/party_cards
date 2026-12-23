@@ -1,3 +1,4 @@
+import { GameClock } from "../engines/clock/GameClock";
 import { CardGameEngine } from "../domain/game/gameEngine";
 import { recordScores } from "../domain/game/scoreHistory";
 import { SettingsValidator } from "../domain/rules/validation";
@@ -5,12 +6,14 @@ import { isGameComplete, nextStageIndex } from "../domain/winCondition";
 import type { CardPack, LobbySnapshot } from "../domain/types";
 
 export class GameFlow {
+  private readonly clock: GameClock;
   private readonly state: LobbySnapshot;
   private readonly packs: CardPack[];
   private readonly broadcast: () => void;
 
   constructor(state: LobbySnapshot, packs: CardPack[], broadcast: () => void) {
     this.state = state;
+    this.clock = new GameClock(state);
     this.packs = packs;
     this.broadcast = broadcast;
   }
@@ -35,7 +38,7 @@ export class GameFlow {
       packs,
     );
     this.state.phase = "answering";
-    this.setDeadline(round.answerTimeSeconds);
+    this.clock.start(round.answerTimeSeconds);
     this.broadcast();
   }
   playAgain() {
@@ -47,34 +50,17 @@ export class GameFlow {
     this.activateWaitingPlayers();
     this.state.game = undefined;
     this.state.phase = "lobby";
-    this.state.phaseEndsAt = undefined;
-    this.state.pausedTimeRemainingMs = undefined;
+    this.clock.clear();
     this.broadcast();
   }
   pauseTimer() {
-    if (!this.state.game || this.state.phaseEndsAt === undefined) return;
-    this.state.pausedTimeRemainingMs = Math.max(
-      0,
-      this.state.phaseEndsAt - Date.now(),
-    );
-    this.state.phaseEndsAt = undefined;
-    this.broadcast();
+    if (this.clock.pause()) this.broadcast();
   }
   resumeTimer() {
-    if (this.state.pausedTimeRemainingMs == null) return;
-    this.state.phaseEndsAt = Date.now() + this.state.pausedTimeRemainingMs;
-    this.state.pausedTimeRemainingMs = undefined;
-    this.broadcast();
+    if (this.clock.resume()) this.broadcast();
   }
   addTime(seconds = 30) {
-    if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 3600) return;
-    if (this.state.pausedTimeRemainingMs != null)
-      this.state.pausedTimeRemainingMs += seconds * 1000;
-    else if (this.state.phaseEndsAt !== undefined)
-      this.state.phaseEndsAt =
-        Math.max(Date.now(), this.state.phaseEndsAt) + seconds * 1000;
-    else return;
-    this.broadcast();
+    if (this.clock.extend(seconds)) this.broadcast();
   }
   setPlayerScore(playerId: string, score: number) {
     const game = this.state.game;
@@ -103,7 +89,7 @@ export class GameFlow {
   }
   tick() {
     if (["lobby", "finished"].includes(this.state.phase)) return;
-    if (this.state.phaseEndsAt && Date.now() >= this.state.phaseEndsAt) {
+    if (this.clock.expired) {
       this.advancePhase();
     } else if (Date.now() % 5000 < 500) this.broadcast();
   }
@@ -117,7 +103,7 @@ export class GameFlow {
     this.state.phase = "reveal";
     const count = this.state.game!.revealOrder.length,
       round = this.currentRound();
-    this.setDeadline(
+    this.clock.start(
       round.revealStyle === "one-at-a-time"
         ? Math.max(1, count) * round.revealTimeSeconds
         : round.revealTimeSeconds,
@@ -125,7 +111,7 @@ export class GameFlow {
   }
   private beginJudging() {
     this.state.phase = "judging";
-    this.setDeadline(this.currentRound().judgeTimeSeconds);
+    this.clock.start(this.currentRound().judgeTimeSeconds);
   }
   private chooseRandomWinner() {
     const choices = Object.keys(this.state.game!.submissions),
@@ -140,7 +126,7 @@ export class GameFlow {
   }
   beginResults() {
     this.state.phase = "results";
-    this.setDeadline(this.currentRound().resultsTimeSeconds);
+    this.clock.start(this.currentRound().resultsTimeSeconds);
   }
   private advance() {
     recordScores(this.state.game!, this.state.players);
@@ -148,16 +134,15 @@ export class GameFlow {
       round = this.currentRound();
     if (isGameComplete(this.state.settings, game)) {
       this.state.phase = "finished";
-      this.state.phaseEndsAt = undefined;
-      this.state.pausedTimeRemainingMs = undefined;
+      this.clock.clear();
     } else if (game.handIndex + 1 < round.hands) {
       if (this.state.settings.showScoreboardAfterEachHand) {
         this.state.phase = "scoreboard";
-        this.setDeadline(this.state.settings.scoreboardTimeSeconds);
+        this.clock.start(this.state.settings.scoreboardTimeSeconds);
       } else this.prepareNextHand();
     } else {
       this.state.phase = "scoreboard";
-      this.setDeadline(this.state.settings.scoreboardTimeSeconds);
+      this.clock.start(this.state.settings.scoreboardTimeSeconds);
     }
   }
   private continueAfterScoreboard() {
@@ -170,7 +155,7 @@ export class GameFlow {
     this.activateWaitingPlayers();
     CardGameEngine.prepareNextHand(this.state.game!, round, this.state.players);
     this.state.phase = "answering";
-    this.setDeadline(round.answerTimeSeconds);
+    this.clock.start(round.answerTimeSeconds);
   }
   private beginNextStage() {
     const previous = this.state.game!,
@@ -190,7 +175,7 @@ export class GameFlow {
     );
     this.state.game.roundIndex = index;
     this.state.phase = "answering";
-    this.setDeadline(round.answerTimeSeconds);
+    this.clock.start(round.answerTimeSeconds);
   }
   private activateWaitingPlayers() {
     let seats = this.state.players.filter((player) => !player.spectator).length;
@@ -209,11 +194,5 @@ export class GameFlow {
     return this.packs.filter((pack) =>
       this.state.selectedPackIds.includes(pack.id),
     );
-  }
-  private setDeadline(seconds: number) {
-    if (this.state.pausedTimeRemainingMs != null) {
-      this.state.pausedTimeRemainingMs = seconds * 1000;
-      this.state.phaseEndsAt = undefined;
-    } else this.state.phaseEndsAt = Date.now() + seconds * 1000;
   }
 }

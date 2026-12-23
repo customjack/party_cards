@@ -3,7 +3,7 @@ import { useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Settings2, X } from "lucide-react";
 import type { LobbySnapshot } from "../../domain/types";
-import { isTimerPaused } from "../../domain/game/timer";
+import { isTimerPaused } from "../../engines/clock/timer";
 import type { RoomAdmin } from "../../server/GameServer";
 
 export function AdminControls({

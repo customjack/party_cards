@@ -4,7 +4,7 @@ import { useRef } from "react";
 import { type LobbySnapshot } from "../../domain/types";
 import type { ConnectionState } from "../../network/session";
 import type { RoomAdmin } from "../../server/GameServer";
-import { isTimerPaused } from "../../domain/game/timer";
+import { isTimerPaused } from "../../engines/clock/timer";
 import { ScoreProgress } from "./scores/ScoreProgress";
 import { AdminControls } from "./AdminControls";
 import { Leaderboard } from "./scores/Leaderboard";
