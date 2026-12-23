@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { Deck } from "../../src/games/engines/cards/Deck";
-import { Hand } from "../../src/games/engines/cards/Hand";
+import { Deck } from "../../../../src/games/engines/cards/Deck";
+import { Hand } from "../../../../src/games/engines/cards/Hand";
 
 it("resolves ordered plays and discards atomically", () => {
   const a = { id: "a" },

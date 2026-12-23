@@ -1,8 +1,8 @@
-import { defaults, ClocklessPuzzle, move, puzzle } from "../fixtures/puzzle";
+import { defaults, ClocklessPuzzle, move, puzzle } from "../../fixtures/puzzle";
 
-import { GameServer } from "../../src/server/GameServer";
-import { commands } from "../../src/protocol/commands";
-import { partyCommands } from "../../src/games/party/commands/partyCommands";
+import { GameServer } from "../../../src/server/GameServer";
+import { commands } from "../../../src/protocol/commands";
+import { partyCommands } from "../../../src/games/party/commands/partyCommands";
 import { it, expect, vi } from "vitest";
 it("runs a game without a clock, decks or party-specific settings", () => {
   const broadcast = vi.fn();

@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { starterPack } from "../../../src/games/party/packs/builtIns";
-import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
-import { PartyCardRules } from "../../../src/games/engines/cards/party/rules/PartyCardRules";
+import { starterPack } from "../../../../../src/games/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../../../src/games/party/config/defaults";
+import { PartyCardRules } from "../../../../../src/games/engines/cards/party/rules/PartyCardRules";
 import {
   gameProgress,
   recordScores,
-} from "../../../src/games/engines/cards/party/rules/scoreHistory";
-import type { Player } from "../../../src/shared/players";
-import type { LobbySnapshot } from "../../../src/games/engines/cards/party/types";
+} from "../../../../../src/games/engines/cards/party/rules/scoreHistory";
+import type { Player } from "../../../../../src/shared/players";
+import type { LobbySnapshot } from "../../../../../src/games/engines/cards/party/types";
 const rules = new PartyCardRules();
 
 const players: Player[] = [

@@ -1,15 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { starterPack } from "../../../src/games/party/packs/builtIns";
-import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
-import { PartyCardRules } from "../../../src/games/engines/cards/party/rules/PartyCardRules";
-import type { Player } from "../../../src/shared/players";
-import type { GameSettings } from "../../../src/games/engines/cards/party/types";
+import { starterPack } from "../../../../../src/games/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../../../src/games/party/config/defaults";
+import { PartyCardRules } from "../../../../../src/games/engines/cards/party/rules/PartyCardRules";
+import type { Player } from "../../../../../src/shared/players";
+import type { GameSettings } from "../../../../../src/games/engines/cards/party/types";
 import {
   createWinRule,
   selectWinCondition,
   isGameComplete,
   nextStageIndex,
-} from "../../../src/games/engines/cards/party/rules/win/winCondition";
+} from "../../../../../src/games/engines/cards/party/rules/win/winCondition";
 const rules = new PartyCardRules();
 
 const players: Player[] = ["one", "two", "three"].map((id) => ({

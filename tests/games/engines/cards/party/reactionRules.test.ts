@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate } from "../../../src/games/party/config/defaults";
-import { canReactDuringPhase } from "../../../src/games/engines/cards/party/rules/reactions/ReactionRules";
-import type { LobbySnapshot } from "../../../src/games/engines/cards/party/types";
+import { defaultGameTemplate } from "../../../../../src/games/party/config/defaults";
+import { canReactDuringPhase } from "../../../../../src/games/engines/cards/party/rules/reactions/ReactionRules";
+import type { LobbySnapshot } from "../../../../../src/games/engines/cards/party/types";
 
 const phases: LobbySnapshot["phase"][] = [
   "lobby",
