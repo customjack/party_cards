@@ -1,11 +1,9 @@
 import { canReactDuringPhase } from "../rules/reactionRules";
 import { type Player } from "../../../../shared/players";
-import { REACTIONS, type GameRuntime, type ReactionId } from "../types";
+import { REACTIONS, type GameRuntime, type Reaction } from "../types";
 import type { PartyCardGameEngine } from "../PartyCardGameEngine";
 import { isRecord } from "../../../../protocol/commands/validation";
 import { PartyCommand } from "./PartyCommand";
-
-type Reaction = { targetPlayerId: string; reaction: ReactionId };
 
 export class ReactToCards extends PartyCommand<Reaction> {
   readonly type = "REACT";

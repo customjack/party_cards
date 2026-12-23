@@ -1,6 +1,9 @@
 import { Plus, Trash2 } from "lucide-react";
 import { useRef, useState } from "react";
-import { isBuiltInPack, starterPack } from "../../engines/cards/party/defaults";
+import {
+  isBuiltInPack,
+  starterPack,
+} from "../../engines/cards/party/packs/builtIns";
 import type {
   BlackCard,
   CardPack,

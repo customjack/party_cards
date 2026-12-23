@@ -1,10 +1,8 @@
 import { remainingDiscards } from "../../../src/engines/cards/party/rules/discards";
 import { describe, expect, it } from "vitest";
-import {
-  defaultGameTemplate,
-  starterPack,
-} from "../../../src/engines/cards/party/defaults";
-import { PartyCardRules } from "../../../src/engines/cards/party/PartyCardRules";
+import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
+import { PartyCardRules } from "../../../src/engines/cards/party/rules/PartyCardRules";
 import type { Player } from "../../../src/shared/players";
 import type { CardPack } from "../../../src/engines/cards/party/types";
 import { cardsToPick } from "../../../src/engines/cards/party/rules/cardRules";

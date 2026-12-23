@@ -7,12 +7,12 @@ import type { Player } from "../../../shared/players";
 import { GameClock } from "../../clock/GameClock";
 import { CardGameEngine } from "../CardGameEngine";
 import { partyConfig } from "./config/partyConfig";
-import { PartyCardRules } from "./PartyCardRules";
+import { PartyCardRules } from "./rules/PartyCardRules";
 import { recordScores } from "./rules/scoreHistory";
-import { createWinRule, nextStageIndex } from "./winCondition";
+import { createWinRule, nextStageIndex } from "./rules/win/winCondition";
 import type { WinRule } from "./rules/win/WinRule";
 import type { CardPack, LobbySnapshot } from "./types";
-import { projectSnapshot } from "./projectSnapshot";
+import { projectSnapshot } from "./snapshots/projectSnapshot";
 
 export class PartyCardGameEngine extends CardGameEngine<
   LobbySnapshot,

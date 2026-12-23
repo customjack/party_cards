@@ -1,6 +1,6 @@
 import { cardEngines, engineFor } from "../../engines/cards/party/definition";
 import { TopBar } from "../layout/TopBar";
-import { createWinRule } from "../../engines/cards/party/winCondition";
+import { createWinRule } from "../../engines/cards/party/rules/win/winCondition";
 import { CinematicViewport } from "../game/viewport/CinematicViewport";
 import { usePersonalSettings } from "../personal/PersonalSettings";
 import { AvatarGlyph } from "../profile/AvatarGlyph";

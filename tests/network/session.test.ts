@@ -3,10 +3,8 @@ import { pack, unpack } from "peerjs-js-binarypack";
 import { isTimerPaused, timerSeconds } from "../../src/engines/clock/timer";
 import type { LobbySnapshot } from "../../src/engines/cards/party/types";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  defaultGameTemplate,
-  starterPack,
-} from "../../src/engines/cards/party/defaults";
+import { starterPack } from "../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../src/engines/cards/party/config/defaults";
 import { SettingsRepository } from "../../src/services/storage";
 import { HostSession } from "../../src/network/session";
 

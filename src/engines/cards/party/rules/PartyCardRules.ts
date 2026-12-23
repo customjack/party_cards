@@ -1,7 +1,7 @@
-import { remainingDiscards } from "./rules/discards";
-import { Deck } from "../Deck";
-import { Hand } from "../Hand";
-import type { Player } from "../../../shared/players";
+import { remainingDiscards } from "./discards";
+import { Deck } from "../../Deck";
+import { Hand } from "../../Hand";
+import type { Player } from "../../../../shared/players";
 import type {
   BlackCard,
   CardPack,
@@ -10,7 +10,7 @@ import type {
   ReactionLimit,
   RoundSettings,
   WhiteCard,
-} from "./types";
+} from "../types";
 
 export class PartyCardRules {
   createStage(

@@ -1,9 +1,9 @@
 import {
   selectWinCondition,
   winConditions,
-} from "../../engines/cards/party/winCondition";
+} from "../../engines/cards/party/rules/win/winCondition";
 import { Plus } from "lucide-react";
-import { createRound } from "../../engines/cards/party/defaults";
+import { createRound } from "../../engines/cards/party/config/defaults";
 import {
   type CardPack,
   type GameSettings,

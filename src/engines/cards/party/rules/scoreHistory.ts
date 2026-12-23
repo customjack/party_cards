@@ -1,4 +1,4 @@
-import { createWinRule } from "../winCondition";
+import { createWinRule } from "./win/winCondition";
 import type { Player } from "../../../../shared/players";
 import type { GameRuntime, LobbySnapshot, ScoreHistoryPoint } from "../types";
 

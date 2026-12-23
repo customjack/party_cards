@@ -1,6 +1,6 @@
 import type { LobbySnapshot } from "../../engines/cards/party/types";
 import type { CommandMessage } from "../../protocol/commands";
-import { PlayerActions } from "../../engines/cards/party/PlayerActions";
+import { PlayerActions } from "../../engines/cards/party/commands/PlayerActions";
 import type { RoomAdmin } from "../../server/GameServer";
 
 export type { PlayerActions };

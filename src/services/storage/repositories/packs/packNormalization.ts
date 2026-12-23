@@ -1,5 +1,5 @@
 import { validImageData } from "../../../images";
-import { getBuiltInPack } from "../../../../engines/cards/party/defaults";
+import { getBuiltInPack } from "../../../../engines/cards/party/packs/builtIns";
 import { cardsToPick } from "../../../../engines/cards/party/rules/cardRules";
 import {
   type BlackCard,

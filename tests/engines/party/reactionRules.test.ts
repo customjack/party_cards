@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultGameTemplate } from "../../../src/engines/cards/party/defaults";
+import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
 import { canReactDuringPhase } from "../../../src/engines/cards/party/rules/reactionRules";
 import type { LobbySnapshot } from "../../../src/engines/cards/party/types";
 

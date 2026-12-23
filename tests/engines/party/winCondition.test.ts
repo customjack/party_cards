@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
-import {
-  defaultGameTemplate,
-  starterPack,
-} from "../../../src/engines/cards/party/defaults";
-import { PartyCardRules } from "../../../src/engines/cards/party/PartyCardRules";
+import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
+import { PartyCardRules } from "../../../src/engines/cards/party/rules/PartyCardRules";
 import type { Player } from "../../../src/shared/players";
 import type { GameSettings } from "../../../src/engines/cards/party/types";
 import {
@@ -11,7 +9,7 @@ import {
   selectWinCondition,
   isGameComplete,
   nextStageIndex,
-} from "../../../src/engines/cards/party/winCondition";
+} from "../../../src/engines/cards/party/rules/win/winCondition";
 const rules = new PartyCardRules();
 
 const players: Player[] = ["one", "two", "three"].map((id) => ({

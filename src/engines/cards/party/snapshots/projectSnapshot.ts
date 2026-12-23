@@ -1,4 +1,4 @@
-import type { LobbySnapshot } from "./types";
+import type { LobbySnapshot } from "../types";
 export function projectSnapshot(
   state: LobbySnapshot,
   playerId: string,

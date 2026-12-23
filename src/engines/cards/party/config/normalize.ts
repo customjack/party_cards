@@ -1,4 +1,4 @@
-import { isTargetType } from "../winCondition";
+import { isTargetType } from "../rules/win/winCondition";
 import { defaultGameTemplate } from "./defaults";
 import {
   REACTIONS,

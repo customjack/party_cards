@@ -1,5 +1,5 @@
 import { GamePhase } from "../../../phases/GamePhase";
-import type { PartyCardRules } from "../PartyCardRules";
+import type { PartyCardRules } from "../rules/PartyCardRules";
 import type { WinRule } from "../rules/win/WinRule";
 import type {
   GameRuntime,

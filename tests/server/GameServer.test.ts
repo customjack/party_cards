@@ -5,14 +5,12 @@ import type {
   CardPack,
 } from "../../src/engines/cards/party/types";
 import { describe, expect, it, vi } from "vitest";
-import {
-  defaultGameTemplate,
-  starterPack,
-} from "../../src/engines/cards/party/defaults";
+import { starterPack } from "../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../src/engines/cards/party/config/defaults";
 import type { Player } from "../../src/shared/players";
 import { GameServer, type ServerOptions } from "../../src/server/GameServer";
 import type { HostEvent } from "../../src/protocol/events";
-import { PlayerActions } from "../../src/engines/cards/party/PlayerActions";
+import { PlayerActions } from "../../src/engines/cards/party/commands/PlayerActions";
 import {
   commands,
   createCommandRegistry,

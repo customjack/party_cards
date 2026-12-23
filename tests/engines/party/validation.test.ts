@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  defaultGameTemplate,
-  starterPack,
-} from "../../../src/engines/cards/party/defaults";
+import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
 import { SettingsValidator } from "../../../src/engines/cards/party/config/validation";
 
 describe("stage pack pools", () => {

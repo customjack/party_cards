@@ -3,11 +3,11 @@ import type {
   GameSettings,
   RoundSettings,
   WinCondition,
-} from "./types";
-import type { WinRule } from "./rules/win/WinRule";
-import { AllStagesRule } from "./rules/win/AllStagesRule";
-import { RoundCountRule } from "./rules/win/targets/RoundCountRule";
-import { ScoreTargetRule } from "./rules/win/targets/ScoreTargetRule";
+} from "../../types";
+import type { WinRule } from "./WinRule";
+import { AllStagesRule } from "./AllStagesRule";
+import { RoundCountRule } from "./targets/RoundCountRule";
+import { ScoreTargetRule } from "./targets/ScoreTargetRule";
 
 type TargetType = Extract<WinCondition, { target: number }>["type"];
 

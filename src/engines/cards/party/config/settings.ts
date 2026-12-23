@@ -1,5 +1,5 @@
 import type { RoomSettings } from "../../../state";
-import type { ReactionId, ReactionLimit } from "../types";
+import type { ReactionId, ReactionLimit } from "../types/reactions";
 
 export type WinCondition =
   | { type: "all-stages" }

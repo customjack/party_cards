@@ -5,11 +5,9 @@ import {
   databaseDelete,
   databaseRead,
 } from "../../src/services/storage/database";
-import {
-  defaultGameTemplate,
-  starterPack,
-} from "../../src/engines/cards/party/defaults";
-import { PartyCardRules } from "../../src/engines/cards/party/PartyCardRules";
+import { starterPack } from "../../src/engines/cards/party/packs/builtIns";
+import { defaultGameTemplate } from "../../src/engines/cards/party/config/defaults";
+import { PartyCardRules } from "../../src/engines/cards/party/rules/PartyCardRules";
 import type { CardPack } from "../../src/engines/cards/party/types";
 import { validImageData } from "../../src/services/images";
 const rules = new PartyCardRules();
