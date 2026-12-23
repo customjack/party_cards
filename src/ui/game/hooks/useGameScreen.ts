@@ -1,15 +1,18 @@
+import type { CardPresentation } from "../../engines/cardPresentations";
 import { type LobbySnapshot } from "../../../engines/cards/party/types";
 import type { GameSession } from "../../../network/session";
 import { useCountdown } from "./useCountdown";
 import { useCardDensity } from "./useCardDensity";
 
-export function useGameScreen(snapshot: LobbySnapshot, session: GameSession) {
+export function useGameScreen(
+  snapshot: LobbySnapshot,
+  session: GameSession,
+  presentation: CardPresentation,
+) {
   const { handDensity, changeDensity } = useCardDensity();
-  const game = snapshot.game!,
-    round = snapshot.settings.rounds[game.roundIndex],
-    me = snapshot.players.find((player) => player.id === session.localPlayerId),
-    judge = snapshot.players.find((player) => player.id === game.judgeId),
-    seconds = useCountdown(snapshot);
+  const turn = presentation.turnFor(snapshot, session.localPlayerId);
+  const { game, round, me, judge } = turn;
+  const seconds = useCountdown(snapshot);
   const admin = session.admin;
   const stopGame = () => {
     if (
@@ -32,6 +35,7 @@ export function useGameScreen(snapshot: LobbySnapshot, session: GameSession) {
   };
 
   return {
+    turn,
     handDensity,
     changeDensity,
     game,

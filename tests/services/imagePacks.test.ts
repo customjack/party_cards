@@ -116,7 +116,9 @@ describe("image packs", () => {
     const game = rules.stages.create(defaultGameTemplate.rounds[0], players, [
       pack,
     ]);
-    expect(rules.submit(game, "host", [game.hands.host[0].id])).toBe(true);
+    expect(
+      rules.submissions.submit(game, "host", [game.hands.host[0].id]),
+    ).toBe(true);
     expect(game.blackCard.imageId).toBe("images:picture");
     expect(JSON.stringify(game)).not.toContain("data:image/");
     const textPack = normalizePack({

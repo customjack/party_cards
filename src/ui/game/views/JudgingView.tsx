@@ -4,11 +4,10 @@ import { CardImage } from "../../cards/CardImage";
 import { Lock, SmilePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
-  REACTIONS,
   type ReactionId,
   type WhiteCard,
 } from "../../../engines/cards/party/types";
-import { canReactDuringPhase } from "../../../engines/cards/party/rules/reactionRules";
+
 import { ReactionIcon } from "../reactions/ReactionIcon";
 import { BlackCardView } from "./BlackCardView";
 
@@ -26,15 +25,10 @@ export function JudgingView({ snapshot, session, screen }: GameScreenProps) {
       .map((id) => ({ id, cards: game.submissions[id] }))
       .filter((entry) => entry.cards?.length),
     isJudge = me?.id === game.judgeId,
-    showAuthor = snapshot.phase === "results" || !round.anonymousSubmissions,
-    myReactions = me ? (game.reactions[me.id] ?? []) : [];
+    showAuthor = snapshot.phase === "results" || !round.anonymousSubmissions;
   const selectedWinner = submissions.find(
     (submission) => submission.id === selectedWinnerId,
   );
-  const withinReactionLimit = (
-    limit: typeof round.maxReactionsPerPlayer,
-    count: number,
-  ) => limit === "unlimited" || count < limit;
   const react = (targetPlayerId: string, reaction: ReactionId) => {
     if (!me) return;
     session.player.react(targetPlayerId, reaction);
@@ -70,32 +64,8 @@ export function JudgingView({ snapshot, session, screen }: GameScreenProps) {
         </label>
         <div className={`submission-grid density-${handDensity}`}>
           {submissions.map((submission, index) => {
-            const reactionCounts = REACTIONS.map((reaction) => ({
-              ...reaction,
-              count: Object.values(game.reactions)
-                .flat()
-                .filter(
-                  (item) =>
-                    item.targetPlayerId === submission.id &&
-                    item.reaction === reaction.id,
-                ).length,
-            })).filter((reaction) => reaction.count);
-            const reactionsForCard = myReactions.filter(
-              (reaction) => reaction.targetPlayerId === submission.id,
-            ).length;
-            const canReact =
-              canReactDuringPhase(snapshot.phase, round) &&
-              me &&
-              (!me.spectator || snapshot.settings.allowSpectatorReactions) &&
-              submission.id !== me.id &&
-              withinReactionLimit(
-                round.maxReactionsPerPlayer,
-                myReactions.length,
-              ) &&
-              withinReactionLimit(
-                round.maxReactionsPerTarget,
-                reactionsForCard,
-              );
+            const reactionCounts = screen.turn.reactionCounts(submission.id);
+            const canReact = screen.turn.canReact(submission.id);
             return (
               <article
                 className={`submission-stack ${game.winnerId === submission.id ? "winner" : ""} ${snapshot.phase === "judging" && isJudge && selectedWinnerId === submission.id ? "winner-selected" : ""}`}

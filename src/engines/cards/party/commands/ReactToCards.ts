@@ -1,4 +1,3 @@
-import { canReactDuringPhase } from "../rules/reactionRules";
 import { type Player } from "../../../../shared/players";
 import { REACTIONS, type GameRuntime, type Reaction } from "../types";
 import type { PartyCardGameEngine } from "../PartyCardGameEngine";
@@ -19,24 +18,9 @@ export class ReactToCards extends PartyCommand<Reaction> {
   protected apply(
     engine: PartyCardGameEngine,
     player: Player,
-    game: GameRuntime,
-    { targetPlayerId, reaction }: Reaction,
+    _game: GameRuntime,
+    choice: Reaction,
   ) {
-    const round = engine.currentRound();
-    if (
-      !canReactDuringPhase(engine.state.phase, round) ||
-      (player.spectator && !engine.state.settings.allowSpectatorReactions) ||
-      !Object.hasOwn(game.submissions, targetPlayerId)
-    )
-      return false;
-    return engine.rules.react(
-      game,
-      player.id,
-      targetPlayerId,
-      reaction,
-      round.reactionPoints[reaction] ?? 0,
-      round.maxReactionsPerPlayer,
-      round.maxReactionsPerTarget,
-    );
+    return engine.rules.reactions.react(engine.state, player, choice);
   }
 }

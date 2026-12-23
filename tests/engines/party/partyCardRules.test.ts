@@ -1,4 +1,3 @@
-import { remainingDiscards } from "../../../src/engines/cards/party/rules/discards";
 import { describe, expect, it } from "vitest";
 import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
 import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
@@ -81,18 +80,28 @@ describe("PartyCardRules", () => {
     game.blackCard = { id: "single", text: "____", pick: 1 };
     const targets = roster.filter((player) => player.id !== game.judgeId);
     for (const target of targets)
-      rules.submit(game, target.id, [game.hands[target.id][0].id]);
-    expect(rules.react(game, game.judgeId, targets[0].id, "brilliant", 3)).toBe(
-      true,
-    );
+      rules.submissions.submit(game, target.id, [game.hands[target.id][0].id]);
+    const settings = structuredClone(defaultGameTemplate);
+    settings.rounds[0].reactionPoints.brilliant = 3;
+    const state = {
+      settings,
+      game,
+      players: roster,
+      phase: "judging" as const,
+      roomCode: "TEST",
+      serverTime: 0,
+      selectedPackIds: [],
+    };
+    const react = (targetPlayerId: string, reaction: "brilliant" | "good") =>
+      rules.reactions.react(state, roster[0], { targetPlayerId, reaction });
+    expect(react(targets[0].id, "brilliant")).toBe(true);
     expect(game.reactionTotals[targets[0].id].brilliant).toBe(1);
     expect(game.scores[targets[0].id]).toBe(3);
-    expect(rules.react(game, game.judgeId, targets[0].id, "good", 3)).toBe(
-      false,
-    );
-    expect(rules.react(game, game.judgeId, targets[1].id, "good", 0)).toBe(
-      true,
-    );
+    expect(react(targets[0].id, "good")).toBe(false);
+    expect(react(targets[1].id, "good")).toBe(true);
+    expect(rules.reactions.counts(game)(targets[0].id)).toEqual([
+      { id: "brilliant", label: "Brilliant", count: 1 },
+    ]);
   });
 
   it("deals a complete private hand to every player in a large lobby", () => {
@@ -173,9 +182,11 @@ describe("PartyCardRules", () => {
     game.blackCard = { id: "pick-two", text: "____ and ____", pick: 2 };
     const submitter = players(4).find((player) => player.id !== game.judgeId)!,
       cards = game.hands[submitter.id].slice(0, 2);
-    expect(rules.submit(game, submitter.id, [cards[0].id])).toBe(false);
+    expect(rules.submissions.submit(game, submitter.id, [cards[0].id])).toBe(
+      false,
+    );
     expect(
-      rules.submit(
+      rules.submissions.submit(
         game,
         submitter.id,
         cards.map((card) => card.id),
@@ -193,9 +204,11 @@ describe("PartyCardRules", () => {
     const blank = { id: "blank", text: "", blank: true };
     game.blackCard = { id: "single", text: "Why ____?", pick: 1 };
     game.hands[submitter.id] = [blank];
-    expect(rules.submit(game, submitter.id, [blank.id])).toBe(false);
+    expect(rules.submissions.submit(game, submitter.id, [blank.id])).toBe(
+      false,
+    );
     expect(
-      rules.submit(game, submitter.id, [blank.id], {
+      rules.submissions.submit(game, submitter.id, [blank.id], {
         [blank.id]: "  My custom response  ",
       }),
     ).toBe(true);
@@ -223,7 +236,9 @@ describe("PartyCardRules", () => {
       firstJudge = game.judgeId,
       submitter = roster.find((player) => player.id !== firstJudge)!;
     const originalSize = game.hands[submitter.id].length;
-    rules.submit(game, submitter.id, [game.hands[submitter.id][0].id]);
+    rules.submissions.submit(game, submitter.id, [
+      game.hands[submitter.id][0].id,
+    ]);
     rules.stages.prepareNextHand(game, round, roster);
     expect(game.judgeId).not.toBe(firstJudge);
     expect(game.hands[submitter.id]).toHaveLength(originalSize);
@@ -249,7 +264,7 @@ describe("PartyCardRules", () => {
       ),
       winner = players(3).find((player) => player.id !== game.judgeId)!;
     expect(
-      rules.submit(
+      rules.submissions.submit(
         game,
         winner.id,
         game.hands[winner.id]
@@ -257,8 +272,8 @@ describe("PartyCardRules", () => {
           .map((card) => card.id),
       ),
     ).toBe(true);
-    expect(rules.chooseWinner(game, "missing", 2)).toBe(false);
-    expect(rules.chooseWinner(game, winner.id, 2)).toBe(true);
+    expect(rules.submissions.chooseWinner(game, "missing", 2)).toBe(false);
+    expect(rules.submissions.chooseWinner(game, winner.id, 2)).toBe(true);
     expect(game.scores[winner.id]).toBe(2);
   });
 });
@@ -284,23 +299,29 @@ describe("discards", () => {
   it("enforces turn limits per player and refills discarded and played cards next hand", () => {
     const { roster, round, game } = setup();
     const card = game.hands.p1[0];
-    expect(rules.discard(game, round, "p1", [card.id])).toBe(true);
+    expect(rules.discards.discard(game, round, "p1", [card.id])).toBe(true);
     expect(game.hands.p1).toHaveLength(round.handSize - 1);
     expect(game.whiteDiscard).toContainEqual(card);
-    expect(rules.discard(game, round, "p1", [game.hands.p1[0].id])).toBe(false);
-    expect(rules.discard(game, round, "p2", [game.hands.p2[0].id])).toBe(true);
-    expect(rules.submit(game, "p1", [game.hands.p1[0].id])).toBe(true);
+    expect(
+      rules.discards.discard(game, round, "p1", [game.hands.p1[0].id]),
+    ).toBe(false);
+    expect(
+      rules.discards.discard(game, round, "p2", [game.hands.p2[0].id]),
+    ).toBe(true);
+    expect(rules.submissions.submit(game, "p1", [game.hands.p1[0].id])).toBe(
+      true,
+    );
     rules.stages.prepareNextHand(game, round, roster);
     expect(game.hands.p1).toHaveLength(round.handSize);
     expect(game.hands.p2).toHaveLength(round.handSize);
-    expect(remainingDiscards(game, round, "p1")).toBe(1);
+    expect(rules.discards.remaining(game, round, "p1")).toBe(1);
     expect(game.discardsThisStage.p1).toBe(1);
   });
 
   it("counts cards across requests and hands and resets the stage allowance", () => {
     const { roster, round, game } = setup(2, 3);
     expect(
-      rules.discard(
+      rules.discards.discard(
         game,
         round,
         "p1",
@@ -308,20 +329,22 @@ describe("discards", () => {
       ),
     ).toBe(true);
     rules.stages.prepareNextHand(game, round, roster);
-    expect(remainingDiscards(game, round, "p1")).toBe(1);
+    expect(rules.discards.remaining(game, round, "p1")).toBe(1);
     expect(
-      rules.discard(
+      rules.discards.discard(
         game,
         round,
         "p1",
         game.hands.p1.slice(0, 2).map((c) => c.id),
       ),
     ).toBe(false);
-    expect(rules.discard(game, round, "p1", [game.hands.p1[0].id])).toBe(true);
+    expect(
+      rules.discards.discard(game, round, "p1", [game.hands.p1[0].id]),
+    ).toBe(true);
     rules.stages.prepareNextHand(game, round, roster);
-    expect(remainingDiscards(game, round, "p1")).toBe(0);
+    expect(rules.discards.remaining(game, round, "p1")).toBe(0);
     const next = rules.stages.create(round, roster, [starterPack]);
-    expect(remainingDiscards(next, round, "p1")).toBe(2);
+    expect(rules.discards.remaining(next, round, "p1")).toBe(2);
   });
 
   it("rejects invalid, duplicate, foreign and locked cards without mutation", () => {
@@ -333,29 +356,37 @@ describe("discards", () => {
       [game.hands.p2[0].id],
       [game.hands.p1[0].id, game.hands.p1[0].id],
     ])
-      expect(rules.discard(game, round, "p1", ids)).toBe(false);
-    expect(rules.discard(game, round, "missing", [game.hands.p1[0].id])).toBe(
-      false,
-    );
+      expect(rules.discards.discard(game, round, "p1", ids)).toBe(false);
+    expect(
+      rules.discards.discard(game, round, "missing", [game.hands.p1[0].id]),
+    ).toBe(false);
     expect(game).toEqual(original);
-    rules.submit(game, "p1", [game.hands.p1[0].id]);
-    expect(rules.discard(game, round, "p1", [game.hands.p1[1].id])).toBe(false);
-    rules.unlock(game, "p1");
-    expect(rules.discard(game, round, "p1", [game.hands.p1[1].id])).toBe(true);
+    rules.submissions.submit(game, "p1", [game.hands.p1[0].id]);
+    expect(
+      rules.discards.discard(game, round, "p1", [game.hands.p1[1].id]),
+    ).toBe(false);
+    rules.submissions.unlock(game, "p1");
+    expect(
+      rules.discards.discard(game, round, "p1", [game.hands.p1[1].id]),
+    ).toBe(true);
   });
 
   it("keeps enough cards for multi-card prompts and allows zero to disable discards", () => {
     const { round, game } = setup(20);
     game.blackCard.pick = 2;
     const ids = game.hands.p1.map((c) => c.id);
-    expect(rules.discard(game, round, "p1", ids.slice(1))).toBe(false);
+    expect(rules.discards.discard(game, round, "p1", ids.slice(1))).toBe(false);
     expect(
-      rules.discard(game, { ...round, maxDiscardsPerTurn: 0 }, "p1", [ids[0]]),
+      rules.discards.discard(game, { ...round, maxDiscardsPerTurn: 0 }, "p1", [
+        ids[0],
+      ]),
     ).toBe(false);
     expect(
-      rules.discard(game, { ...round, maxDiscardsPerStage: 0 }, "p1", [ids[0]]),
+      rules.discards.discard(game, { ...round, maxDiscardsPerStage: 0 }, "p1", [
+        ids[0],
+      ]),
     ).toBe(false);
-    expect(rules.discard(game, round, "p1", ids.slice(2))).toBe(true);
+    expect(rules.discards.discard(game, round, "p1", ids.slice(2))).toBe(true);
     expect(game.hands.p1).toHaveLength(2);
   });
 });
@@ -386,8 +417,10 @@ describe("hands between stages", () => {
   it("keeps unplayed cards, replaces played/discarded cards from the new pool, and does not mutate the old state", () => {
     const previous = rules.stages.create(round, roster, [pack("old")]);
     const [played, discarded, ...retained] = previous.hands.p1;
-    expect(rules.discard(previous, round, "p1", [discarded.id])).toBe(true);
-    expect(rules.submit(previous, "p1", [played.id])).toBe(true);
+    expect(rules.discards.discard(previous, round, "p1", [discarded.id])).toBe(
+      true,
+    );
+    expect(rules.submissions.submit(previous, "p1", [played.id])).toBe(true);
     const original = structuredClone(previous);
     const next = transition(previous);
     expect(previous).toEqual(original);
@@ -427,9 +460,9 @@ describe("hands between stages", () => {
     expect(new Set(cards.map((card) => card.id)).size).toBe(cards.length);
     const differentPool = transition(previous);
     const foreignCard = differentPool.hands.p1[0];
-    expect(rules.discard(differentPool, round, "p1", [foreignCard.id])).toBe(
-      true,
-    );
+    expect(
+      rules.discards.discard(differentPool, round, "p1", [foreignCard.id]),
+    ).toBe(true);
     // Exhaust the new pool: its discard pile must not reintroduce the old pool.
     differentPool.whiteDeck = [];
     rules.stages.prepareNextHand(differentPool, round, roster);

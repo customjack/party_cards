@@ -144,7 +144,7 @@ export class PartyCardGameEngine extends CardGameEngine<
     const game = this.state.game;
     if (!game || !player.spectator) return;
     if (["answering", "reveal", "judging"].includes(this.state.phase)) {
-      this.rules.unlock(game, player.id);
+      this.rules.submissions.unlock(game, player.id);
       game.revealOrder = game.revealOrder.filter((id) => id !== player.id);
     }
     this.replaceJudge(player.id);
@@ -161,7 +161,7 @@ export class PartyCardGameEngine extends CardGameEngine<
       this.state.phase === "answering" &&
       !this.currentRound().allowJudgeToSubmit
     )
-      this.rules.unlock(game, game.judgeId);
+      this.rules.submissions.unlock(game, game.judgeId);
   }
 
   override onPlayerRemoved(playerId: string) {
@@ -172,16 +172,9 @@ export class PartyCardGameEngine extends CardGameEngine<
     delete game.discardsThisStage[playerId];
     delete game.submissions[playerId];
     delete game.scores[playerId];
-    delete game.reactions[playerId];
-    delete game.reactionTotals[playerId];
+    this.rules.reactions.removePlayer(game, playerId);
     game.lockedPlayerIds = game.lockedPlayerIds.filter((id) => id !== playerId);
     game.revealOrder = game.revealOrder.filter((id) => id !== playerId);
-    Object.values(game.reactions).forEach((reactions) => {
-      const remaining = reactions.filter(
-        (reaction) => reaction.targetPlayerId !== playerId,
-      );
-      reactions.splice(0, reactions.length, ...remaining);
-    });
     if (game.winnerId === playerId) game.winnerId = undefined;
     this.replaceJudge(playerId);
   }

@@ -24,7 +24,7 @@ export class ChooseWinner extends PartyCommand<Winner> {
       player.spectator ||
       player.id !== game.judgeId ||
       !Object.hasOwn(game.submissions, playerId) ||
-      !engine.rules.chooseWinner(
+      !engine.rules.submissions.chooseWinner(
         game,
         playerId,
         engine.currentRound().winnerPoints,

@@ -25,7 +25,12 @@ export class DiscardCards extends PartyCommand<Discard> {
     return (
       engine.state.phase === "answering" &&
       !player.spectator &&
-      engine.rules.discard(game, engine.currentRound(), player.id, cardIds)
+      engine.rules.discards.discard(
+        game,
+        engine.currentRound(),
+        player.id,
+        cardIds,
+      )
     );
   }
 }

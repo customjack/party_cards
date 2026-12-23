@@ -10,7 +10,8 @@ export class JudgingPhase extends PartyGamePhase {
     if (!game.winnerId) {
       const choices = Object.keys(game.submissions);
       const winner = choices[Math.floor(Math.random() * choices.length)];
-      if (winner) rules.chooseWinner(game, winner, round.winnerPoints);
+      if (winner)
+        rules.submissions.chooseWinner(game, winner, round.winnerPoints);
     }
     return "results" as const;
   }

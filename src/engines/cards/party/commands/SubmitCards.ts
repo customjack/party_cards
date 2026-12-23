@@ -37,14 +37,14 @@ export class SubmitCards extends PartyCommand<Submission> {
     )
       return false;
     const round = engine.currentRound();
-    const eligible = engine.rules.eligibleSubmitters(
+    const eligible = engine.rules.submissions.eligibleSubmitters(
       game,
       round,
       state.players,
     );
     if (
       !eligible.includes(player.id) ||
-      !engine.rules.submit(game, player.id, cardIds, blankAnswers)
+      !engine.rules.submissions.submit(game, player.id, cardIds, blankAnswers)
     )
       return false;
     if (

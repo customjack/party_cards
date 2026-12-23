@@ -2,11 +2,10 @@ import type { GameScreenProps } from "../GameScreenProps";
 import { CardImage } from "../../cards/CardImage";
 import { Crown, Lock, Trash2, Unlock } from "lucide-react";
 import { useEffect, useState } from "react";
-import { remainingDiscards as discardAllowance } from "../../../engines/cards/party/rules/discards";
 import { PlayerProgress } from "../PlayerProgress";
 import { BlackCardView } from "./BlackCardView";
 
-export function AnsweringView({ snapshot, session, screen }: GameScreenProps) {
+export function AnsweringView({ session, screen }: GameScreenProps) {
   const { handDensity, changeDensity, game, round, me, judge } = screen;
   const [discardMode, setDiscardMode] = useState(false),
     [selected, setSelected] = useState<string[]>([]),
@@ -16,11 +15,10 @@ export function AnsweringView({ snapshot, session, screen }: GameScreenProps) {
     setSelected([]);
     setBlankAnswers({});
   }, [game.totalHandIndex, me?.id]);
-  const eligible =
-      !me?.spectator && (round.allowJudgeToSubmit || me?.id !== game.judgeId),
-    locked = Boolean(me && game.lockedPlayerIds.includes(me.id)),
+  const { canAnswer: eligible, remainingDiscards } = screen.turn;
+  const locked = Boolean(me && game.lockedPlayerIds.includes(me.id)),
     hand = me ? (game.hands[me.id] ?? []) : [];
-  const remainingDiscards = me ? discardAllowance(game, round, me.id) : 0;
+
   const selectionLimit = discardMode
     ? Math.min(
         remainingDiscards,
@@ -43,7 +41,7 @@ export function AnsweringView({ snapshot, session, screen }: GameScreenProps) {
   });
   return (
     <>
-      <PlayerProgress snapshot={snapshot} />
+      <PlayerProgress turn={screen.turn} />
       <section className="table-stage">
         <BlackCardView
           imageId={game.blackCard.imageId}

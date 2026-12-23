@@ -7,14 +7,21 @@ import { useGameScreen } from "./hooks/useGameScreen";
 import type { GameViewProps } from "./GameScreenProps";
 
 export function GameView(props: GameViewProps) {
+  if (props.snapshot.phase === "lobby" || !props.snapshot.game) return null;
+  return <ActiveGame {...props} phase={props.snapshot.phase} />;
+}
+
+function ActiveGame({
+  phase,
+  ...props
+}: GameViewProps & {
+  phase: Exclude<GameViewProps["snapshot"]["phase"], "lobby">;
+}) {
   const { snapshot, session, connectionState } = props;
   const { preferences } = usePersonalSettings();
-  const screen = useGameScreen(snapshot, session);
-  const phase = snapshot.phase;
-  if (phase === "lobby") return null;
-  const { View, className, header } = presentationFor(snapshot.settings).phases[
-    phase
-  ];
+  const presentation = presentationFor(snapshot.settings);
+  const screen = useGameScreen(snapshot, session, presentation);
+  const { View, className, header } = presentation.phases[phase];
   return (
     <main
       className={(preferences.cinematic ? "cinematic-mode " : "") + className}

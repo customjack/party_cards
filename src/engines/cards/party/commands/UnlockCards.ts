@@ -19,7 +19,7 @@ export class UnlockCards extends PartyCommand {
       !game.lockedPlayerIds.includes(player.id)
     )
       return false;
-    engine.rules.unlock(game, player.id);
+    engine.rules.submissions.unlock(game, player.id);
     return true;
   }
 }

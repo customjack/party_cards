@@ -6,7 +6,7 @@ export class AnsweringPhase extends PartyGamePhase {
     return round.answerTimeSeconds;
   }
   advance({ game, rules, round, state }: PartyPhaseContext) {
-    rules.autoSubmit(game, round, state.players);
+    rules.submissions.autoSubmit(game, round, state.players);
     return "reveal" as const;
   }
 }
