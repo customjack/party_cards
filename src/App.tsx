@@ -4,7 +4,7 @@ import { useEffect, useState, type ComponentType } from "react";
 import { JoinCard } from "./ui/lobby/JoinCard";
 import { ClientSession } from "./network/session";
 import type { GameCatalog } from "./ui/application/GameCatalog";
-import type { BackProps } from "./ui/application/GameApplication";
+import type { BackProps } from "./games/GamePlugin";
 import type { ActiveRoom } from "./ui/application/RoomScreen";
 
 export default function App({ catalog }: { catalog: GameCatalog }) {

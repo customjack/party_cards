@@ -1,9 +1,8 @@
+import {games} from "../../src/games/installed";
+import { partyPlugin } from "../../src/games/party/plugin";
 import { afterEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import {
-  createCardApplication,
-  partyApplication,
-} from "../../src/games/party/application";
+import { createCardApplication } from "../../src/games/party/application";
 import { createPartyGame, partyGame } from "../../src/games/party/definition";
 import { createPartyConfig } from "../../src/games/party/config/partyConfig";
 import { defaultGameTemplate } from "../../src/games/party/config/defaults";
@@ -83,5 +82,6 @@ it("uses one card engine with independent presets and a replacement answering sc
   expect(render(snapshot)).toContain("Quick hand of 6");
   expect(render(snapshot)).toContain("QUICK PLAY");
   expect(render({ ...snapshot, game: undefined })).toContain("cannot display");
-  expect(partyApplication.id).toBe("party");
+  expect(games.get("party")).toBe(partyPlugin);
+  expect(games.has("quick")).toBe(false);
 });

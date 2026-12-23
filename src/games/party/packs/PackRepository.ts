@@ -6,8 +6,10 @@ import {
 } from "../../../services/storage/database";
 import { builtInPacks, isBuiltInPack } from "./builtIns";
 import { type CardPack } from "../engine/types";
-import { read, PACK_KEY } from "../../../services/storage/browserStorage";
+import { read } from "../../../services/storage/browserStorage";
 import { normalizePack } from "./packNormalization";
+
+const PACK_KEY = "party-cards-packs-v1";
 
 export class PackRepository extends Repository<CardPack> {
   protected readonly builtIns = builtInPacks;

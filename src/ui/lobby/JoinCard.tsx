@@ -86,7 +86,7 @@ export function JoinCard({
           <label className="toggle-row spectator-toggle">
             <span>
               <b>Join as spectator</b>
-              <small>Watch without holding or judging cards.</small>
+              <small>Watch the game without taking a player seat.</small>
             </span>
             <input
               type="checkbox"

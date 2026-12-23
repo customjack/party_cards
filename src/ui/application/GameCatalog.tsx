@@ -1,19 +1,16 @@
 import { Registry } from "../../shared/Registry";
-import type { GameApplication } from "./GameApplication";
+import type { GamePlugin } from "../../games/GamePlugin";
 import type { EngineState } from "../../engines/GameEngine";
 import type { GameSession } from "../../network/session";
 import { RoomError, roomFor } from "./RoomScreen";
 
-export class GameCatalog extends Registry<string, GameApplication> {
+export class GameCatalog extends Registry<string, GamePlugin> {
   private readonly legacyId?: string;
   constructor(legacyId?: string) {
     super();
     this.legacyId = legacyId;
   }
-  join(
-    session: GameSession<EngineState>,
-    waitingFrame?: GameApplication["Frame"],
-  ) {
+  join(session: GameSession<EngineState>, waitingFrame?: GamePlugin["Frame"]) {
     return roomFor(
       session,
       ({ session: controls, ...props }) => {

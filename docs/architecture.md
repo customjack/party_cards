@@ -53,9 +53,13 @@ A game chooses the rules, resources, commands and interface that belong together
 ```text
 src/
   games/
+    installed.ts              explicit list of trusted, built-in plugins
+    GamePlugin.tsx            shared contract for a playable game
     GameDefinition.ts         game config, commands and engine factory
     GameConfig.ts             preset, storage key, normalization and validation
     party/
+      plugin.tsx              public entry point for Party Cards
+      resources/              starter pack and default expansions
       definition.ts           creates a PartyCardGameEngine for each room
       application.tsx         connects the definition to React and local storage
       config/                 presets, migration and validation
@@ -87,9 +91,11 @@ src/
 
 ### How the app selects a game
 
-[main.tsx](../src/main.tsx) registers locally installed games in [GameCatalog](../src/ui/application/GameCatalog.tsx). The home screen offers a selector when several games are registered. Each [application](../src/ui/application/GameApplication.tsx) supplies a title, a room component, a snapshot compatibility check and the resources required to host. It can add a provider, personal settings button, home artwork and editor. Hosting and editing call the game's loader. Guests use the host's projected state and do not open a local pack repository.
+[installed.ts](../src/games/installed.ts) registers built-in plugins in [GameCatalog](../src/ui/application/GameCatalog.tsx). The home screen offers a selector when several games are registered. Each [game plugin](../src/games/GamePlugin.tsx) supplies a title, a room component, a snapshot compatibility check and the resources required to host. It can add a provider, personal settings button, home artwork and editor. Hosting and editing call the game's loader. Guests use the host's projected state and do not open a local pack repository.
 
 The host creates a [GameServer](../src/server/GameServer.ts) with the chosen definition and stamps its ID into `settings.gameId`. A guest connects with just a room code and profile. The first snapshot selects the local application. The client keeps that ID through reconnects. For older rooms the catalog reads `settings.engineId` or falls back to the configured legacy game when both IDs are absent. An unknown ID or incompatible snapshot displays a connection error. Messages carry data only. Each peer must have the relevant game installed.
+
+[The Party Cards plugin](../src/games/party/plugin.tsx) binds its title and artwork to the card application factory. Its [definition](../src/games/party/definition.ts) supplies the concrete engine, rules, commands and config. The server can use that definition without loading React. Put built-in expansion files in [resources/default-expansions](../src/games/party/resources/default-expansions/README.md) inside the plugin.
 
 ### Reuse the card engine
 
@@ -125,7 +131,7 @@ The [card variant test](../tests/ui/partyApplication.test.tsx) exercises this se
 
 1. Define `RoomState<Settings, Runtime, Phase>` and implement [GameEngine](../src/engines/GameEngine.ts). Supply `start`, `advancePhase` and `viewFor`. Keep snapshots serializable. Pass a clock only if the game needs deadlines.
 2. Create a [GameDefinition](../src/games/GameDefinition.ts) with a config, commands and `createEngine`. The factory receives the initial lobby, resources and broadcast callback. Use `never` for a game without resources.
-3. Call `defineGame` with the definition, title, loader, resource accessor, compatibility check and React room component. The component receives the typed snapshot, local controls, connection state and leave callback. It can render its own lobby and gameplay. Register the result in the catalog.
+3. Call `defineGamePlugin` with the definition, title, loader, resource accessor, compatibility check and React room component. The component receives the typed snapshot, local controls, connection state and leave callback. It can render its own lobby and gameplay. Export the plugin from its game folder and register it in `src/games/installed.ts`.
 
 The [clockless puzzle](../tests/fixtures/puzzle.ts) and [catalog tests](../tests/ui/gameCatalog.test.tsx) demonstrate two configurations and different views over one engine. Only Party Cards ships in the production catalog.
 

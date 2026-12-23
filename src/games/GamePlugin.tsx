@@ -4,24 +4,24 @@ import {
   type ComponentType,
   type ReactNode,
 } from "react";
-import type { EngineState } from "../../engines/GameEngine";
-import type { GameDefinition } from "../../games/GameDefinition";
-import type { ProfilePayload } from "../../shared/players";
-import { HostSession } from "../../network/session";
+import type { EngineState } from "../engines/GameEngine";
+import type { GameDefinition } from "./GameDefinition";
+import type { ProfilePayload } from "../shared/players";
+import { HostSession } from "../network/session";
 import {
   roomFor,
   RoomError,
   type ActiveRoom,
   type RoomProps,
-} from "./RoomScreen";
-import { GameTitle, TopBarAction } from "../layout/TopBar";
+} from "../ui/application/RoomScreen";
+import { GameTitle, TopBarAction } from "../ui/layout/TopBar";
 
 export type BackProps = { onBack: () => void };
 type GuestProps = Omit<RoomProps<EngineState>, "session"> & {
   session: Omit<RoomProps<EngineState>["session"], "admin">;
 };
 
-export interface GameApplication {
+export interface GamePlugin {
   id: string;
   title: string;
   Frame: ComponentType<PropsWithChildren>;
@@ -33,7 +33,7 @@ export interface GameApplication {
   guest(props: GuestProps): ReactNode;
 }
 
-export interface GameOptions<S extends EngineState, R, Store> {
+export interface GamePluginOptions<S extends EngineState, R, Store> {
   definition: GameDefinition<S, R>;
   Provider?: ComponentType<PropsWithChildren>;
   SettingsButton?: ComponentType;
@@ -52,9 +52,9 @@ export interface GameOptions<S extends EngineState, R, Store> {
 }
 
 // Capture the typed game, resources and views before adding it to a mixed catalog.
-export function defineGame<S extends EngineState, R, Store>(
-  options: GameOptions<S, R, Store>,
-): GameApplication {
+export function defineGamePlugin<S extends EngineState, R, Store>(
+  options: GamePluginOptions<S, R, Store>,
+): GamePlugin {
   const { definition, title, Heading, Artwork, Room, editor } = options;
   const id = definition.config.id;
   const Provider = options.Provider ?? Fragment;

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { GameCatalog } from "../../src/ui/application/GameCatalog";
-import { defineGame } from "../../src/ui/application/GameApplication";
+import { defineGamePlugin } from "../../src/games/GamePlugin";
 import { GameSession } from "../../src/network/session";
 import type { EngineState } from "../../src/engines/GameEngine";
 
@@ -26,7 +26,7 @@ afterEach(() => vi.unstubAllGlobals());
 const load = vi.fn(async () => ({}));
 function game(id: string, moves: number) {
   const preset = { ...defaults, gameId: id, moves };
-  return defineGame({
+  return defineGamePlugin({
     definition: {
       ...puzzle,
       config: {

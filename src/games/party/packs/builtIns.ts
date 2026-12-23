@@ -1,4 +1,4 @@
-import defaultPackResource from "../../../resources/default-pack.json";
+import defaultPackResource from "../resources/default-pack.json";
 import type { CardPack } from "../engine/types";
 import { cardsToPick } from "../engine/rules/cardRules";
 
@@ -20,7 +20,7 @@ const prepareBuiltInPack = (resource: unknown): CardPack => {
 export const starterPack = prepareBuiltInPack(defaultPackResource);
 
 const expansionModules = import.meta.glob(
-  "../../../resources/default-expansions/*.cards.json",
+  "../resources/default-expansions/*.cards.json",
   { eager: true, import: "default" },
 ) as Record<string, unknown>;
 

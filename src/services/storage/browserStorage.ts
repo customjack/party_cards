@@ -1,5 +1,3 @@
-export const PACK_KEY = "party-cards-packs-v1";
-
 export const read = <T>(key: string): T[] => {
   try {
     const value = JSON.parse(localStorage.getItem(key) || "[]");

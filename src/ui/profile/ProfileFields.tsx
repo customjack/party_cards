@@ -72,7 +72,7 @@ export function ProfileFields({
         <label className="toggle-row">
           <span>
             <b>Join as spectator</b>
-            <small>Watch without holding or judging cards.</small>
+            <small>Watch the game without taking a player seat.</small>
           </span>
           <input
             type="checkbox"
