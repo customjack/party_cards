@@ -1,4 +1,15 @@
-import type { BlackCard, CardPack, GameRuntime, Player, ReactionId, ReactionLimit, RoundSettings, WhiteCard } from "../types";
+import { Deck } from "../../engines/cards/Deck";
+import { Hand } from "../../engines/cards/Hand";
+import type {
+  BlackCard,
+  CardPack,
+  GameRuntime,
+  Player,
+  ReactionId,
+  ReactionLimit,
+  RoundSettings,
+  WhiteCard,
+} from "../types";
 
 export class CardGameEngine {
   static createStage(
@@ -53,8 +64,8 @@ export class CardGameEngine {
       allowedWhiteCards = whitePool.filter(
         (card) => round.allowBlankCards || !card.blank,
       ),
-      blackDeck = this.shuffle(blackPool),
-      whiteDeck = this.shuffle(
+      blackDeck = Deck.shuffled(blackPool),
+      whiteDeck = Deck.shuffled(
         allowedWhiteCards.filter((card) => !retainedIds.has(card.id)),
       ),
       game: GameRuntime = {
@@ -122,12 +133,8 @@ export class CardGameEngine {
     cardIds: string[],
     blankAnswers: Record<string, string> = {},
   ) {
-    const hand = game.hands[playerId] ?? [],
-      unique = [...new Set(cardIds)],
-      cards = unique
-        .map((id) => hand.find((card) => card.id === id))
-        .filter(Boolean) as WhiteCard[];
-    if (cards.length !== game.blackCard.pick) return false;
+    const cards = new Hand(game.hands[playerId] ?? []).select(cardIds);
+    if (!cards || cards.length !== game.blackCard.pick) return false;
     const resolved = cards.map((card) =>
       card.blank
         ? {
@@ -167,20 +174,16 @@ export class CardGameEngine {
     playerId: string,
     cardIds: string[],
   ) {
-    const hand = game.hands[playerId];
+    const hand = new Hand(game.hands[playerId] ?? []);
     if (
-      !hand ||
       !Array.isArray(cardIds) ||
       !cardIds.length ||
-      new Set(cardIds).size !== cardIds.length ||
       game.lockedPlayerIds.includes(playerId) ||
       cardIds.length > this.remainingDiscards(game, round, playerId) ||
-      hand.length - cardIds.length < game.blackCard.pick ||
-      cardIds.some((id) => !hand.some((card) => card.id === id))
+      hand.size - cardIds.length < game.blackCard.pick ||
+      !hand.discard(cardIds, this.responses(game))
     )
       return false;
-    game.whiteDiscard.push(...hand.filter((card) => cardIds.includes(card.id)));
-    game.hands[playerId] = hand.filter((card) => !cardIds.includes(card.id));
     game.discardsThisTurn[playerId] =
       (game.discardsThisTurn[playerId] ?? 0) + cardIds.length;
     game.discardsThisStage[playerId] =
@@ -234,7 +237,7 @@ export class CardGameEngine {
   }
 
   static beginReveal(game: GameRuntime) {
-    game.revealOrder = this.shuffle(Object.keys(game.submissions));
+    game.revealOrder = Deck.shuffled(Object.keys(game.submissions));
   }
 
   static chooseWinner(game: GameRuntime, playerId: string, points: number) {
@@ -282,16 +285,15 @@ export class CardGameEngine {
       previousWinner = game.winnerId,
       active = players.filter((player) => !player.spectator),
       ids = active.map((player) => player.id);
-    Object.entries(game.submissions).forEach(([playerId, cards]) => {
-      const hand = game.hands[playerId] ?? [];
-      game.whiteDiscard.push(
-        ...hand.filter((card) => cards.some((played) => played.id === card.id)),
+    const responses = this.responses(game);
+    for (const [playerId, cards] of Object.entries(game.submissions)) {
+      new Hand(game.hands[playerId] ?? []).discard(
+        cards.map((card) => card.id),
+        responses,
       );
-      game.hands[playerId] = hand.filter(
-        (card) => !cards.some((played) => played.id === card.id),
-      );
-    });
-    game.blackDiscard.push(game.blackCard);
+    }
+    const prompts = new Deck(game.blackDeck, game.blackDiscard);
+    prompts.discard([game.blackCard]);
     game.handIndex += 1;
     game.totalHandIndex += 1;
     if (
@@ -308,7 +310,7 @@ export class CardGameEngine {
       const index = Math.max(0, ids.indexOf(previousJudge));
       game.judgeId = ids[(index + 1) % Math.max(1, ids.length)] ?? "host";
     }
-    game.blackCard = this.drawBlack(game);
+    game.blackCard = prompts.draw() ?? this.fallbackBlack();
     game.submissions = {};
     game.lockedPlayerIds = [];
     game.revealOrder = [];
@@ -327,28 +329,13 @@ export class CardGameEngine {
   }
 
   private static refillHand(game: GameRuntime, playerId: string, size: number) {
-    const hand = (game.hands[playerId] ??= []);
-    while (hand.length < size) {
-      if (!game.whiteDeck.length) {
-        game.whiteDeck = this.shuffle(
-          game.whiteDiscard.filter((card) =>
-            game.allowedWhiteCardIds.includes(card.id),
-          ),
-        );
-        game.whiteDiscard = [];
-      }
-      const card = game.whiteDeck.pop();
-      if (!card) break;
-      hand.push(card);
-    }
+    new Hand((game.hands[playerId] ??= [])).refill(this.responses(game), size);
   }
 
-  private static drawBlack(game: GameRuntime): BlackCard {
-    if (!game.blackDeck.length) {
-      game.blackDeck = this.shuffle(game.blackDiscard);
-      game.blackDiscard = [];
-    }
-    return game.blackDeck.pop() ?? this.fallbackBlack();
+  private static responses(game: GameRuntime) {
+    return new Deck(game.whiteDeck, game.whiteDiscard, (card) =>
+      game.allowedWhiteCardIds.includes(card.id),
+    );
   }
 
   private static fallbackBlack(): BlackCard {
@@ -378,14 +365,5 @@ export class CardGameEngine {
 
   private static cardTextKey(text: string) {
     return text.trim().replace(/\s+/g, " ").toLowerCase();
-  }
-
-  static shuffle<T>(items: T[]) {
-    const copy = [...items];
-    for (let index = copy.length - 1; index > 0; index -= 1) {
-      const other = Math.floor(Math.random() * (index + 1));
-      [copy[index], copy[other]] = [copy[other], copy[index]];
-    }
-    return copy;
   }
 }
