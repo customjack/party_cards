@@ -1,3 +1,4 @@
+import { judgeSelectors } from "../../engines/cards/party/rules/judges/judgeSelectors";
 import { Copy, Trash2 } from "lucide-react";
 import {
   REACTIONS,
@@ -127,9 +128,11 @@ export function StageForm({
                   )
                 }
               >
-                <option value="rotate">Rotate</option>
-                <option value="random">Random</option>
-                <option value="previous-winner">Previous winner</option>
+                {Object.entries(judgeSelectors).map(([id, selector]) => (
+                  <option key={id} value={id}>
+                    {selector.label}
+                  </option>
+                ))}
               </select>
             </label>
           </div>

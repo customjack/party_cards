@@ -1,3 +1,4 @@
+import { judgeSelectors, type JudgeSelectors } from "../judges/judgeSelectors";
 import type { Player } from "../../../../../shared/players";
 import type {
   BlackCard,
@@ -14,10 +15,13 @@ import { PartyDecks } from "./PartyDecks";
 export class StageDealer {
   private readonly prompts: CardPool<BlackCard>;
   private readonly responses: CardPool<WhiteCard>;
+  private readonly judges: JudgeSelectors;
   constructor(
     prompts: CardPool<BlackCard> = new PromptPool(),
     responses: CardPool<WhiteCard> = new ResponsePool(),
+    judges: JudgeSelectors = judgeSelectors,
   ) {
+    this.judges = judges;
     this.prompts = prompts;
     this.responses = responses;
   }
@@ -50,7 +54,6 @@ export class StageDealer {
       game: GameRuntime = {
         scoreHistory: structuredClone(previousScoreHistory),
         cycleIndex,
-
         roundIndex,
         handIndex: 0,
         totalHandIndex,
@@ -96,29 +99,16 @@ export class StageDealer {
   }
 
   prepareNextHand(game: GameRuntime, round: RoundSettings, players: Player[]) {
-    const previousJudge = game.judgeId,
-      previousWinner = game.winnerId,
-      active = players.filter((player) => !player.spectator),
+    const active = players.filter((player) => !player.spectator),
       ids = active.map((player) => player.id);
     const decks = new PartyDecks(game);
     decks.replacePlayedCards();
     game.handIndex += 1;
     game.totalHandIndex += 1;
-    if (
-      round.judgeStrategy === "previous-winner" &&
-      previousWinner &&
-      ids.includes(previousWinner)
-    )
-      game.judgeId = previousWinner;
-    else if (round.judgeStrategy === "random") {
-      const choices = ids.filter((id) => id !== previousJudge);
-      game.judgeId =
-        choices[Math.floor(Math.random() * choices.length)] ?? ids[0] ?? "host";
-    } else {
-      const index = Math.max(0, ids.indexOf(previousJudge));
-      game.judgeId = ids[(index + 1) % Math.max(1, ids.length)] ?? "host";
-    }
-
+    const selector = Object.hasOwn(this.judges, round.judgeStrategy)
+      ? this.judges[round.judgeStrategy]
+      : this.judges.rotate;
+    game.judgeId = selector.select(ids, game);
     game.submissions = {};
     game.lockedPlayerIds = [];
     game.revealOrder = [];
