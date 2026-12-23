@@ -49,7 +49,7 @@ export class SubmitCards extends GameplayCommand<Submission> {
       round.endAnsweringWhenAllPlayed &&
       eligible.every((id) => game.lockedPlayerIds.includes(id))
     )
-      engine.beginReveal();
+      engine.phases.advance();
     return true;
   }
 }

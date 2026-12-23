@@ -31,7 +31,7 @@ export class ChooseWinner extends GameplayCommand<Winner> {
       )
     )
       return false;
-    room.engine.beginResults();
+    room.engine.phases.advance();
     return true;
   }
 }

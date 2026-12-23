@@ -1,3 +1,7 @@
+import { PhaseManager } from "../../phases/PhaseManager";
+import { partyPhases } from "./phases/partyPhases";
+import type { PartyPhaseContext } from "./phases/PartyGamePhase";
+import type { PartyPhase } from "./types";
 import { roleChangeError } from "./rules/seating";
 import type { Player } from "../../../shared/players";
 import { GameClock } from "../../clock/GameClock";
@@ -14,6 +18,7 @@ export class PartyCardGameEngine extends CardGameEngine<
   LobbySnapshot,
   CardPack
 > {
+  readonly phases: PhaseManager<PartyPhase, PartyPhaseContext>;
   readonly rules: PartyCardRules;
   private winRule: WinRule;
 
@@ -22,10 +27,25 @@ export class PartyCardGameEngine extends CardGameEngine<
     packs: CardPack[],
     broadcast: () => void,
     rules = new PartyCardRules(),
+    phases = partyPhases(),
   ) {
     super(state, packs, broadcast, new GameClock(state));
     this.rules = rules;
     this.winRule = createWinRule(state.settings);
+    this.phases = new PhaseManager(
+      phases,
+      state,
+      () => ({
+        state,
+        game: state.game!,
+        round: this.currentRound(),
+        rules: this.rules,
+        winRule: this.winRule,
+        prepareNextHand: () => this.prepareNextHand(),
+        beginNextStage: () => this.beginNextStage(),
+      }),
+      this.clock,
+    );
   }
 
   viewFor(id: string) {
@@ -61,8 +81,7 @@ export class PartyCardGameEngine extends CardGameEngine<
       return;
     this.winRule = createWinRule(this.state.settings);
     this.state.game = this.rules.createStage(round, this.state.players, packs);
-    this.state.phase = "answering";
-    this.clock?.start(round.answerTimeSeconds);
+    this.phases.enter("answering");
     this.broadcast();
   }
   override setPlayerScore(playerId: string, score: number) {
@@ -80,79 +99,17 @@ export class PartyCardGameEngine extends CardGameEngine<
     this.broadcast();
     return true;
   }
-  advancePhase() {
-    if (!this.state.game) return;
-    if (this.state.phase === "answering") this.beginReveal();
-    else if (this.state.phase === "reveal") this.beginJudging();
-    else if (this.state.phase === "judging") this.chooseRandomWinner();
-    else if (this.state.phase === "results") this.advance();
-    else if (this.state.phase === "scoreboard") this.continueAfterScoreboard();
-    else return;
-    this.broadcast();
+  advancePhase(reason: "manual" | "timeout" = "manual") {
+    if (this.phases.advance(reason)) this.broadcast();
   }
-  beginReveal() {
-    this.rules.autoSubmit(
-      this.state.game!,
-      this.currentRound(),
-      this.state.players,
-    );
-    this.rules.beginReveal(this.state.game!);
-    this.state.phase = "reveal";
-    const count = this.state.game!.revealOrder.length,
-      round = this.currentRound();
-    this.clock?.start(
-      round.revealStyle === "one-at-a-time"
-        ? Math.max(1, count) * round.revealTimeSeconds
-        : round.revealTimeSeconds,
-    );
-  }
-  private beginJudging() {
-    this.state.phase = "judging";
-    this.clock?.start(this.currentRound().judgeTimeSeconds);
-  }
-  private chooseRandomWinner() {
-    const choices = Object.keys(this.state.game!.submissions),
-      winner = choices[Math.floor(Math.random() * choices.length)];
-    if (winner)
-      this.rules.chooseWinner(
-        this.state.game!,
-        winner,
-        this.currentRound().winnerPoints,
-      );
-    this.beginResults();
-  }
-  beginResults() {
-    this.state.phase = "results";
-    this.clock?.start(this.currentRound().resultsTimeSeconds);
-  }
-  private advance() {
-    recordScores(this.state.game!, this.state.players);
-    const game = this.state.game!,
-      round = this.currentRound();
-    if (this.winRule.isComplete(game)) {
-      this.state.phase = "finished";
-      this.clock?.clear();
-    } else if (game.handIndex + 1 < round.hands) {
-      if (this.state.settings.showScoreboardAfterEachHand) {
-        this.state.phase = "scoreboard";
-        this.clock?.start(this.state.settings.scoreboardTimeSeconds);
-      } else this.prepareNextHand();
-    } else {
-      this.state.phase = "scoreboard";
-      this.clock?.start(this.state.settings.scoreboardTimeSeconds);
-    }
-  }
-  private continueAfterScoreboard() {
-    const game = this.state.game!;
-    if (game.handIndex + 1 < this.currentRound().hands) this.prepareNextHand();
-    else this.beginNextStage();
+
+  protected override onStop() {
+    this.phases.stop();
   }
   private prepareNextHand() {
     const round = this.currentRound();
     this.activateWaitingPlayers();
     this.rules.prepareNextHand(this.state.game!, round, this.state.players);
-    this.state.phase = "answering";
-    this.clock?.start(round.answerTimeSeconds);
   }
   private beginNextStage() {
     const previous = this.state.game!,
@@ -171,8 +128,6 @@ export class PartyCardGameEngine extends CardGameEngine<
       previous.cycleIndex + (index === 0 ? 1 : 0),
     );
     this.state.game.roundIndex = index;
-    this.state.phase = "answering";
-    this.clock?.start(round.answerTimeSeconds);
   }
   currentRound() {
     return this.state.settings.rounds[this.state.game!.roundIndex];

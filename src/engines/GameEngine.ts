@@ -17,7 +17,7 @@ export abstract class GameEngine<S extends EngineState> {
   }
 
   abstract start(): void;
-  abstract advancePhase(): void;
+  abstract advancePhase(reason?: "manual" | "timeout"): void;
   abstract viewFor(playerId: string): S;
 
   imageFor(_playerId: string, _imageId: string): string | undefined {
@@ -36,8 +36,11 @@ export abstract class GameEngine<S extends EngineState> {
     if (this.state.phase === "finished") this.stopGame();
   }
 
+  protected onStop() {}
+
   stopGame() {
     if (this.state.phase === "lobby") return;
+    this.onStop();
     this.activateWaitingPlayers();
     this.state.game = undefined;
     this.state.phase = "lobby";
@@ -72,7 +75,7 @@ export abstract class GameEngine<S extends EngineState> {
       this.state.phase === "finished"
     )
       return;
-    if (this.clock.expired) this.advancePhase();
+    if (this.clock.expired) this.advancePhase("timeout");
     else if (Date.now() % 5000 < 500) this.broadcast();
   }
 }
