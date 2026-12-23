@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { GameTitle } from "../../../../../ui/layout/TopBar";
 import { CardImage } from "../../cards/CardImage";
 import { Crown } from "lucide-react";
 
@@ -22,9 +24,12 @@ export function BlackCardView({
   pick: number;
   judge?: string;
 }) {
+  const title = useContext(GameTitle);
   return (
     <article className="black-card">
-      <small>PARTY CARDS · PICK {pick}</small>
+      <small>
+        {title.toUpperCase()} · PICK {pick}
+      </small>
       <CardImage imageId={imageId} alt={imageAlt || text || "Prompt image"} />
       {text && <h1>{renderPrompt(text)}</h1>}
       <footer>

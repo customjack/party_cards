@@ -13,11 +13,13 @@ import { NumberField, Toggle } from "./Fields";
 import { StageForm } from "./StageForm";
 
 export function SettingsForm({
+  stageTemplate,
   settings,
   packs,
   onChange,
   locked = false,
 }: {
+  stageTemplate: RoundSettings;
   settings: GameSettings;
   packs: CardPack[];
   onChange: (settings: GameSettings) => void;
@@ -157,7 +159,10 @@ export function SettingsForm({
             onClick={() =>
               set("rounds", [
                 ...settings.rounds,
-                createRound(`Stage ${settings.rounds.length + 1}`),
+                createRound(
+                  stageTemplate,
+                  `Stage ${settings.rounds.length + 1}`,
+                ),
               ])
             }
           >

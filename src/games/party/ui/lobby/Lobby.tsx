@@ -350,6 +350,7 @@ export function Lobby({
               </aside>
               <section className="settings-column">
                 <SettingsForm
+                  stageTemplate={config.defaults.rounds[0]}
                   settings={snapshot.settings}
                   packs={selectedPacks}
                   onChange={updateSettings}

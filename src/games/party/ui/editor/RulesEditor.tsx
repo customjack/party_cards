@@ -111,6 +111,7 @@ export function RulesEditor({
             </div>
           )}
           <SettingsForm
+            stageTemplate={config.defaults.rounds[0]}
             settings={draft}
             packs={packs}
             locked={locked}

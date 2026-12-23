@@ -1,3 +1,5 @@
+import { useContext } from "react";
+import { GameTitle } from "../../../../ui/layout/TopBar";
 import { Crown, Eye, X } from "lucide-react";
 import { useRef } from "react";
 import type {
@@ -16,6 +18,7 @@ export function CardPreview({
   kind: "black" | "white";
   images: Record<string, string>;
 }) {
+  const title = useContext(GameTitle);
   const dialog = useRef<HTMLDialogElement>(null);
   const pick = card.imageId ? (card as BlackCard).pick : cardsToPick(card.text);
   return (
@@ -45,7 +48,11 @@ export function CardPreview({
           </button>
         </div>
         <article className={kind === "black" ? "black-card" : "white-card"}>
-          {kind === "black" && <small>PARTY CARDS · PICK {pick}</small>}
+          {kind === "black" && (
+            <small>
+              {title.toUpperCase()} · PICK {pick}
+            </small>
+          )}
           <CardImage
             imageId={card.imageId}
             data={card.imageId ? images[card.imageId] : undefined}

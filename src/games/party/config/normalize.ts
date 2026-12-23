@@ -19,10 +19,10 @@ export const normalizeSettings = (
         | "allowReactionsAfterReveal"
       >
     >,
+  template = defaultGameTemplate,
 ): GameSettings => {
-  if (value.id === defaultGameTemplate.id)
-    return structuredClone(defaultGameTemplate);
-  const fallback = defaultGameTemplate.rounds[0];
+  if (value.id === template.id) return structuredClone(template);
+  const fallback = template.rounds[0];
   const {
     reactionPoints,
     maxReactionsPerPlayer,
@@ -41,9 +41,9 @@ export const normalizeSettings = (
         ? "unlimited"
         : Math.max(1, Math.floor(Number(value)) || 1);
   return {
-    ...structuredClone(defaultGameTemplate),
+    ...structuredClone(template),
     ...current,
-    gameId: defaultGameTemplate.gameId,
+    gameId: template.gameId,
     schemaVersion: 1,
     id: text(value.id, 100) || crypto.randomUUID(),
     name: text(value.name, 60) || "Custom game",
@@ -58,8 +58,7 @@ export const normalizeSettings = (
         }
       : { type: "all-stages" },
     showScoreboardAfterEachHand:
-      value.showScoreboardAfterEachHand ??
-      defaultGameTemplate.showScoreboardAfterEachHand,
+      value.showScoreboardAfterEachHand ?? template.showScoreboardAfterEachHand,
     maxSpectators: Number.isFinite(value.maxSpectators)
       ? Math.max(0, Math.floor(value.maxSpectators!))
       : 64,
