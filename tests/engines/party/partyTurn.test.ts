@@ -1,7 +1,7 @@
 import { it, expect } from "vitest";
 import { PartyTurn } from "../../../src/engines/cards/party/snapshots/PartyTurn";
 import { PartyCardRules } from "../../../src/engines/cards/party/rules/PartyCardRules";
-import { projectSnapshot } from "../../../src/engines/cards/party/snapshots/projectSnapshot";
+import { PartyVisibility } from "../../../src/engines/cards/party/snapshots/PartyVisibility";
 import { defaultGameTemplate } from "../../../src/engines/cards/party/config/defaults";
 import { starterPack } from "../../../src/engines/cards/party/packs/builtIns";
 import type { LobbySnapshot } from "../../../src/engines/cards/party/types";
@@ -31,7 +31,7 @@ function setup() {
     selectedPackIds: [],
   };
   const turn = (id: string) =>
-    new PartyTurn(projectSnapshot(state, id), id, rules);
+    new PartyTurn(new PartyVisibility(state).snapshotFor(id), id, rules);
   return { state, game, turn, rules, players };
 }
 
@@ -70,4 +70,27 @@ it("agrees with the host on reaction timing, spectators and per-target limits", 
   expect(turn("judge").reactionCounts("player")).toMatchObject([
     { id: "good", count: 1 },
   ]);
+});
+
+it("reveals submitted images and cards together and keeps the host state isolated", () => {
+  const { state, game } = setup();
+  const visibility = new PartyVisibility(state);
+  game.submissions.player = [
+    { id: "private", text: "answer", imageId: "photo" },
+  ];
+  const hasPhoto = () =>
+    visibility.visibleCards("watcher").some((card) => card.imageId === "photo");
+  expect(hasPhoto()).toBe(false);
+  expect(visibility.snapshotFor("watcher").game?.submissions).toEqual({});
+  expect(
+    visibility.snapshotFor("player").game?.submissions.player,
+  ).toHaveLength(1);
+  state.phase = "reveal";
+  expect(hasPhoto()).toBe(true);
+  const projected = visibility.snapshotFor("watcher").game!;
+  expect(projected.submissions.player[0].imageId).toBe("photo");
+  projected.submissions.player[0].text = "edited";
+  expect(game.submissions.player[0].text).toBe("answer");
+  expect(projected.whiteDeck).toEqual([]);
+  expect(game.whiteDeck.length).toBeGreaterThan(0);
 });

@@ -12,7 +12,7 @@ import { recordScores } from "./rules/scoreHistory";
 import { createWinRule, nextStageIndex } from "./rules/win/winCondition";
 import type { WinRule } from "./rules/win/WinRule";
 import type { CardPack, LobbySnapshot } from "./types";
-import { projectSnapshot } from "./snapshots/projectSnapshot";
+import { PartyVisibility } from "./snapshots/PartyVisibility";
 
 export class PartyCardGameEngine extends CardGameEngine<
   LobbySnapshot,
@@ -21,6 +21,7 @@ export class PartyCardGameEngine extends CardGameEngine<
   readonly phases: PhaseManager<PartyPhase, PartyPhaseContext>;
   private readonly config: typeof partyConfig;
   readonly rules: PartyCardRules;
+  private readonly visibility: PartyVisibility;
   private winRule: WinRule;
 
   constructor(
@@ -32,6 +33,7 @@ export class PartyCardGameEngine extends CardGameEngine<
     phases = partyPhases(),
   ) {
     super(state, packs, broadcast, new GameClock(state));
+    this.visibility = new PartyVisibility(state);
     this.config = config;
     this.rules = rules;
     this.winRule = createWinRule(state.settings);
@@ -52,18 +54,10 @@ export class PartyCardGameEngine extends CardGameEngine<
   }
 
   viewFor(id: string) {
-    return projectSnapshot(this.state, id);
+    return this.visibility.snapshotFor(id);
   }
   protected visibleCards(id: string) {
-    const game = this.state.game;
-    if (!game) return [];
-    return [
-      game.blackCard,
-      ...(game.hands[id] ?? []),
-      ...(this.state.phase === "answering"
-        ? (game.submissions[id] ?? [])
-        : Object.values(game.submissions).flat()),
-    ];
+    return this.visibility.visibleCards(id);
   }
 
   start() {
