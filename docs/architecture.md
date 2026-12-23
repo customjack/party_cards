@@ -10,14 +10,14 @@ The game server runs in the host's browser. PeerJS handles connections. The sign
 host UI   → PlayerActions → HostSession   → GameServer.executeLocal ┐
 guest UI  → PlayerActions → ClientSession → PeerJS → channel.receive ┴→ CommandRegistry
                                                                            ↓
-                                                            GameRoom, GameFlow, domain rules
+                                                            GameRoom → GameEngine → rules and phases
                                                                            ↓
                                                        projected snapshots for each seat
 ```
 
 - `server/GameServer.ts` owns one room and its command registry. It binds remote channels to seats, delivers snapshots and exposes the local `admin` object. A transport calls `connect({ send, close })` once per channel, passes incoming data to the returned `receive` callback and calls `disconnect` on loss.
-- `server/room/GameRoom.ts` owns room state, admission, roles, moderation and image visibility. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. `projectSnapshot` removes decks and other players' hands before delivery.
-- `server/GameFlow.ts` starts games, advances phases and stages, and manages deadlines. The transport drives `server.tick()`. Timer expiry and manual advancement share the same transition logic.
+- `server/room/GameRoom.ts` owns room state, admission, roles and moderation. It delegates game decisions and image visibility to the engine. `SeatRegistry` maps private resume tokens to public seat IDs. The server binds a channel only after admission. A connection ID never determines a seat. The engine's `viewFor` builds the snapshot for that seat. Party Cards uses `projectSnapshot` to remove decks and other players' hands.
+- The host selects an [engine definition](../src/engines/EngineRegistry.ts) when it creates the server. The server creates one engine for the room and installs its commands alongside the connection and profile commands. Settings updates cannot change the engine of an open room.
 - `network/session.ts` exports the session API. `GameSession` owns subscriptions and the shared `player` actions. `PeerSession` handles PeerJS lifecycle. `HostSession` adapts connections to server channels and drives the clock. `ClientSession` manages reconnects, heartbeats and image requests.
 - Use `session.player` to play from either side. Use `session.admin` for local host controls such as changing scores and stopping the game. Those operations have no built-in remote commands.
 
@@ -29,9 +29,12 @@ Choose the narrowest base that fits the operation.
 
 - `Command<T>` can run before admission. Use it for connection setup and heartbeat messages.
 - `PlayerCommand<T>` requires a connected seat, including spectators. Its `run` method receives the server-selected player.
-- `GameplayCommand<T>` also requires game state. Its `play` method checks phase, role and action-specific rules. Return true to publish the changed state. See [ChooseWinner](../src/protocol/commands/player/gameplay/ChooseWinner.ts) for a judge-only example.
+- `GameplayCommand<T>` also requires game state. Return true from `play` to publish the changed state.
+- `PartyCommand<T>` checks that the room runs a Party Cards engine and calls `apply` with its runtime. [ChooseWinner](../src/engines/cards/party/commands/ChooseWinner.ts) checks the phase, the caller's seat against the current judge and the selected submission. After awarding points it advances the phase. [JudgingPhase](../src/engines/cards/party/phases/JudgingPhase.ts) picks a random winner only if a winner is still missing.
 
-To add a built-in, register its stateless definition in `protocol/commands/builtins.ts`. For a room-specific extension, create a fresh registry and pass it into the host. For example, given a shared `ReadyCommand` class that accepts a boolean payload, the host setup and player action would look like this.
+Register Party Cards actions in `engines/cards/party/commands/partyCommands.ts`. Add convenient sender methods to `PlayerActions` in the same engine package.
+
+To add a command shared by every engine, register its stateless definition in `protocol/commands/builtins.ts`. For a room-specific extension, create a fresh registry and pass it into the host. For example, given a shared `ReadyCommand` class that accepts a boolean payload, the host setup and player action would look like this.
 
 ```ts
 const registry = createCommandRegistry().register(new ReadyCommand());
@@ -43,17 +46,54 @@ session.sendCommand(new ReadyCommand().create(true));
 
 Duplicate registrations throw. Unknown message types and invalid payloads are ignored. Clients cannot register handlers by sending a message. Host-installed code has access to authoritative state and must be trusted. There is no plugin sandbox or automatic code loading. [GameServer tests](../tests/server/GameServer.test.ts) exercise a custom command in two independent rooms without a browser or PeerJS.
 
-## Game rules
+## Building a game
 
-The party game owns its rules, runtime types and configuration in `engines/cards/party/`. Shared room types live in `engines/state.ts` and player types in `shared/players.ts`.
+```text
+src/engines/
+  GameEngine.ts                 room lifecycle, player hooks and optional clock
+  EngineRegistry.ts             factories grouped by snapshot and resource types
+  EngineConfig.ts               settings persistence and game validation contracts
+  clock/GameClock.ts            deadlines, pause, resume and extensions
+  phases/GamePhase.ts           entry, exit, advance and timeout hooks
+  phases/PhaseManager.ts         transition order and phase deadlines
+  cards/
+    CardGameEngine.ts           packs, selections and image access
+    Deck.ts, Hand.ts            operations on serializable card collections
+    party/
+      definition.ts             engine factory, config and commands
+      PartyCardGameEngine.ts    stage progression and player visibility
+      PartyCardRules.ts         dealing, submissions, scoring and judge selection
+      phases/                   one class per gameplay phase
+      rules/                    seating, scoring history, discards and win rules
+      config/                   settings types, presets, migration and validation
+```
 
-`engines/cards/party/winCondition.ts` exposes `createWinRule(settings)`. The factory translates saved settings into behavior. Store the plain settings in snapshots and create rule objects locally.
+[GameEngine](../src/engines/GameEngine.ts) takes a typed room state and a broadcast callback. An engine supplies `start`, `advancePhase` and `viewFor`. Pass a `GameClock` when the game uses deadlines. With no clock, ticks and timer controls have no effect. Snapshots contain plain data. Keep behavior, including rule instances and phase registries, on the host.
 
-- `rules/win/WinRule.ts` defines completion, a lobby summary and an in-game description.
-- `AllStagesRule` checks the last hand of the last stage.
-- `targets/TargetRule` shares target storage and summary formatting between `RoundCountRule` and `ScoreTargetRule`.
+[PartyCardGameEngine](../src/engines/cards/party/PartyCardGameEngine.ts) accepts its configuration, rules and phase registry in the constructor. [partyPhases](../src/engines/cards/party/phases/partyPhases.ts) builds a fresh registry for each room. A phase returns its duration in seconds from `enter`, or leaves it undefined for an untimed phase. Its `advance` returns the next phase ID or `finished`. Override `onTimeout` when expiry should have a different outcome. The manager exits the old phase, enters the new one and updates the clock.
 
-When adding a condition, update the `WinCondition` union, factory, settings form, normalization, validation and tests. The factory currently selects built-in rules. There is no runtime plugin loader.
+### Adding a mode
+
+For a mode compatible with Party Cards snapshots and packs, use [partyGame](../src/engines/cards/party/definition.ts) as a factory example. Give the mode a unique config ID and storage key. Its defaults, create function and normalizer should produce settings with that engine ID. Register the definition and matching [presentation](../src/ui/engines/cardPresentations.ts) in the application before creating a session.
+
+```ts
+cardEngines.register(mode)
+cardPresentations.register({
+  ...partyPresentation,
+  id: mode.config.id,
+  SettingsForm: ModeSettingsForm,
+})
+const presets = new SettingsRepository(mode.config)
+const session = new HostSession(profile, presets.all()[0], packs)
+```
+
+The current home screen creates Party Cards rooms. The presentation selects the settings form, lobby start threshold, phase views, page styles and advance labels. The engine validates settings and decides whether a game can start. Older presets without an engine ID use Party Cards. A client missing the room's mode shows an unsupported-mode message.
+
+For a different runtime or resource format, define a new `RoomState<Settings, Runtime, Phase>` and an `EngineDefinition` for it. The [clockless puzzle test](../tests/engines/gameEngine.test.ts) runs a second engine through the same server with its own settings and command. The production PeerJS sessions, player actions and React screens still use Party Cards types. A different snapshot format needs corresponding transport and UI adapters.
+
+### Party Cards rules
+
+`config/settings.ts` combines room, stage, hand, phase and reaction settings. `config/partyConfig.ts` connects the preset, normalizer and validator. The [win condition definitions](../src/engines/cards/party/winCondition.ts) supply editor labels, initial targets and rule factories. The saved condition holds only a type and any target. `WinRule` defines completion, summary and description. `TargetRule` shares target handling across the round and score rules.
 
 ## Storage
 
